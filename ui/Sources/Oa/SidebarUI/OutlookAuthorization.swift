@@ -68,12 +68,14 @@ struct OutlookAuthorization {
         .flatMap(UUID.init(uuidString:))?.uuidString
     static let redirect = URL(string: "https://login.microsoftonline.com/common/oauth2/nativeclient")!
     private let mailbox: OutlookMailbox
+    private let service: OutlookService
     private let applicationID: String
     private let verifier = Self.base64URL(Data((0..<32).map { _ in UInt8.random(in: .min ... .max) }))
     private let state = UUID().uuidString
 
-    init?(mailbox: OutlookMailbox) {
+    init?(mailbox: OutlookMailbox, service: OutlookService) {
         guard let clientID = Self.clientID else { return nil }
+        self.service = service
         self.mailbox = mailbox
         applicationID = clientID
     }
@@ -85,12 +87,24 @@ struct OutlookAuthorization {
         request.queryItems = [
             .init(name: "client_id", value: applicationID),
             .init(name: "redirect_uri", value: Self.redirect.absoluteString),
-            .init(name: "scope", value: "offline_access https://graph.microsoft.com/Mail.Read"),
+            .init(name: "scope", value: service.scope),
             .init(name: "response_type", value: "code"), .init(name: "response_mode", value: "query"),
             .init(name: "state", value: state),
             .init(name: "code_challenge", value: challenge), .init(name: "code_challenge_method", value: "S256"),
         ]
         return request.url!
+    }
+
+    static func get(_ url: URL, token: String, prefer: String? = nil) async throws -> Data {
+        var request = URLRequest(url: url)
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue(prefer, forHTTPHeaderField: "Prefer")
+        let (data, response) = try await session.data(for: request)
+        try Task.checkCancellation()
+        let status = (response as? HTTPURLResponse)?.statusCode
+        if status == 401 { throw Failure.signedOut }
+        guard status == 200 else { throw Failure.unavailable }
+        return data
     }
 
     static func isCallback(_ url: URL) -> Bool {

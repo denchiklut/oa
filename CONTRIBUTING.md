@@ -51,13 +51,14 @@ Chromium build, so your existing `~/chromium` setup is unaffected.
 `scripts/build.sh --check` checks prerequisites without downloading or building.
 The Chromium version and build flags are in `chromium/`.
 
-## Configure Outlook Mail previews
+## Configure Outlook previews
 
 `scripts/run.sh` includes Oa’s public Microsoft application ID. To use your own
 registration, set `OA_OUTLOOK_CLIENT_ID` to the public application ID of a Microsoft
 Entra desktop app that supports organizational and personal Microsoft accounts.
 Register the mobile and desktop redirect URI `https://login.microsoftonline.com/common/oauth2/nativeclient` and
-delegated Microsoft Graph `Mail.Read` permission. Oa uses PKCE and requests
+delegated Microsoft Graph permissions `Mail.Read` for Mail and `Calendars.Read` for Calendar.
+Each preview requests its permission when connected. Oa uses PKCE and requests
 `offline_access` to refresh the connection.
 
 ## Connect Google Calendar in a development build

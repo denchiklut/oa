@@ -182,6 +182,12 @@ Hover a pinned Gmail tab or Favorite to see unread messages for its account. The
 
 Turn **Google Mail** on or off in **Settings → General → Previews Settings…**, or use **Gmail Previews** in Site Controls. If Oa cannot load the feed, the card shows an unavailable message.
 
+### Outlook Calendar previews
+
+Hover a pinned Outlook Calendar tab or Favorite and choose **Connect Calendar**. Sign in with Microsoft in the new Oa tab. The card shows events from the connected account’s default calendar. Click an event to open it in the source tab, **Join** to open its call in a new tab, or **+** to create an event.
+
+Personal and work calendars connect separately in each Oa profile. Use the gear to sign out of Calendar. You can also turn the preview off in **Settings → General → Previews Settings… → Outlook Calendar**.
+
 ### Outlook Mail previews
 
 Hover a pinned Outlook mailbox or Favorite and select **Sign In** in the preview. After you grant read access, the card shows up to 25 unread Inbox messages. Select a message or the **+** button to open it or compose in the source tab. Right-click the card and select **Disconnect Outlook** to remove its saved connection.

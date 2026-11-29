@@ -47,7 +47,9 @@ final class SidebarStore {
     @ObservationIgnored private var gmailInboxes: [UUID: [GmailAccount: GmailInbox]] = [:]
 
     @ObservationIgnored private var outlookInboxes: [UUID: [OutlookMailbox: OutlookInbox]] = [:]
-    @ObservationIgnored var outlookSignIns: [UUID: (inbox: OutlookInbox, request: OutlookAuthorization)] = [:]
+    @ObservationIgnored private var outlookCalendars: [UUID: [OutlookMailbox: OutlookCalendar]] = [:]
+    @ObservationIgnored var outlookSignIns: [UUID: (target: any OutlookSignInTarget, request: OutlookAuthorization)] =
+        [:]
     private let outlookCredentials: OutlookCredentials
 
     func outlookInbox(for mailbox: OutlookMailbox, profile: UUID) -> OutlookInbox {
@@ -55,6 +57,13 @@ final class SidebarStore {
         let inbox = OutlookInbox(mailbox: mailbox, profile: profile, credentials: outlookCredentials)
         outlookInboxes[profile, default: [:]][mailbox] = inbox
         return inbox
+    }
+
+    func outlookCalendar(for mailbox: OutlookMailbox, profile: UUID) -> OutlookCalendar {
+        if let schedule = outlookCalendars[profile]?[mailbox] { return schedule }
+        let schedule = OutlookCalendar(mailbox: mailbox, profile: profile, credentials: outlookCredentials)
+        outlookCalendars[profile, default: [:]][mailbox] = schedule
+        return schedule
     }
 
     private let calendarDirectory: URL
@@ -104,7 +113,7 @@ final class SidebarStore {
     func edit(_ change: (inout SidebarState) -> Void) {
         let profiles = state.profiles.map(\.id)
         change(&state)
-        outlookSignIns = outlookSignIns.filter { state.profile(containing: $0.key)?.id == $0.value.inbox.profile }
+        outlookSignIns = outlookSignIns.filter { state.profile(containing: $0.key)?.id == $0.value.target.profile }
         state.dissolveSplitViews()
         state.resetMovedLiveFolders()
         liveFolderRefreshes.cancelRemovedFolders(in: state)
@@ -149,6 +158,7 @@ final class SidebarStore {
         for window in windows { window.forgetProfile(id) }
         guard engine.deleteBrowserContext(id: id) else { return false }
         outlookInboxes.removeValue(forKey: id)?.values.forEach { $0.cancel() }
+        outlookCalendars.removeValue(forKey: id)?.values.forEach { $0.cancel() }
         outlookCredentials.removeProfile(id)
         calendars.removeValue(forKey: id)?.forget()
         do { try GoogleCalendarCredentials(directory: calendarDirectory, profile: id).remove() } catch {

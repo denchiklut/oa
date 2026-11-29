@@ -189,7 +189,7 @@ private struct SettingsSection: View {
                 }
                 .disabled(!previews.recentPages)
             }
-            if GoogleCalendarEvent.matches(model.frontPage?.url), model.sidebarContext == .global {
+            if GoogleCalendarAPI.matches(model.frontPage?.url), model.sidebarContext == .global {
                 let previews = model.previewPreferences
                 let on = previews.calendarEnabled
                 SiteSettingRow(

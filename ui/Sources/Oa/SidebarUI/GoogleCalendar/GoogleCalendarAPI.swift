@@ -1,17 +1,6 @@
 import Foundation
 
-struct GoogleCalendarEvent: Identifiable {
-    let account: String
-    let eventID: String
-    var id: [String] { [account, eventID] }
-    let title: String
-    let start: Date
-    let end: Date
-    let permalink: URL?
-    let call: URL?
-    let canAttend: Bool
-    let allDay: Bool
-
+struct GoogleCalendarAPI {
     static func matches(_ url: URL?) -> Bool {
         guard let url, url.scheme == "https", url.user == nil, url.password == nil,
             url.port == nil || url.port == 443, let host = url.host()?.lowercased()
@@ -20,14 +9,6 @@ struct GoogleCalendarEvent: Identifiable {
             || (["google.com", "www.google.com"].contains(host) && url.pathComponents.dropFirst().first == "calendar")
     }
 
-    static func quickJoin(in events: [Self], at now: Date) -> Self? {
-        events.filter {
-            $0.canAttend && $0.call != nil && !$0.allDay && now <= $0.end && $0.start.timeIntervalSince(now) < 1_200
-        }.min { abs($0.start.timeIntervalSince(now)) < abs($1.start.timeIntervalSince(now)) }
-    }
-}
-
-struct GoogleCalendarAPI {
     enum Failure: Error { case reconnect, unavailable }
     struct Client: Decodable {
         let client_id: String
@@ -88,7 +69,7 @@ struct GoogleCalendarAPI {
         return identity.email.lowercased()
     }
 
-    func events(account: String, token: String, now: Date) async throws -> [GoogleCalendarEvent] {
+    func events(account: String, token: String, now: Date) async throws -> [CalendarPreviewEvent] {
         struct Result: Decodable { let items: [Item] }
         var url = URLComponents(string: "https://www.googleapis.com/calendar/v3/calendars/primary/events")!
         url.queryItems = [
@@ -147,37 +128,21 @@ struct GoogleCalendarAPI {
         let description: String?
         let attendees: [Attendee]?
 
-        func event(account: String) -> GoogleCalendarEvent? {
+        func event(account: String) -> CalendarPreviewEvent? {
             guard status != "cancelled", let from = start?.value, let to = end?.value, to > from else { return nil }
-            let permalink = htmlLink.flatMap(URL.init(string:)).flatMap { GoogleCalendarEvent.matches($0) ? $0 : nil }
+            let permalink = htmlLink.flatMap(URL.init(string:)).flatMap { GoogleCalendarAPI.matches($0) ? $0 : nil }
             let links = conferenceData?.entryPoints?.filter { $0.entryPointType == "video" }.compactMap(\.uri) ?? []
             let direct = (links + [hangoutLink].compactMap { $0 }).compactMap(URL.init(string:)).first(
-                where: Self.isHTTPS)
-            return GoogleCalendarEvent(
+                where: CalendarPreviewEvent.isHTTPS)
+            return CalendarPreviewEvent(
                 account: account, eventID: id, title: summary ?? "(No title)", start: from, end: to,
                 permalink: permalink,
                 call: direct
-                    ?? Self.meetingLink(in: [location, description].compactMap { $0 }.joined(separator: "\n")),
+                    ?? CalendarPreviewEvent.meetingLink(
+                        in: [location, description].compactMap { $0 }.joined(separator: "\n")),
                 canAttend: attendees?.contains(where: { $0.isSelf == true && $0.responseStatus == "declined" }) != true,
                 allDay: start?.dateTime == nil)
         }
 
-        static func isHTTPS(_ url: URL) -> Bool {
-            url.scheme == "https" && url.host() != nil && url.user == nil && url.password == nil
-        }
-
-        static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
-        static func meetingLink(in text: String) -> URL? {
-            detector?.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap(\.url).first { url in
-                guard isHTTPS(url), let host = url.host()?.lowercased(), url.path.count > 1 else { return false }
-                switch host {
-                case "meet.google.com": return true
-                case "teams.live.com": return url.path.hasPrefix("/meet/")
-                case "teams.microsoft.com": return url.path.hasPrefix("/l/meetup-join/") || url.path.hasPrefix("/meet/")
-                case "around.co": return url.path.hasPrefix("/r/")
-                default: return host == "zoom.us" || host.hasSuffix(".zoom.us")
-                }
-            }
-        }
     }
 }

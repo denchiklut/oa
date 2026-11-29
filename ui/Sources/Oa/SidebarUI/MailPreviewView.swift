@@ -9,9 +9,9 @@ struct MailMessage: Identifiable {
     let url: URL
 }
 
-enum MailPreviewState {
-    case loading, unavailable, loaded([MailMessage])
-    case signedOut(error: String? = nil)
+typealias MailPreviewState = PreviewLoadState<MailMessage>
+
+extension PreviewLoadState where Item == MailMessage {
 
     var showsCompose: Bool {
         switch self {

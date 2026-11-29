@@ -39,8 +39,10 @@ extension View {
     ) -> some View {
         let preferences = model.previewPreferences
         let enabled =
-            if GoogleCalendarEvent.matches(tab.url) {
+            if GoogleCalendarAPI.matches(tab.url) {
                 eligible && model.calendarSchedule(for: tab.id) != nil
+            } else if OutlookMailbox(url: tab.url, service: .calendar) != nil {
+                preferences.outlookCalendar
             } else if OutlookMailbox(url: tab.url) != nil {
                 preferences.outlookMail
             } else if GmailAccount(url: tab.url) != nil { preferences.gmailEnabled } else {

@@ -6,7 +6,7 @@ import Observation
 final class GoogleCalendarSchedule {
     private(set) var accounts = [String]()
     private(set) var needsConnection = Set<String>()
-    private(set) var events = [String: [GoogleCalendarEvent]]()
+    private(set) var events = [String: [CalendarPreviewEvent]]()
     private(set) var loading = true
     private(set) var connecting = false
     private(set) var message: String?
@@ -23,7 +23,7 @@ final class GoogleCalendarSchedule {
         api = GoogleCalendarAPI.Client.load(directory: directory).map(GoogleCalendarAPI.init)
     }
 
-    var orderedEvents: [GoogleCalendarEvent] {
+    var orderedEvents: [CalendarPreviewEvent] {
         accounts.flatMap { events[$0] ?? [] }.sorted {
             if $0.start != $1.start { return $0.start < $1.start }
             return $0.id.lexicographicallyPrecedes($1.id)
@@ -70,7 +70,7 @@ final class GoogleCalendarSchedule {
         await task.value
     }
 
-    private func fetch(email: String, api: GoogleCalendarAPI) async throws -> [GoogleCalendarEvent] {
+    private func fetch(email: String, api: GoogleCalendarAPI) async throws -> [CalendarPreviewEvent] {
         if let token = access[email], token.expires > .now {
             do {
                 return try await api.events(account: email, token: token.value, now: .now)
