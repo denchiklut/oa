@@ -94,6 +94,7 @@ else
 </plist>
 PLIST
 fi
+plutil -replace OaOutlookClientID -string "${OA_OUTLOOK_CLIENT_ID-c5787d3e-5f9c-49af-aace-4f653aed9a5b}" "$bundle/Contents/Info.plist"
 ditto "$(dirname "$executable")/Oa_Oa.bundle" "$bundle/Contents/Resources/Oa_Oa.bundle"
 codesign --force --sign - "$bundle"
 

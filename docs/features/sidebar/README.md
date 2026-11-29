@@ -182,6 +182,12 @@ Hover a pinned Gmail tab or Favorite to see unread messages for its account. The
 
 Turn **Google Mail** on or off in **Settings → General → Previews Settings…**, or use **Gmail Previews** in Site Controls. If Oa cannot load the feed, the card shows an unavailable message.
 
+### Outlook Mail previews
+
+Hover a pinned Outlook mailbox or Favorite and select **Sign In** in the preview. After you grant read access, the card shows up to 25 unread Inbox messages. Select a message or the **+** button to open it or compose in the source tab. Right-click the card and select **Disconnect Outlook** to remove its saved connection.
+
+Each Oa profile has separate personal and work Outlook connections. A shared-mailbox pin previews the inbox of the connected account. **Settings → General → Previews Settings… → Outlook Mail** controls the preview. Sign-in requires a build configured with Oa’s Microsoft application ID.
+
 ### Recent-page previews
 
 Hover over a pinned Linear, Notion or Figma tab or Favorite to see recent

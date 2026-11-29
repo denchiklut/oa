@@ -287,6 +287,43 @@ final class WindowModel {
         load(url, in: tabID)
     }
 
+    func outlookInbox(for tabID: UUID) -> OutlookInbox? {
+        guard sidebarContext == .global, previewPreferences.outlookMail,
+            state.keepsAddress(tabID), state.isSelectable(tabID, in: selectedSpaceID),
+            let mailbox = OutlookMailbox(url: state.tree.tab(tabID)?.url), let profile = shownProfileID
+        else { return nil }
+        return store.outlookInbox(for: mailbox, profile: profile)
+    }
+
+    func signInToOutlook(from tabID: UUID, inbox: OutlookInbox) {
+        guard outlookInbox(for: tabID) === inbox, let window else { return }
+        if let existing = store.outlookSignIns.first(where: { $0.value.inbox === inbox }) {
+            show(existing.key)
+            return
+        }
+        guard let request = OutlookAuthorization(mailbox: inbox.mailbox) else {
+            let alert = NSAlert()
+            alert.messageText = "Outlook sign-in is unavailable"
+            alert.informativeText = "This copy of Oa needs a Microsoft application ID to connect to Outlook."
+            alert.beginSheetModal(for: window, completionHandler: nil)
+            return
+        }
+        let tab = makeTab(
+            url: URL(string: "https://login.microsoftonline.com/")!,
+            title: "Microsoft sign-in", opener: tabID)
+        store.edit { $0.insertTab(tab, atTopOf: selectedSpaceID) }
+        store.outlookSignIns[tab.id] = (inbox, request)
+        createdDates[tab.id] = .now
+        pendingURLs[tab.id] = request.url
+        select(tab.id)
+    }
+
+    func openOutlook(_ url: URL, from tabID: UUID, inbox: OutlookInbox) {
+        guard outlookInbox(for: tabID) === inbox, inbox.mailbox.allows(url) else { return }
+        select(tabID)
+        load(url, in: tabID)
+    }
+
     func recentPagesSite(for tabID: UUID) -> RecentPagesSite? {
         guard sidebarContext == .global, state.keepsAddress(tabID), state.isSelectable(tabID, in: selectedSpaceID),
             let site = RecentPagesSite(url: state.tree.tab(tabID)?.url), previewPreferences.isEnabled(site)
@@ -3430,6 +3467,16 @@ final class WindowModel {
     /// As Arc: a page that has loaded with no favicon clears an unpinned tab's, and a tab that keeps its address never
     /// loses its own.
     private func save(_ page: any Page, for tabID: UUID) {
+        // The authorization tab belongs to this profile. Keep its transient Microsoft URLs out of the sidebar.
+        if let flow = store.outlookSignIns[tabID] {
+            guard let url = page.url, OutlookAuthorization.isCallback(url) else { return }
+            let opener = state.tree.tab(tabID)?.openerID
+            let wasSelected = selectedTabID == tabID
+            flow.inbox.finishSignIn(flow.request, callback: url)
+            store.edit { $0.removeTab(tabID) }
+            if wasSelected, let opener, state.isSelectable(opener, in: selectedSpaceID) { select(opener) }
+            return
+        }
         let title = settledTitle(of: page)
         store.setSavedPage(tabID, title: title, url: page.url)
         if let tab = state.tree.tab(tabID), leftAddress(tab, page: page) != nil {

@@ -41,6 +41,8 @@ extension View {
         let enabled =
             if GoogleCalendarEvent.matches(tab.url) {
                 eligible && model.calendarSchedule(for: tab.id) != nil
+            } else if OutlookMailbox(url: tab.url) != nil {
+                preferences.outlookMail
             } else if GmailAccount(url: tab.url) != nil { preferences.gmailEnabled } else {
                 RecentPagesSite(url: tab.url).map(preferences.isEnabled) ?? false
             }

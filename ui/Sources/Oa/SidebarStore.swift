@@ -46,6 +46,17 @@ final class SidebarStore {
     @ObservationIgnored let keyBindings: KeyBindingsClient
     @ObservationIgnored private var gmailInboxes: [UUID: [GmailAccount: GmailInbox]] = [:]
 
+    @ObservationIgnored private var outlookInboxes: [UUID: [OutlookMailbox: OutlookInbox]] = [:]
+    @ObservationIgnored var outlookSignIns: [UUID: (inbox: OutlookInbox, request: OutlookAuthorization)] = [:]
+    private let outlookCredentials: OutlookCredentials
+
+    func outlookInbox(for mailbox: OutlookMailbox, profile: UUID) -> OutlookInbox {
+        if let inbox = outlookInboxes[profile]?[mailbox] { return inbox }
+        let inbox = OutlookInbox(mailbox: mailbox, profile: profile, credentials: outlookCredentials)
+        outlookInboxes[profile, default: [:]][mailbox] = inbox
+        return inbox
+    }
+
     private let calendarDirectory: URL
     @ObservationIgnored private var calendars: [UUID: GoogleCalendarSchedule] = [:]
 
@@ -72,6 +83,7 @@ final class SidebarStore {
     @ObservationIgnored var showShortcut: (String) -> Void = { _ in }
 
     init(directory: URL) {
+        outlookCredentials = OutlookCredentials(directory: directory)
         calendarDirectory = directory
         persistence = SidebarPersistence(directory: directory)
         favicons = FaviconCache(directory: directory)
@@ -92,6 +104,7 @@ final class SidebarStore {
     func edit(_ change: (inout SidebarState) -> Void) {
         let profiles = state.profiles.map(\.id)
         change(&state)
+        outlookSignIns = outlookSignIns.filter { state.profile(containing: $0.key)?.id == $0.value.inbox.profile }
         state.dissolveSplitViews()
         state.resetMovedLiveFolders()
         liveFolderRefreshes.cancelRemovedFolders(in: state)
@@ -135,6 +148,8 @@ final class SidebarStore {
         }
         for window in windows { window.forgetProfile(id) }
         guard engine.deleteBrowserContext(id: id) else { return false }
+        outlookInboxes.removeValue(forKey: id)?.values.forEach { $0.cancel() }
+        outlookCredentials.removeProfile(id)
         calendars.removeValue(forKey: id)?.forget()
         do { try GoogleCalendarCredentials(directory: calendarDirectory, profile: id).remove() } catch {
             NSLog("Oa could not remove the deleted profile’s Google Calendar credentials.")

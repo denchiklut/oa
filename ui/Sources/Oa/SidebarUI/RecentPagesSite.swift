@@ -15,6 +15,7 @@ final class PreviewPreferences {
     var gmail: Bool { didSet { defaults.set(gmail, forKey: "gmailPreviewEnabled") } }
     var gmailSiteEnabled: Bool { didSet { defaults.set(!gmailSiteEnabled, forKey: "gmailSitePreviewDisabled") } }
     var gmailEnabled: Bool { gmail && gmailSiteEnabled }
+    var outlookMail: Bool { didSet { defaults.set(outlookMail, forKey: "outlookEmailPreviewEnabled") } }
     var recentPages: Bool { didSet { defaults.set(recentPages, forKey: "recentPagesPreviewEnabled") } }
     private var disabledSites: Set<String>
 
@@ -25,6 +26,7 @@ final class PreviewPreferences {
         calendarSiteEnabled = !defaults.bool(forKey: "googleCalendarSitePreviewDisabled")
         gmail = defaults.object(forKey: "gmailPreviewEnabled") as? Bool ?? true
         gmailSiteEnabled = !defaults.bool(forKey: "gmailSitePreviewDisabled")
+        outlookMail = defaults.object(forKey: "outlookEmailPreviewEnabled") as? Bool ?? true
         recentPages = defaults.object(forKey: "recentPagesPreviewEnabled") as? Bool ?? true
         disabledSites = Set(defaults.stringArray(forKey: "disabledRecentPagesSites") ?? [])
     }
