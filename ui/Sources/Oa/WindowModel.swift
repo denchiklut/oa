@@ -220,7 +220,7 @@ final class WindowModel {
     func calendarSchedule(for tabID: UUID) -> GoogleCalendarSchedule? {
         guard sidebarContext == .global, previewPreferences.calendarEnabled,
             state.keepsAddress(tabID), state.isSelectable(tabID, in: selectedSpaceID),
-            GoogleCalendarEvent.matches(state.tree.tab(tabID)?.url), let profile = shownProfileID
+            GoogleCalendarAPI.matches(state.tree.tab(tabID)?.url), let profile = shownProfileID
         else { return nil }
         let schedule = store.calendar(for: profile)
         return schedule.api == nil ? nil : schedule
@@ -262,7 +262,7 @@ final class WindowModel {
         if join {
             guard schedule.orderedEvents.contains(where: { $0.call == url && $0.canAttend }) else { return }
             newTab(url)
-        } else if GoogleCalendarEvent.matches(url) {
+        } else if GoogleCalendarAPI.matches(url) {
             select(tabID)
             load(url, in: tabID)
         }
@@ -287,21 +287,47 @@ final class WindowModel {
         load(url, in: tabID)
     }
 
-    func outlookInbox(for tabID: UUID) -> OutlookInbox? {
-        guard sidebarContext == .global, previewPreferences.outlookMail,
-            state.keepsAddress(tabID), state.isSelectable(tabID, in: selectedSpaceID),
-            let mailbox = OutlookMailbox(url: state.tree.tab(tabID)?.url), let profile = shownProfileID
+    private func outlookMailbox(for tabID: UUID, service: OutlookService) -> OutlookMailbox? {
+        let enabled = service == .mail ? previewPreferences.outlookMail : previewPreferences.outlookCalendar
+        guard sidebarContext == .global, enabled, state.keepsAddress(tabID),
+            state.isSelectable(tabID, in: selectedSpaceID)
         else { return nil }
+        return OutlookMailbox(url: state.tree.tab(tabID)?.url, service: service)
+    }
+
+    func outlookInbox(for tabID: UUID) -> OutlookInbox? {
+        guard let mailbox = outlookMailbox(for: tabID, service: .mail), let profile = shownProfileID else { return nil }
         return store.outlookInbox(for: mailbox, profile: profile)
     }
 
-    func signInToOutlook(from tabID: UUID, inbox: OutlookInbox) {
-        guard outlookInbox(for: tabID) === inbox, let window else { return }
-        if let existing = store.outlookSignIns.first(where: { $0.value.inbox === inbox }) {
+    func outlookCalendar(for tabID: UUID) -> OutlookCalendar? {
+        guard let mailbox = outlookMailbox(for: tabID, service: .calendar), let profile = shownProfileID else {
+            return nil
+        }
+        return store.outlookCalendar(for: mailbox, profile: profile)
+    }
+
+    func openCalendar(_ url: URL, from tabID: UUID, schedule: OutlookCalendar, join: Bool = false) {
+        guard outlookCalendar(for: tabID) === schedule else { return }
+        if join {
+            guard case .loaded(let events) = schedule.state, events.contains(where: { $0.canAttend && $0.call == url })
+            else { return }
+            newTab(url)
+        } else if schedule.mailbox.allows(url) {
+            select(tabID)
+            load(url, in: tabID)
+        }
+    }
+
+    func signInToOutlook(from tabID: UUID, target: any OutlookSignInTarget) {
+        guard outlookMailbox(for: tabID, service: target.service) == target.mailbox, shownProfileID == target.profile,
+            let window
+        else { return }
+        if let existing = store.outlookSignIns.first(where: { $0.value.target === target }) {
             show(existing.key)
             return
         }
-        guard let request = OutlookAuthorization(mailbox: inbox.mailbox) else {
+        guard let request = OutlookAuthorization(mailbox: target.mailbox, service: target.service) else {
             let alert = NSAlert()
             alert.messageText = "Outlook sign-in is unavailable"
             alert.informativeText = "This copy of Oa needs a Microsoft application ID to connect to Outlook."
@@ -312,7 +338,7 @@ final class WindowModel {
             url: URL(string: "https://login.microsoftonline.com/")!,
             title: "Microsoft sign-in", opener: tabID)
         store.edit { $0.insertTab(tab, atTopOf: selectedSpaceID) }
-        store.outlookSignIns[tab.id] = (inbox, request)
+        store.outlookSignIns[tab.id] = (target, request)
         createdDates[tab.id] = .now
         pendingURLs[tab.id] = request.url
         select(tab.id)
@@ -3472,7 +3498,7 @@ final class WindowModel {
             guard let url = page.url, OutlookAuthorization.isCallback(url) else { return }
             let opener = state.tree.tab(tabID)?.openerID
             let wasSelected = selectedTabID == tabID
-            flow.inbox.finishSignIn(flow.request, callback: url)
+            flow.target.finishSignIn(flow.request, callback: url)
             store.edit { $0.removeTab(tabID) }
             if wasSelected, let opener, state.isSelectable(opener, in: selectedSpaceID) { select(opener) }
             return

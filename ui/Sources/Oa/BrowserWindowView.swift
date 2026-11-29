@@ -92,7 +92,12 @@ struct BrowserWindowView: View {
                     FolderPreviewView(model: model, layout: layout, folder: folder, anchor: preview.anchor)
                         .id(folder.id)
                 } else if let schedule = model.calendarSchedule(for: preview.id) {
-                    GoogleCalendarPreviewView(
+                    CalendarPreviewView(
+                        model: model, layout: layout, tabID: preview.id, schedule: schedule, anchor: preview.anchor
+                    )
+                    .id(preview.id)
+                } else if let schedule = model.outlookCalendar(for: preview.id) {
+                    CalendarPreviewView(
                         model: model, layout: layout, tabID: preview.id, schedule: schedule, anchor: preview.anchor
                     )
                     .id(preview.id)
@@ -110,7 +115,7 @@ struct BrowserWindowView: View {
                         model: model, layout: layout, tabID: preview.id, state: inbox.state,
                         compose: OutlookMailbox.compose,
                         navigate: { model.openOutlook($0, from: preview.id, inbox: inbox) },
-                        connect: { model.signInToOutlook(from: preview.id, inbox: inbox) },
+                        connect: { model.signInToOutlook(from: preview.id, target: inbox) },
                         disconnect: inbox.connected ? { inbox.disconnect() } : nil, anchor: preview.anchor
                     )
                     .task(id: ObjectIdentifier(inbox)) { await inbox.refresh() }
