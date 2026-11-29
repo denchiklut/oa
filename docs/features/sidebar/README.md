@@ -170,6 +170,12 @@ Each window saves its own expanded folders in `windows.json`. Deleting a
 nonempty folder asks for confirmation and archives its tabs. **Edit ▸ Undo**
 restores the folder tree in order.
 
+### Google Calendar previews
+
+Hover a pinned Google Calendar tab or Favorite and choose **Connect Calendar**. Sign in with Google in the new Oa tab. After you connect, Oa returns to your previous view. The card shows six hours of events from the primary calendars connected to this Oa profile. Click an event to open it in the pinned tab, **Join** to open its call in a new tab, or **+** to create an event. The preview refreshes automatically. Use the gear to sign out or add another account.
+
+Turn **Google Calendar** on or off in **Settings → General → Previews Settings…**. **Google Calendar Previews** in Site Controls toggles the site preview. Connecting an account requires a build configured with a Google desktop client.
+
 ### Gmail previews
 
 Hover a pinned Gmail tab or Favorite to see unread messages for its account. The list excludes Social and Promotions. Select a message or **New Email** to open it in the same tab. A red dot on a Gmail Favorite means a message arrived after you last viewed that Favorite. Opening it clears the dot while the messages stay unread in Gmail.

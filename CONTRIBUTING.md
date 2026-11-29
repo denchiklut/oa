@@ -51,6 +51,15 @@ Chromium build, so your existing `~/chromium` setup is unaffected.
 `scripts/build.sh --check` checks prerequisites without downloading or building.
 The Chromium version and build flags are in `chromium/`.
 
+## Connect Google Calendar in a development build
+
+Enable the Google Calendar API in your Google Cloud project, create a Desktop app
+OAuth client and download its JSON. Save it as `GoogleCalendarClient.json` in
+`OA_DATA_DIRECTORY` or, for the default profile directory, in
+`~/Library/Application Support/Oa/`. Restart Oa, hover a pinned Google Calendar
+tab and choose **Connect Calendar**. For a distributed build, the app can read
+the same file from its bundle resources. [Google desktop authorization guide](https://developers.google.com/identity/protocols/oauth2/native-app)
+
 ## Change Chromium
 
 Code goes in `core/` (`//oa`) whenever it can. A change to Chromium itself is a

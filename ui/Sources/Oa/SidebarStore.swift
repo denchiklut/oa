@@ -46,6 +46,16 @@ final class SidebarStore {
     @ObservationIgnored let keyBindings: KeyBindingsClient
     @ObservationIgnored private var gmailInboxes: [UUID: [GmailAccount: GmailInbox]] = [:]
 
+    private let calendarDirectory: URL
+    @ObservationIgnored private var calendars: [UUID: GoogleCalendarSchedule] = [:]
+
+    func calendar(for profile: UUID) -> GoogleCalendarSchedule {
+        if let existing = calendars[profile] { return existing }
+        let schedule = GoogleCalendarSchedule(directory: calendarDirectory, profile: profile)
+        calendars[profile] = schedule
+        return schedule
+    }
+
     func gmailInbox(for account: GmailAccount, profile: UUID) -> GmailInbox {
         if let inbox = gmailInboxes[profile]?[account] { return inbox }
         let inbox = GmailInbox(account: account)
@@ -62,6 +72,7 @@ final class SidebarStore {
     @ObservationIgnored var showShortcut: (String) -> Void = { _ in }
 
     init(directory: URL) {
+        calendarDirectory = directory
         persistence = SidebarPersistence(directory: directory)
         favicons = FaviconCache(directory: directory)
         commandBarPicks = CommandBarPicks(directory: directory)
@@ -124,6 +135,10 @@ final class SidebarStore {
         }
         for window in windows { window.forgetProfile(id) }
         guard engine.deleteBrowserContext(id: id) else { return false }
+        calendars.removeValue(forKey: id)?.forget()
+        do { try GoogleCalendarCredentials(directory: calendarDirectory, profile: id).remove() } catch {
+            NSLog("Oa could not remove the deleted profile’s Google Calendar credentials.")
+        }
         gmailInboxes[id] = nil
         edit { $0.removeProfile(id) }
         return true

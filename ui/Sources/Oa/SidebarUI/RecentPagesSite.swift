@@ -7,6 +7,11 @@ import Observation
 final class PreviewPreferences {
     private let defaults: UserDefaults
     var folders: Bool { didSet { defaults.set(folders, forKey: "folderPreviewEnabled") } }
+    var googleCalendar: Bool { didSet { defaults.set(googleCalendar, forKey: "googleCalendarPreviewEnabled") } }
+    var calendarSiteEnabled: Bool {
+        didSet { defaults.set(!calendarSiteEnabled, forKey: "googleCalendarSitePreviewDisabled") }
+    }
+    var calendarEnabled: Bool { googleCalendar && calendarSiteEnabled }
     var gmail: Bool { didSet { defaults.set(gmail, forKey: "gmailPreviewEnabled") } }
     var gmailSiteEnabled: Bool { didSet { defaults.set(!gmailSiteEnabled, forKey: "gmailSitePreviewDisabled") } }
     var gmailEnabled: Bool { gmail && gmailSiteEnabled }
@@ -16,6 +21,8 @@ final class PreviewPreferences {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         folders = defaults.object(forKey: "folderPreviewEnabled") as? Bool ?? true
+        googleCalendar = defaults.object(forKey: "googleCalendarPreviewEnabled") as? Bool ?? true
+        calendarSiteEnabled = !defaults.bool(forKey: "googleCalendarSitePreviewDisabled")
         gmail = defaults.object(forKey: "gmailPreviewEnabled") as? Bool ?? true
         gmailSiteEnabled = !defaults.bool(forKey: "gmailSitePreviewDisabled")
         recentPages = defaults.object(forKey: "recentPagesPreviewEnabled") as? Bool ?? true

@@ -158,6 +158,7 @@ final class WindowModel {
     @ObservationIgnored private let pictureInPicture: PictureInPicture
     @ObservationIgnored private var presentedPage: (any Page)?
     @ObservationIgnored private let engine: any BrowserApplication
+    @ObservationIgnored private var calendarSignIns: [UUID: (schedule: GoogleCalendarSchedule, previous: UUID?)] = [:]
     @ObservationIgnored private let store: SidebarStore
     /// Arc's `previouslySelectedItem`, which its `recentTabDidExpire` clears five minutes after it was last set.
     @ObservationIgnored private var previousTabID: UUID? {
@@ -215,6 +216,57 @@ final class WindowModel {
         return state.containers[container].map { [$0] } ?? []
     }
     var previewPreferences: PreviewPreferences { store.previewPreferences }
+
+    func calendarSchedule(for tabID: UUID) -> GoogleCalendarSchedule? {
+        guard sidebarContext == .global, previewPreferences.calendarEnabled,
+            state.keepsAddress(tabID), state.isSelectable(tabID, in: selectedSpaceID),
+            GoogleCalendarEvent.matches(state.tree.tab(tabID)?.url), let profile = shownProfileID
+        else { return nil }
+        let schedule = store.calendar(for: profile)
+        return schedule.api == nil ? nil : schedule
+    }
+
+    func connectCalendar(from tabID: UUID, email: String? = nil) {
+        guard let schedule = calendarSchedule(for: tabID) else { return }
+        let spaceID = selectedSpaceID
+        var signInID: UUID?
+        schedule.connect(email: email) { [weak self] url in
+            guard let self, store.windows.contains(where: { $0 === self }),
+                selectedSpaceID == spaceID, calendarSchedule(for: tabID) === schedule
+            else { return false }
+            let previous = selectedTabID
+            newTab(url)
+            guard let created = selectedTabID else { return false }
+            signInID = created
+            calendarSignIns[created] = (schedule, previous)
+            return true
+        } finished: { [weak self] in
+            if let signInID { self?.finishCalendarSignIn(signInID) }
+        }
+    }
+
+    private func finishCalendarSignIn(_ tabID: UUID) {
+        guard let signIn = calendarSignIns.removeValue(forKey: tabID),
+            let spaceID = state.space(containing: tabID)?.id
+        else { return }
+        let restore = selectedTabIDs[spaceID] == tabID
+        store.edit { $0.removeTab(tabID) }
+        if restore {
+            let previous = signIn.previous.flatMap { state.isSelectable($0, in: spaceID) ? $0 : nil }
+            show(previous, after: nil, in: spaceID)
+        }
+    }
+
+    func openCalendar(_ url: URL, from tabID: UUID, schedule: GoogleCalendarSchedule, join: Bool = false) {
+        guard calendarSchedule(for: tabID) === schedule else { return }
+        if join {
+            guard schedule.orderedEvents.contains(where: { $0.call == url && $0.canAttend }) else { return }
+            newTab(url)
+        } else if GoogleCalendarEvent.matches(url) {
+            select(tabID)
+            load(url, in: tabID)
+        }
+    }
 
     func gmailInbox(for tabID: UUID) -> GmailInbox? {
         guard sidebarContext == .global, previewPreferences.gmailEnabled,
@@ -2425,6 +2477,10 @@ final class WindowModel {
     /// page; a Favorite is only deselected, its page reloading the saved URL in the background when it has left
     /// it, as Arc does.
     func close(_ tabID: UUID, reason: SidebarArchivedTab.Reason = .manual, group: ClosedGroup? = nil) {
+        if let owner = store.windows.first(where: { $0.calendarSignIns[tabID] != nil }) {
+            owner.calendarSignIns[tabID]?.schedule.cancelConnection()
+            return owner.finishCalendarSignIn(tabID)
+        }
         if state.isFavorite(tabID) {
             if let tab = state.tree.tab(tabID), let url = tab.url, let page = pages[tabID], !tab.isAt(page.url) {
                 page.load(url)
@@ -2654,6 +2710,10 @@ final class WindowModel {
     /// window, preferring one that shows its tab. A window with a sidebar of its own neither gives nor takes: as seen
     /// in Arc, its pages end with it, a Peek's with no Archive entry.
     func dropAll() {
+        for (tabID, signIn) in calendarSignIns {
+            signIn.schedule.cancelConnection()
+            finishCalendarSignIn(tabID)
+        }
         let global = sidebarContext == .global
         let others = global ? store.windows.filter { $0 !== self && $0.sidebarContext == .global } : []
         for tabID in Array(pages.keys) {
@@ -2713,6 +2773,10 @@ final class WindowModel {
 
     /// After a state edit: selections, placeholders and pages of tabs or Spaces that are gone go too.
     func reconcile() {
+        for (tabID, signIn) in calendarSignIns where state.tree.tab(tabID) == nil {
+            calendarSignIns.removeValue(forKey: tabID)
+            signIn.schedule.cancelConnection()
+        }
         if space == nil, let first = spaces.first { selectedSpaceID = first.id }
         for (spaceID, tabID) in selectedTabIDs where !state.isSelectable(tabID, in: spaceID) {
             selectedTabIDs.removeValue(forKey: spaceID)

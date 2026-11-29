@@ -189,6 +189,16 @@ private struct SettingsSection: View {
                 }
                 .disabled(!previews.recentPages)
             }
+            if GoogleCalendarEvent.matches(model.frontPage?.url), model.sidebarContext == .global {
+                let previews = model.previewPreferences
+                let on = previews.calendarEnabled
+                SiteSettingRow(
+                    title: "Google Calendar Previews", value: on ? "On" : "Off", symbol: "eye.fill", isOn: on
+                ) {
+                    previews.calendarSiteEnabled.toggle()
+                }
+                .disabled(!previews.googleCalendar)
+            }
             if GmailAccount(url: model.frontPage?.url) != nil, model.sidebarContext == .global {
                 let previews = model.previewPreferences
                 let on = previews.gmailEnabled

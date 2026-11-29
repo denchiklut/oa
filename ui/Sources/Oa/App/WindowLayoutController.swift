@@ -80,6 +80,7 @@ final class WindowLayoutController: NSViewController {
     @ObservationIgnored private var spaceStyleEditorPopover: (spaceID: UUID, popover: SpaceStyleEditorPopover)?
     private(set) var sidebarPreview: (id: UUID, anchor: CGRect)?
     @ObservationIgnored var sidebarPreviewFrame = CGRect.zero
+    @ObservationIgnored private var trackingSidebarPreviewMenu = false
     @ObservationIgnored private var sidebarPreviewExit: Task<Void, Never>?
     @ObservationIgnored private weak var responderBeforeSidebarPreview: NSResponder?
     @ObservationIgnored private var monitor: Any?
@@ -512,7 +513,7 @@ final class WindowLayoutController: NSViewController {
             .mouseMoved, .leftMouseDragged, .scrollWheel, .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown,
         ]
         monitor = NSEvent.addLocalMonitorForEvents(matching: events) { [weak self] event in
-            guard let self else { return event }
+            guard let self, !trackingSidebarPreviewMenu else { return event }
             if event.type == .keyDown, event.keyCode == 53, event.window === view.window,
                 let preview = sidebarPreview, model.state.tree.tab(preview.id) != nil
             {
@@ -554,7 +555,7 @@ final class WindowLayoutController: NSViewController {
         observe(NSWindow.didBecomeKeyNotification, window) { $0.trackPointer() }
         observe(NSWindow.didResignKeyNotification, window) {
             $0.peekSwipe.cancel()
-            $0.dismissSidebarPreview()
+            if !$0.trackingSidebarPreviewMenu { $0.dismissSidebarPreview() }
             $0.toolTipController.dismiss()
             $0.trackPointer()
         }
@@ -564,7 +565,7 @@ final class WindowLayoutController: NSViewController {
         observe(NSApplication.didResignActiveNotification, nil) { $0.toolTipController.dismiss() }
         observe(NSMenu.didBeginTrackingNotification, nil) {
             $0.toolTipController.dismiss()
-            $0.setHold(.menu, $0.view.window?.isKeyWindow == true)
+            if !$0.trackingSidebarPreviewMenu { $0.setHold(.menu, $0.view.window?.isKeyWindow == true) }
         }
         observe(NSMenu.didEndTrackingNotification, nil) { $0.setHold(.menu, false) }
         observeModel()
@@ -649,8 +650,14 @@ final class WindowLayoutController: NSViewController {
         setHold(.sidebarPreview, true)
     }
 
+    func trackSidebarPreviewMenu(_ tracking: Bool) {
+        trackingSidebarPreviewMenu = tracking
+        sidebarPreviewExit?.cancel()
+        if !tracking, let preview = sidebarPreview { leaveSidebarPreview(preview.id) }
+    }
+
     func leaveSidebarPreview(_ id: UUID) {
-        guard sidebarPreview?.id == id else { return }
+        guard !trackingSidebarPreviewMenu, sidebarPreview?.id == id else { return }
         sidebarPreviewExit?.cancel()
         sidebarPreviewExit = Task { [weak self] in
             // Oa allows time to cross the gap between the row and the panel.
