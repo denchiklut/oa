@@ -34,24 +34,11 @@ struct GmailAccount: Hashable {
     }
 }
 
-struct GmailMessage: Identifiable {
-    let id: String
-    let subject: String
-    let senders: String
-    let summary: String
-    let date: Date
-    let url: URL
-}
-
 @MainActor
 @Observable
 final class GmailInbox {
-    enum State {
-        case loading, unavailable, loaded([GmailMessage])
-    }
-
     let account: GmailAccount
-    private(set) var state = State.loading
+    private(set) var state = MailPreviewState.loading
     @ObservationIgnored private var pending: Task<Void, Never>?
     @ObservationIgnored private var refreshed: Date?
 
@@ -86,7 +73,7 @@ final class GmailInbox {
         }
     }
 
-    private func entries(in context: any BrowserContext, label: String?) async -> [GmailMessage]? {
+    private func entries(in context: any BrowserContext, label: String?) async -> [MailMessage]? {
         let base = account.inbox.appending(path: "feed/atom", directoryHint: .isDirectory)
         let url = label.map { base.appending(component: $0) } ?? base
         guard let document = await context.loadDocument(at: url), document.status == 200,
@@ -110,7 +97,7 @@ final class GmailInbox {
             let senders = entry.elements(forLocalName: "author", uri: root.uri).compactMap {
                 $0.elements(forLocalName: "name", uri: root.uri).first?.stringValue
             }
-            return GmailMessage(
+            return MailMessage(
                 id: field("id") ?? url.absoluteString, subject: subject,
                 senders: senders.joined(separator: ", "), summary: field("summary") ?? "", date: date, url: url)
         }

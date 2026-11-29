@@ -97,9 +97,23 @@ struct BrowserWindowView: View {
                     )
                     .id(preview.id)
                 } else if let inbox = model.gmailInbox(for: preview.id) {
-                    GmailPreviewView(
-                        model: model, layout: layout, tabID: preview.id, inbox: inbox, anchor: preview.anchor
+                    MailPreviewView(
+                        model: model, layout: layout, tabID: preview.id, state: inbox.state,
+                        compose: inbox.account.compose,
+                        navigate: { model.openGmail($0, from: preview.id, inbox: inbox) },
+                        anchor: preview.anchor
                     )
+                    .task(id: ObjectIdentifier(inbox)) { await model.refreshGmail(inbox, from: preview.id) }
+                    .id(preview.id)
+                } else if let inbox = model.outlookInbox(for: preview.id) {
+                    MailPreviewView(
+                        model: model, layout: layout, tabID: preview.id, state: inbox.state,
+                        compose: OutlookMailbox.compose,
+                        navigate: { model.openOutlook($0, from: preview.id, inbox: inbox) },
+                        connect: { model.signInToOutlook(from: preview.id, inbox: inbox) },
+                        disconnect: inbox.connected ? { inbox.disconnect() } : nil, anchor: preview.anchor
+                    )
+                    .task(id: ObjectIdentifier(inbox)) { await inbox.refresh() }
                     .id(preview.id)
                 } else if let site = model.recentPagesSite(for: preview.id) {
                     RecentPagesPreviewView(

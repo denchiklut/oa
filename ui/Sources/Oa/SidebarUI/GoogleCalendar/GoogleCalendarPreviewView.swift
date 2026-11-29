@@ -77,10 +77,8 @@ struct GoogleCalendarPreviewView: View {
             }
         }
         .frame(width: width, height: height)
-        .background(theme.folderBackFill.opacity(0.14))
-        .modifier(
-            PopoverBackgroundView(cornerRadius: 12, shadowColor: .black.opacity(0.32), shadowRadius: 10, shadowY: 5)
-        )
+        .background(hasAccounts ? theme.folderBackFill.opacity(0.14) : .clear)
+        .modifier(SidebarPreviewBackground(status: !hasAccounts))
         .contentShape(Rectangle())
         .onHover { if !$0 { layout.leaveSidebarPreview(tabID) } }
         .offset(x: frame.minX, y: frame.minY)
