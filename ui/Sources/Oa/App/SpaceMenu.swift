@@ -112,6 +112,8 @@ final class MenuActionItem: NSMenuItem {
 /// A menu at the pointer, as Arc pops up the Space menu's "⋯" and the toolbar's Split View menu with the click's
 /// event.
 struct PointerMenuButton<Label: View>: View {
+    var opensAbove = false
+    var trackingChanged: ((Bool) -> Void)? = nil
     let menu: () -> NSMenu
     @ViewBuilder let label: Label
     @State private var anchor = Anchor()
@@ -121,7 +123,16 @@ struct PointerMenuButton<Label: View>: View {
             guard let view = anchor.view, let event = NSApp.currentEvent else { return }
             let menu = menu()
             menu.appearance = view.window?.effectiveAppearance
-            NSMenu.popUpContextMenu(menu, with: event, for: view)
+            trackingChanged?(true)
+            defer { trackingChanged?(false) }
+            if opensAbove, let window = view.window {
+                let center = NSPoint(x: view.bounds.midX + 4, y: view.bounds.midY)
+                var point = window.convertPoint(toScreen: view.convert(center, to: nil))
+                point.y += menu.size.height
+                menu.popUp(positioning: nil, at: point, in: nil)
+            } else {
+                NSMenu.popUpContextMenu(menu, with: event, for: view)
+            }
         } label: {
             label
         }

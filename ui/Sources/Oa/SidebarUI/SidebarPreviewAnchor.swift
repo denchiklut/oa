@@ -37,14 +37,18 @@ extension View {
     func tabPreviewAnchor(
         model: WindowModel, layout: WindowLayoutController, tab: SidebarTab, hovering: Bool, eligible: Bool
     ) -> some View {
-        if model.sidebarContext == .global, GmailAccount(url: tab.url) != nil || RecentPagesSite(url: tab.url) != nil {
-            let enabled =
-                RecentPagesSite(url: tab.url).map(model.previewPreferences.isEnabled)
-                ?? model.previewPreferences.gmailEnabled
+        let preferences = model.previewPreferences
+        let enabled =
+            if GoogleCalendarEvent.matches(tab.url) {
+                eligible && model.calendarSchedule(for: tab.id) != nil
+            } else if GmailAccount(url: tab.url) != nil { preferences.gmailEnabled } else {
+                RecentPagesSite(url: tab.url).map(preferences.isEnabled) ?? false
+            }
+        if model.sidebarContext == .global, enabled {
             modifier(
                 SidebarPreviewAnchor(
                     layout: layout, id: tab.id, hovering: hovering,
-                    enabled: eligible && enabled && layout.allowsTabPreview))
+                    enabled: eligible && layout.allowsTabPreview))
         } else {
             self
         }
