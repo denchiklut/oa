@@ -79,6 +79,9 @@ final class SidebarDrag {
     /// The tab the window showed before the press selected the dragged one.
     @ObservationIgnored private var previousTabID: UUID?
     @ObservationIgnored private var showsPrevious = false
+    /// LIKELY as Arc's, whose drag image is the card all the way across the page in the author's recording: the
+    /// tab is over its own page, where its middle proposes nothing.
+    @ObservationIgnored private var overOwnPage = false
     /// The insert shown, which holds while the pointer is over its slot.
     @ObservationIgnored private var heldInsert: (index: Int, layoutOrientation: SidebarSplitViewData.LayoutOrientation)?
     /// As Arc's `dropHapticSubject`s, one per Space's list and grid: the last slot each was sent, kept across drags.
@@ -151,7 +154,7 @@ final class SidebarDrag {
         let dropTarget = next == nil ? splitViewDropTarget(at: location, model: model) : nil
         if dropTarget != model.proposedSplitViewDropTarget { model.proposedSplitViewDropTarget = dropTarget }
         // As measured on Arc at 120 fps: the drag image turns into the card over about 0.27 s.
-        let card: CGFloat = dropTarget == nil ? 0 : 1
+        let card: CGFloat = dropTarget != nil || next == nil && overOwnPage ? 1 : 0
         if card == 1 { cardSize = pageCardSize(model: model) }
         if card != pageCard { withAnimation(.easeOut(duration: 0.27)) { pageCard = card } }
         let shape: CGFloat = next?.section == .favorites ? 1 : 0
@@ -186,13 +189,17 @@ final class SidebarDrag {
             } else if let combine = target?.combine {
                 model.combineIntoSplitView(tab.id, onto: combine, last: target?.combinesLast == true)
             } else {
-                model.acceptSplitViewDrop(of: tab.id)
+                // As measured on Arc: a drop lays the panes out at once.
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { model.acceptSplitViewDrop(of: tab.id) }
             }
             self.entry = nil
             stack = []
             target = nil
             source = nil
             showsPrevious = false
+            overOwnPage = false
             pageCard = 0
             return layout.setHold(.drag, false)
         }
@@ -201,6 +208,7 @@ final class SidebarDrag {
             if case .splitView(let id, _) = entry { model.selectSplitView(id) } else { model.select(tab.id) }
         }
         showsPrevious = false
+        overOwnPage = false
         settling = true
         let target = target
         if let target {
@@ -262,6 +270,7 @@ final class SidebarDrag {
             let anchor = morph == 1 ? tileAnchor : rowAnchor
             withAnimation(.easeOut(duration: 0.16)) {
                 location = CGPoint(x: landing.minX + anchor.x, y: landing.minY + anchor.y)
+                pageCard = 0
             }
             try? await Task.sleep(for: .milliseconds(280))
             self.entry = nil
@@ -316,7 +325,9 @@ final class SidebarDrag {
     /// either side, LIKELY a third of the pane where that is less, and 50 pt at the ends of a stacked one. Over a
     /// shown insert's slot, the gap beside it included, Arc's slot classifier decides instead.
     /// A pinned tab or a Favorite goes in as itself and a copy keeps its place, LIKELY as by Arc's other ways in.
+    /// As Arc's: the tab the window shows alone takes its own page's edges, for Add Split View, and no middle.
     private func splitViewDropTarget(at point: CGPoint, model: WindowModel) -> SplitViewDropTarget? {
+        overOwnPage = false
         // As seen in Arc: several rows over the page show no drop.
         guard let entry, memberIDs.isEmpty, pageArea.contains(point), model.library == nil, !model.coversWindow else {
             heldInsert = nil
@@ -329,9 +340,15 @@ final class SidebarDrag {
             showsPrevious = true
         }
         let tabIDs = model.presentedTabIDs
-        guard case .tab(let tab) = entry, let anchorID = model.selectedTabID, !tabIDs.contains(tab.id),
-            model.state.canJoinSplitView(tab.id, of: anchorID, in: model.selectedSpaceID)
+        guard case .tab(let tab) = entry, let anchorID = model.selectedTabID else { return nil }
+        let own = tabIDs == [tab.id]
+        guard
+            own
+                ? model.canAddSplitViewPane
+                : !tabIDs.contains(tab.id)
+                    && model.state.canJoinSplitView(tab.id, of: anchorID, in: model.selectedSpaceID)
         else { return nil }
+        overOwnPage = own
         if let held = heldInsert {
             let count = tabIDs.count + 1
             let vertical = held.layoutOrientation == .vertical
@@ -382,7 +399,7 @@ final class SidebarDrag {
         }
         guard let edge, tabIDs.count < SidebarSplitViewData.maxNumberSplit else {
             heldInsert = nil
-            return SplitViewDropTarget(target: .replaceContent(pane), layoutOrientation: orientation)
+            return own ? nil : SplitViewDropTarget(target: .replaceContent(pane), layoutOrientation: orientation)
         }
         let proposal = SplitViewDropTarget(
             target: .insertContent(edge == .left || edge == .top ? pane : pane + 1),
