@@ -338,6 +338,7 @@ struct PageHostView: NSViewRepresentable {
         guard container.hosted !== view else { return }
         container.hosted = view
         container.subviews.forEach { $0.removeFromSuperview() }
+        container.lender = view.superview as? Container
         view.removeFromSuperview()
         view.translatesAutoresizingMaskIntoConstraints = true
         container.addSubview(view)
@@ -346,13 +347,21 @@ struct PageHostView: NSViewRepresentable {
 
     final class Container: NSView {
         weak var hosted: NSView?
+        /// The host the view was taken from, which has it back if this one goes first: SwiftUI brings a pane that
+        /// is fading out back instead of making a new one, and redraws a card on its way out with the page its
+        /// panes just took.
+        weak var lender: Container?
         var movedToWindow: () -> Void = {}
 
         override var isFlipped: Bool { true }
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            if window != nil { movedToWindow() }
+            if window != nil { return movedToWindow() }
+            guard let hosted, hosted.superview === self, let lender, lender.window != nil, lender.hosted === hosted
+            else { return }
+            lender.addSubview(hosted)
+            lender.fit()
         }
 
         override func resizeSubviews(withOldSize oldSize: NSSize) { fit() }
