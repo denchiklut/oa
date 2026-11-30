@@ -149,6 +149,7 @@ private struct SidebarDock: View {
     let model: WindowModel
     let layout: WindowLayoutController
     @State private var hovered: WindowLayoutPage?
+    @Environment(\.sidebarDrag) private var drag
 
     /// Where the Create a Space slot last was, so it collapses there.
     @State private var creationIndex = 0
@@ -192,6 +193,8 @@ private struct SidebarDock: View {
                     .scaleEffect(isCreation ? 0.5 + 0.5 * creation : 1)
                     .opacity(isCreation ? creation : 1)
                     .frame(width: width, height: 32)
+                    .sidebarDragFrame { if case .space(let id) = item { drag?.dockItems[id] = $0 } }
+                    .onDisappear { if case .space(let id) = item { drag?.dockItems[id] = nil } }
                     .onHover { inside in hovered = inside ? item : hovered == item ? nil : hovered }
                 }
             }
