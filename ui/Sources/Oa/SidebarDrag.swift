@@ -150,10 +150,10 @@ final class SidebarDrag {
         if let next, next.line != nil || next.section == .favorites { tick(at: next, in: model.selectedSpaceID) }
         let dropTarget = next == nil ? splitViewDropTarget(at: location, model: model) : nil
         if dropTarget != model.proposedSplitViewDropTarget { model.proposedSplitViewDropTarget = dropTarget }
-        // As measured on Arc: AppKit turns the drag image into the card over about 0.2 s.
+        // As measured on Arc at 120 fps: the drag image turns into the card over about 0.27 s.
         let card: CGFloat = dropTarget == nil ? 0 : 1
         if card == 1 { cardSize = pageCardSize(model: model) }
-        if card != pageCard { withAnimation(.easeOut(duration: 0.2)) { pageCard = card } }
+        if card != pageCard { withAnimation(.easeOut(duration: 0.27)) { pageCard = card } }
         let shape: CGFloat = next?.section == .favorites ? 1 : 0
         if next != nil, shape != morph {
             withAnimation(.easeInOut(duration: shape == 1 ? 0.28 : 0.2)) { morph = shape }
@@ -741,9 +741,10 @@ private struct SidebarDragPreview: View, Animatable {
         let anchor = CGPoint(
             x: baseAnchor.x + (cardAnchor.x - baseAnchor.x) * c, y: baseAnchor.y + (cardAnchor.y - baseAnchor.y) * c)
         let shape = RoundedRectangle(cornerRadius: 12 + 8 * c, style: .continuous)
+        // As measured on Arc: the copy stays solid as it turns into the card, its fill going to the card's black
+        // while its contents change over.
+        let fill = 1 - c * c * c
         ZStack(alignment: .topLeading) {
-            shape.fill(theme.selectedCard).opacity(1 - t)
-            shape.fill(theme.selectedTile).opacity(t)
             switch entry {
             case .tab(let tab):
                 if let favicon = model.favicon(for: tab) {
@@ -816,6 +817,10 @@ private struct SidebarDragPreview: View, Animatable {
         }
         .opacity(1 - c)
         .frame(width: width, height: height, alignment: .topLeading)
+        .background {
+            shape.fill(theme.selectedCard).opacity((1 - t) * fill)
+            shape.fill(theme.selectedTile).opacity(t * fill)
+        }
         .overlay { if c > 0, case .tab(let tab) = entry { pageCardContent(tab).opacity(c) } }
         .clipShape(shape)
         .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
