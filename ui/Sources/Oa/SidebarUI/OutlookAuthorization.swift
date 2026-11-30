@@ -1,58 +1,5 @@
 import CryptoKit
 import Foundation
-import Security
-
-struct OutlookCredentials {
-    private let namespace: String
-
-    init(directory: URL) {
-        let path = directory.standardizedFileURL.resolvingSymlinksInPath().path
-        namespace = "org.oa.outlook." + Data(SHA256.hash(data: Data(path.utf8))).base64EncodedString()
-    }
-
-    private func query(profile: UUID) -> [CFString: Any] {
-        [kSecClass: kSecClassGenericPassword, kSecAttrService: "\(namespace).\(profile.uuidString)"]
-    }
-
-    func read(profile: UUID, account: String) throws -> String? {
-        var query = query(profile: profile)
-        query[kSecAttrAccount] = account
-        query[kSecReturnData] = true
-        var value: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &value)
-        if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess, let data = value as? Data, let token = String(data: data, encoding: .utf8)
-        else { throw OutlookAuthorization.Failure.unavailable }
-        return token
-    }
-
-    func save(_ token: String?, profile: UUID, account: String) throws {
-        var query = query(profile: profile)
-        query[kSecAttrAccount] = account
-        guard let token else {
-            let result = SecItemDelete(query as CFDictionary)
-            guard result == errSecSuccess || result == errSecItemNotFound else {
-                throw OutlookAuthorization.Failure.unavailable
-            }
-            return
-        }
-        let value = Data(token.utf8)
-        var status = SecItemUpdate(query as CFDictionary, [kSecValueData: value] as CFDictionary)
-        if status == errSecItemNotFound {
-            query[kSecAttrAccessible] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-            query[kSecValueData] = value
-            status = SecItemAdd(query as CFDictionary, nil)
-        }
-        guard status == errSecSuccess else { throw OutlookAuthorization.Failure.unavailable }
-    }
-
-    func removeProfile(_ id: UUID) {
-        let status = SecItemDelete(query(profile: id) as CFDictionary)
-        if status != errSecSuccess && status != errSecItemNotFound {
-            NSLog("Oa: deleting Outlook credentials returned %d", status)
-        }
-    }
-}
 
 @MainActor
 struct OutlookAuthorization {

@@ -80,7 +80,6 @@ final class OutlookPreview<Source: OutlookPreviewSource>: OutlookSignInTarget {
         return service == .mail ? prefix : prefix + ".calendar"
     }
     @ObservationIgnored private var pending: Task<Void, Never>?
-    @ObservationIgnored private var token: (access: String, expires: Date)?
     @ObservationIgnored private var refreshed: Date?
 
     init(mailbox: OutlookMailbox, profile: UUID, credentials: OutlookCredentials) {
@@ -97,22 +96,20 @@ final class OutlookPreview<Source: OutlookPreviewSource>: OutlookSignInTarget {
         let task = Task {
             defer { if !Task.isCancelled { pending = nil } }
             do {
-                guard let refreshToken = try credentials.read(profile: profile, account: key) else {
+                guard var token = try credentials.read(profile: profile, account: key) else {
+                    connected = false
                     state = .signedOut()
                     return
                 }
                 connected = true
-                if token.map({ $0.expires > .now }) != true {
-                    try await renew(refreshToken, clientID: clientID)
+                if token.expires.timeIntervalSinceNow <= (token.refresh == nil ? 0 : 60) {
+                    token = try await renew(token, clientID: clientID)
                 }
                 do {
-                    try await fetch()
+                    try await fetch(token.access)
                 } catch OutlookAuthorization.Failure.signedOut {
-                    guard let current = try credentials.read(profile: profile, account: key) else {
-                        throw OutlookAuthorization.Failure.signedOut
-                    }
-                    try await renew(current, clientID: clientID)
-                    try await fetch()
+                    let renewed = try await renew(token, clientID: clientID)
+                    try await fetch(renewed.access)
                 }
             } catch {
                 handle(error)
@@ -130,9 +127,8 @@ final class OutlookPreview<Source: OutlookPreviewSource>: OutlookSignInTarget {
             defer { if !Task.isCancelled { pending = nil } }
             do {
                 let response = try await authorization.token(from: callback)
-                guard response.refresh_token != nil else { throw OutlookAuthorization.Failure.unavailable }
-                try accept(response)
-                try await fetch()
+                let token = try accept(response)
+                try await fetch(token.access)
             } catch {
                 handle(error)
             }
@@ -142,7 +138,6 @@ final class OutlookPreview<Source: OutlookPreviewSource>: OutlookSignInTarget {
     func cancel() {
         pending?.cancel()
         pending = nil
-        token = nil
         refreshed = nil
         calendarOwnerAddress = nil
     }
@@ -156,20 +151,27 @@ final class OutlookPreview<Source: OutlookPreviewSource>: OutlookSignInTarget {
         } catch { state = .unavailable }
     }
 
-    private func renew(_ refreshToken: String, clientID: String) async throws {
+    private func renew(_ token: OutlookCredentials.Token, clientID: String) async throws -> OutlookCredentials.Token {
+        try Task.checkCancellation()
+        guard let refreshToken = token.refresh else { throw OutlookAuthorization.Failure.signedOut }
         let result = try await OutlookAuthorization.exchange(
             mailbox: mailbox, clientID: clientID,
             fields: [
                 "grant_type": "refresh_token", "refresh_token": refreshToken, "scope": service.scope,
             ])
-        try accept(result)
+        return try accept(result, previousRefresh: refreshToken)
     }
 
-    private func accept(_ result: OutlookAuthorization.Token) throws {
+    private func accept(_ result: OutlookAuthorization.Token, previousRefresh: String? = nil) throws
+        -> OutlookCredentials.Token
+    {
         try Task.checkCancellation()
-        if let refresh = result.refresh_token { try credentials.save(refresh, profile: profile, account: key) }
-        token = (result.access_token, .now.addingTimeInterval(TimeInterval(result.expires_in) - 60))
+        let token = OutlookCredentials.Token(
+            access: result.access_token, refresh: result.refresh_token ?? previousRefresh,
+            expires: .now.addingTimeInterval(TimeInterval(result.expires_in)))
+        try credentials.save(token, profile: profile, account: key)
         connected = true
+        return token
     }
 
     private func handle(_ error: Error) {
@@ -185,14 +187,13 @@ final class OutlookPreview<Source: OutlookPreviewSource>: OutlookSignInTarget {
         }
     }
 
-    private func fetch() async throws {
-        guard let token else { throw OutlookAuthorization.Failure.signedOut }
-        let items = try await Source.fetch(mailbox: mailbox, token: token.access)
+    private func fetch(_ access: String) async throws {
+        let items = try await Source.fetch(mailbox: mailbox, token: access)
         try Task.checkCancellation()
         state = .loaded(items)
         refreshed = .now
         if service == .calendar, calendarOwnerAddress == nil {
-            let address = try? await OutlookCalendarAPI.ownerAddress(token: token.access)
+            let address = try? await OutlookCalendarAPI.ownerAddress(token: access)
             try Task.checkCancellation()
             calendarOwnerAddress = address
         }
