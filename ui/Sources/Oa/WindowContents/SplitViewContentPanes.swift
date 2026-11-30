@@ -8,9 +8,23 @@ struct SplitViewContentPanes: View {
     static let draggerHandleWidth: CGFloat = 10
     static let minimumPaneWidth: CGFloat = 220
 
+    /// As measured on Arc at 120 fps: the panes take a drop's preview over about 0.21 s on a quadratic ease out.
+    private static let dropPreviewAnimation = Animation.timingCurve(0.25, 0.46, 0.45, 0.94, duration: 0.21)
+
     let model: WindowModel
     /// The panes' lengths when a drag began, which it adds its translation to.
     @State private var dragStart: [CGFloat]?
+    /// The panes came with a drop's slot, which opens from nothing as Arc's does over a lone page.
+    @State private var opensSlot: Bool
+
+    init(model: WindowModel) {
+        self.model = model
+        if case .insertContent = model.proposedSplitViewDropTarget?.target {
+            _opensSlot = State(initialValue: true)
+        } else {
+            _opensSlot = State(initialValue: false)
+        }
+    }
 
     var body: some View {
         let panes = model.splitViewPanes
@@ -27,9 +41,18 @@ struct SplitViewContentPanes: View {
             let lengths = Self.lengths(shares, in: length)
             // As seen in Arc: during a drop's preview a page is moved, not resized.
             let resting = dropTarget == nil ? nil : Self.lengths(stored, in: length)
+            let closedSlot = opensSlot && resting != nil ? panes.firstIndex(of: .dropTarget) : nil
+            let closedGap = closedSlot.map { $0 < panes.count - 1 ? $0 : $0 - 1 }
             let layout = vertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
             layout {
                 ForEach(Array(panes.enumerated()), id: \.element) { index, pane in
+                    let paneLength: CGFloat =
+                        if let closedSlot, let resting {
+                            index == closedSlot
+                                ? 0 : resting[min(index - (index > closedSlot ? 1 : 0), resting.count - 1)]
+                        } else {
+                            lengths[index]
+                        }
                     Group {
                         switch pane {
                         case .tab(let tabID):
@@ -45,7 +68,7 @@ struct SplitViewContentPanes: View {
                             SplitViewDropTargetView()
                         }
                     }
-                    .frame(width: vertical ? nil : lengths[index], height: vertical ? lengths[index] : nil)
+                    .frame(width: vertical ? nil : paneLength, height: vertical ? paneLength : nil)
                     // So the focused pane's glow lies over its neighbours' edges, as Arc's does.
                     .zIndex(model.selectedTabID.map { pane == .tab($0) } == true ? 1 : 0)
                     if index < panes.count - 1, let splitID, resizes {
@@ -83,15 +106,14 @@ struct SplitViewContentPanes: View {
                                 }
                             )
                     } else if index < panes.count - 1 {
-                        Color.clear.frame(
-                            width: vertical ? nil : Self.draggerHandleWidth,
-                            height: vertical ? Self.draggerHandleWidth : nil)
+                        let gap = index == closedGap ? 0 : Self.draggerHandleWidth
+                        Color.clear.frame(width: vertical ? nil : gap, height: vertical ? gap : nil)
                     }
                 }
             }
-            // As measured on Arc: the panes take a drop's preview over about 0.2 s, easing out.
-            .animation(.easeOut(duration: 0.2), value: dropTarget)
+            .animation(Self.dropPreviewAnimation, value: dropTarget)
         }
+        .onAppear { if opensSlot { withAnimation(Self.dropPreviewAnimation) { opensSlot = false } } }
     }
 
     static func lengths(_ shares: [CGFloat], in length: CGFloat) -> [CGFloat] {
