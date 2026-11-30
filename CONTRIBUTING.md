@@ -59,7 +59,9 @@ Entra desktop app that supports organizational and personal Microsoft accounts.
 Register the mobile and desktop redirect URI `https://login.microsoftonline.com/common/oauth2/nativeclient` and
 delegated Microsoft Graph permissions `Mail.Read` for Mail and `Calendars.Read` for Calendar.
 Each preview requests its permission when connected. Oa uses PKCE and requests
-`offline_access` to refresh the connection.
+`offline_access` to refresh the connection. Outlook preview tokens are stored as
+unencrypted, owner-readable JSON under `OutlookPreviews/` in the Oa data directory.
+Exclude this folder when sharing a development profile.
 
 ## Connect Google Calendar in a development build
 
