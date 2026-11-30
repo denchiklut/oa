@@ -72,6 +72,9 @@ OAuth client and download its JSON. Save it as `GoogleCalendarClient.json` in
 tab and choose **Connect Calendar**. For a distributed build, the app can read
 the same file from its bundle resources. [Google desktop authorization guide](https://developers.google.com/identity/protocols/oauth2/native-app)
 
+Google Calendar preview tokens are stored as unencrypted, owner-readable JSON under
+`GoogleCalendarPreviews/` in the Oa data directory. Exclude this folder when sharing a development profile.
+
 ## Change Chromium
 
 Code goes in `core/` (`//oa`) whenever it can. A change to Chromium itself is a
