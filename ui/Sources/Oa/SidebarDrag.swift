@@ -28,6 +28,8 @@ final class SidebarDrag {
         /// row's right half.
         var combine: UUID?
         var combinesLast = false
+        /// The Space whose icon in the switcher the item is held on.
+        var dockSpaceID: UUID?
     }
 
     struct RowFrame {
@@ -52,6 +54,8 @@ final class SidebarDrag {
     /// Where the window's page or panes are.
     @ObservationIgnored var pageArea = CGRect.zero
     @ObservationIgnored var sidebarArea = CGRect.zero
+    /// The Space switcher's icons.
+    @ObservationIgnored var dockItems: [UUID: CGRect] = [:]
 
     /// A tab, folder, or a split's cell or tile, which moves whole.
     private(set) var entry: SidebarEntry?
@@ -82,6 +86,8 @@ final class SidebarDrag {
     @ObservationIgnored private var originSpaceID: UUID?
     /// Arc's `TablistEdgeDragController`: the side the drag is held on, where it was last, and its timer.
     @ObservationIgnored private var edgePaging: (offset: Int, last: CGPoint, timer: Task<Void, Never>)?
+    /// Arc's `DraggingTimerState`, the same for an icon of the Space switcher.
+    @ObservationIgnored private var dockHover: (spaceID: UUID, last: CGPoint, timer: Task<Void, Never>)?
     @ObservationIgnored private var showsPrevious = false
     /// LIKELY as Arc's, whose drag image is the card all the way across the page in the author's recording: the
     /// tab is over its own page, where its middle proposes nothing.
@@ -155,6 +161,7 @@ final class SidebarDrag {
     private func retarget(model: WindowModel) {
         let next = target(at: location, model: model)
         if next != target { target = next }
+        trackDockHover(model: model)
         if let next, next.line != nil || next.section == .favorites { tick(at: next, in: model.selectedSpaceID) }
         let dropTarget = next == nil ? splitViewDropTarget(at: location, model: model) : nil
         if dropTarget != model.proposedSplitViewDropTarget { model.proposedSplitViewDropTarget = dropTarget }
@@ -185,6 +192,8 @@ final class SidebarDrag {
         heldInsert = nil
         edgePaging?.timer.cancel()
         edgePaging = nil
+        dockHover?.timer.cancel()
+        dockHover = nil
         combineCandidate = nil
         // As seen in Arc: a drag ends the multi-selection however it ends.
         model.clearMultiSelection()
@@ -469,6 +478,29 @@ final class SidebarDrag {
         edgePaging = (offset, location, timer)
     }
 
+    /// Arc's dock timer: an item held within 2 pt on an icon for 0.1 s switches to its Space.
+    private func trackDockHover(model: WindowModel) {
+        let spaceID = target?.dockSpaceID
+        if let hover = dockHover, hover.spaceID == spaceID,
+            hypot(location.x - hover.last.x, location.y - hover.last.y) <= 2
+        {
+            dockHover?.last = location
+            return
+        }
+        dockHover?.timer.cancel()
+        dockHover = nil
+        guard let spaceID, spaceID != model.selectedSpaceID else { return }
+        let timer = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled, let self, entry != nil, !settling, NSEvent.pressedMouseButtons != 0 else {
+                return
+            }
+            showPrevious(model: model)
+            model.selectSpace(spaceID)
+        }
+        dockHover = (spaceID, location, timer)
+    }
+
     /// As seen in Arc: the Space left shows what it showed before the press, the page is the new Space's at once
     /// and the sidebar slides.
     private func page(by offset: Int, model: WindowModel) {
@@ -542,6 +574,14 @@ final class SidebarDrag {
             isLinkDrag || sidebarArea.contains(point) || pagingOffset(at: point) == nil
         else { return nil }
         let draggingFolder = dragsFolder(model: model)
+        // As seen in Arc: an icon of the Space switcher takes the item to the top of its Space's list. A folder,
+        // which Today doesn't take, has no drop there: Arc's wasn't tried.
+        if !isLinkDrag, let spaceID = dockItems.first(where: { $0.value.contains(point) })?.key {
+            guard !draggingFolder, let unpinnedRootID = model.state.space(spaceID)?.unpinnedRootID,
+                canMoveDragged(into: unpinnedRootID, model: model)
+            else { return nil }
+            return Target(section: .today, parentID: unpinnedRootID, index: 0, dockSpaceID: spaceID)
+        }
         if grid.contains(point) {
             // A link dropped on the Favorites wasn't tried in Arc; folders are pinned-section only.
             guard let entry, !draggingFolder else { return nil }
