@@ -21,20 +21,48 @@ order, and each pane is an ordinary tab with its own page.
   `target=_blank` link or a `window.open`, is a split too, by ADK's rule. An
   ⌥-click inside a frame is a download, as in Arc.
 - **Dropping a tab on the page.** A sidebar tab dragged over the page turns
-  into Arc's card over about 0.2 s: black at 0.9 with 20 pt corners, its favicon
-  and its title, 249 pt tall and as wide as the pane one more pane would make at
-  that scale, so it narrows as the split grows. The pointer keeps its place on
-  it. On a lone page an edge makes a split with it: the outer 40 % at the sides,
-  50 pt at the top and 40 pt at the bottom, and the top and bottom make a stacked
-  one. In a split a pane's outer 80 pt on either side, a third of the pane where
-  that is less, and 50 pt at the ends of a stacked one, insert the tab there
-  while there is room. The panes take the places they would have after the
-  drop, over 0.2 s, moved and not resized, around a slot with no fill and a 2 pt
-  light border, and the slot holds while the pointer is over it. The rest of a
-  pane outlines it: the tab replaces that pane's tab, which is a plain tab again
-  right after the split; on a lone page the drop only selects the tab. The
-  dropped tab takes the focus. While the tab is over the page the window shows
+  into Arc's card over about 0.27 s, staying solid: black at 0.9 with 20 pt
+  corners, its favicon and its title, 249 pt tall and as wide as the pane one
+  more pane would make at that scale, so it narrows as the split grows. The
+  pointer keeps its place on it. On a lone page an edge makes a split with it:
+  the outer 40 % at the sides, 50 pt at the top and 40 pt at the bottom, and the
+  top and bottom make a stacked one. In a split a pane's outer 80 pt on either
+  side, a third of the pane where that is less, and 50 pt at the ends of a
+  stacked one, insert the tab there while there is room. The panes take the
+  places they would have after the drop, over 0.21 s easing out, moved and not
+  resized, around a slot with no fill and a 2 pt light border; the first slot
+  slides open the same way. The rest of a pane outlines it: the tab replaces
+  that pane's tab, which is a plain tab again right after the split; on a lone
+  page the drop only selects the tab. The dropped tab takes the focus, and the
+  panes are laid out at once. While the tab is over the page the window shows
   what it showed before the press.
+- **The slot.** Over a shown slot Arc's slot classifier decides. A split's slot
+  holds anywhere over it. A lone page's slot holds too, but a tenth of it, up to
+  100 pt, at either end across its axis moves it there: the top and bottom of a
+  side slot make it a top or bottom one, and the sides of a top or bottom slot
+  make it a side one. Within 100 pt more of the slot's own outer edge it holds.
+- **Dragging the tab the window shows.** A lone tab dragged over its own page
+  gets the same edges and no middle. The drop is Add Split View there: the tab
+  is in the slot it was dropped on and the empty pane, with the command bar, is
+  where the tab was, stacked for a top or bottom drop. A pinned tab does the
+  same and stays pinned until the pane is filled. A Favorite shows the slot and
+  its drop does nothing, as Arc's.
+- **Dragging across Spaces.** A dragged item held still, within 3 pt, at an
+  edge of the sidebar pages the window to the Space on that side: the 20 pt
+  inside the sidebar's left edge and 80 pt before it for the Space before, the
+  20 pt inside its right edge and 30 pt past it for the next. The first page
+  comes 0.45 s after the pointer stops and the next ones 1.06 s apart, and it
+  stops at the first and the last Space. The Space left shows what it showed
+  before the press. On the strips outside the sidebar there is no line and no
+  drop. A drop in the list of the Space paged to moves the item there without
+  selecting it, and the window stays on that Space. Over its page the edges and
+  the middle work on that Space's selected tab, and the tab leaves its own
+  Space for the split; with nothing selected there the whole card is outlined
+  and the drop shows the tab in its own Space. A Space of another profile asks
+  "Move tab to…?" first.
+- **The Space switcher.** An item held within 2 pt on a Space's icon for 0.1 s
+  switches to that Space, and a drop on an icon puts the item at the top of
+  that Space's list, not selected.
 - **Add Split View.** View ▸ Add Split View ⌃⇧=, New Split in the dock's "+", Add
   Split View in the selected row's menu and Add Tab… in a split's open an empty
   pane at the end with the command bar. Return opens the row in a new tab in
@@ -215,6 +243,12 @@ Oa's own:
   0.25; Arc's light wasn't measured. The lit card of a row's combine preview is
   the selected card's fill; Arc's lay under the held copy in every capture. Only
   a tab that can be in a split can be dropped.
+- Paging Spaces under a drag uses the times measured on Arc, whose 0.35 s timer
+  is restarted by AppKit's drag updates, and reads the pointer where Arc puts
+  two panels beside the sidebar. A link dragged from a page pages nothing, and
+  a folder has no drop on a Space's icon; Arc's weren't tried. A pinned tab
+  dropped on the page of another Space follows the copy rule. Over the middle
+  of its own page a tab keeps the card, LIKELY as Arc's.
 
 A permission prompt shows once its pane is the focused one, as Arc's waits for
 that. Arc's then closes by itself, unanswered; Oa's stays until it is answered.
