@@ -3,11 +3,7 @@ import Foundation
 import Security
 
 struct OutlookCredentials {
-    struct Token: Codable {
-        let access: String
-        let refresh: String?
-        let expires: Date
-    }
+    typealias Token = PreviewCredentials.Token
 
     private let directory: URL
     private let legacyService: String
@@ -33,72 +29,30 @@ struct OutlookCredentials {
     }
 
     func save(_ token: Token?, profile: UUID, account: String) throws {
-        let url = file(profile: profile, account: account)
-        let folder = url.deletingLastPathComponent()
-        try FileManager.default.createDirectory(
-            at: folder, withIntermediateDirectories: true,
-            attributes: [.posixPermissions: 0o700])
-        // mkstemp creates the file with mode 0600 before any token bytes are written.
-        var template = Array(folder.appending(component: ".outlook-XXXXXX").path.utf8CString)
-        let fd = mkstemp(&template)
-        guard fd >= 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
-        defer { unlink(template) }
-        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-        try handle.write(contentsOf: JSONEncoder().encode(token))
-        try handle.close()
-        guard rename(template, url.path) == 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
+        try PreviewCredentials.write(token, to: file(profile: profile, account: account))
     }
 
     private func legacyQuery(_ profile: UUID) -> [CFString: Any] {
         [kSecClass: kSecClassGenericPassword, kSecAttrService: "\(legacyService).\(profile.uuidString)"]
     }
 
-    // Older builds wrote to the file-based login Keychain. Suppress its ACL and unlock dialogs during migration.
-    private func withoutLegacyPrompts<T>(_ operation: () throws -> T) throws -> T {
-        var previous = DarwinBoolean(false)
-        guard SecKeychainGetUserInteractionAllowed(&previous) == errSecSuccess,
-            SecKeychainSetUserInteractionAllowed(false) == errSecSuccess
-        else { throw OutlookAuthorization.Failure.unavailable }
-        defer { SecKeychainSetUserInteractionAllowed(previous.boolValue) }
-        return try operation()
-    }
-
     private func migrate(profile: UUID, account: String) throws -> Token? {
         var query = legacyQuery(profile)
         query[kSecAttrAccount] = account
-        var lookup = query
-        lookup[kSecReturnData] = true
-        var value: CFTypeRef?
-        let status = try withoutLegacyPrompts { SecItemCopyMatching(lookup as CFDictionary, &value) }
-        let token: Token?
-        switch status {
-        case errSecSuccess:
-            guard let data = value as? Data, let refresh = String(data: data, encoding: .utf8), !refresh.isEmpty
-            else { throw OutlookAuthorization.Failure.unavailable }
-            token = Token(access: "", refresh: refresh, expires: .distantPast)
-        case errSecItemNotFound, errSecInteractionNotAllowed, errSecAuthFailed, errSecUserCanceled:
-            token = nil
-        default:
-            throw OutlookAuthorization.Failure.unavailable
+        let token = try PreviewCredentials.legacyRefreshToken(query).map {
+            Token(access: "", refresh: $0, expires: .distantPast)
         }
         // A JSON null remembers sign-out even if macOS denies cleanup of an old item.
         try save(token, profile: profile, account: account)
-        if token != nil { try deleteLegacy(query) }
+        if token != nil { try PreviewCredentials.deleteLegacy(query) }
         return token
-    }
-
-    private func deleteLegacy(_ query: [CFString: Any]) throws {
-        let status = try withoutLegacyPrompts { SecItemDelete(query as CFDictionary) }
-        if status != errSecSuccess && status != errSecItemNotFound {
-            NSLog("Oa: deleting legacy Outlook credentials returned %d", status)
-        }
     }
 
     func removeProfile(_ id: UUID) {
         do {
             let folder = directory.appending(path: id.uuidString)
             if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
-            try deleteLegacy(legacyQuery(id))
+            try PreviewCredentials.deleteLegacy(legacyQuery(id))
         } catch {
             NSLog("Oa could not remove the deleted profile’s Outlook credentials.")
         }

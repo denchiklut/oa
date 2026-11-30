@@ -12,7 +12,6 @@ final class GoogleCalendarSchedule {
     private(set) var message: String?
     let api: GoogleCalendarAPI?
     private let credentials: GoogleCalendarCredentials
-    @ObservationIgnored private var access = [String: (value: String, expires: Date)]()
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
     @ObservationIgnored private var connectTask: Task<Void, Never>?
     @ObservationIgnored private var refreshed: Date?
@@ -37,20 +36,20 @@ final class GoogleCalendarSchedule {
         let task = Task {
             do {
                 try Task.checkCancellation()
-                accounts = try credentials.accounts(client: api.client.client_id)
+                let tokens = try credentials.accounts(client: api.client.client_id)
+                accounts = tokens.keys.sorted()
                 events = events.filter { accounts.contains($0.key) }
                 var failed = false
-                for email in accounts {
+                for (email, token) in tokens {
                     try Task.checkCancellation()
                     do {
-                        let rows = try await fetch(email: email, api: api)
+                        let rows = try await fetch(email: email, token: token, api: api)
                         try Task.checkCancellation()
                         events[email] = rows
                         needsConnection.remove(email)
                     } catch GoogleCalendarAPI.Failure.reconnect {
                         try Task.checkCancellation()
                         events[email] = nil
-                        access[email] = nil
                         needsConnection.insert(email)
                     } catch {
                         try Task.checkCancellation()
@@ -70,27 +69,28 @@ final class GoogleCalendarSchedule {
         await task.value
     }
 
-    private func fetch(email: String, api: GoogleCalendarAPI) async throws -> [CalendarPreviewEvent] {
-        if let token = access[email], token.expires > .now {
+    private func fetch(email: String, token: PreviewCredentials.Token, api: GoogleCalendarAPI) async throws
+        -> [CalendarPreviewEvent]
+    {
+        if token.expires.timeIntervalSinceNow > (token.refresh == nil ? 0 : 60) {
             do {
-                return try await api.events(account: email, token: token.value, now: .now)
+                return try await api.events(account: email, token: token.access, now: .now)
             } catch GoogleCalendarAPI.Failure.reconnect {
                 try Task.checkCancellation()
-                access[email] = nil
             }
         }
-        let old = try credentials.read(client: api.client.client_id, email: email)
-        let token = try await api.token(["grant_type": "refresh_token", "refresh_token": old])
+        guard let refresh = token.refresh else { throw GoogleCalendarAPI.Failure.reconnect }
+        let renewed = try await api.token(["grant_type": "refresh_token", "refresh_token": refresh])
         try Task.checkCancellation()
-        if let rotated = token.refresh_token {
-            try credentials.save(rotated, client: api.client.client_id, email: email)
-        }
-        remember(token, for: email)
-        return try await api.events(account: email, token: token.access_token, now: .now)
+        try save(renewed, refresh: renewed.refresh_token ?? refresh, client: api.client.client_id, email: email)
+        return try await api.events(account: email, token: renewed.access_token, now: .now)
     }
 
-    private func remember(_ token: GoogleCalendarAPI.Token, for email: String) {
-        access[email] = (token.access_token, Date.now.addingTimeInterval(TimeInterval(token.expires_in) - 60))
+    private func save(_ response: GoogleCalendarAPI.Token, refresh: String?, client: String, email: String) throws {
+        let token = PreviewCredentials.Token(
+            access: response.access_token, refresh: refresh,
+            expires: .now.addingTimeInterval(TimeInterval(response.expires_in)))
+        try credentials.save(token, client: client, email: email)
     }
 
     func connect(
@@ -109,10 +109,10 @@ final class GoogleCalendarSchedule {
                 if let expected, email != expected {
                     message = "Choose \(expected) to reconnect this calendar."
                 } else {
-                    guard let refresh = token.refresh_token else { throw GoogleCalendarAPI.Failure.unavailable }
-                    try credentials.save(refresh, client: api.client.client_id, email: email)
+                    let client = api.client.client_id
+                    let refresh = try token.refresh_token ?? credentials.accounts(client: client)[email]?.refresh
+                    try save(token, refresh: refresh, client: client, email: email)
                     cancelRefresh()
-                    remember(token, for: email)
                     needsConnection.remove(email)
                     if !accounts.contains(email) { accounts.append(email); accounts.sort() }
                     await self.refresh(force: true)
@@ -136,12 +136,11 @@ final class GoogleCalendarSchedule {
     func disconnect(_ email: String) {
         guard let api else { return }
         do {
-            try credentials.remove(account: api.client.client_id + "/" + email)
+            try credentials.save(nil, client: api.client.client_id, email: email)
             cancelConnection()
             cancelRefresh()
             accounts.removeAll { $0 == email }
             events[email] = nil
-            access[email] = nil
             needsConnection.remove(email)
             message = nil
             loading = false
@@ -154,7 +153,6 @@ final class GoogleCalendarSchedule {
         cancelRefresh()
         cancelConnection()
         accounts.removeAll()
-        access.removeAll()
         events.removeAll()
     }
 
