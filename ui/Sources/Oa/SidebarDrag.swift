@@ -51,6 +51,7 @@ final class SidebarDrag {
     @ObservationIgnored var tiles: [UUID: CGRect] = [:]
     /// Where the window's page or panes are.
     @ObservationIgnored var pageArea = CGRect.zero
+    @ObservationIgnored var sidebarArea = CGRect.zero
 
     /// A tab, folder, or a split's cell or tile, which moves whole.
     private(set) var entry: SidebarEntry?
@@ -78,6 +79,9 @@ final class SidebarDrag {
     @ObservationIgnored private var origin = CGRect.zero
     /// The tab the window showed before the press selected the dragged one.
     @ObservationIgnored private var previousTabID: UUID?
+    @ObservationIgnored private var originSpaceID: UUID?
+    /// Arc's `TablistEdgeDragController`: the side the drag is held on, where it was last, and its timer.
+    @ObservationIgnored private var edgePaging: (offset: Int, last: CGPoint, timer: Task<Void, Never>)?
     @ObservationIgnored private var showsPrevious = false
     /// LIKELY as Arc's, whose drag image is the card all the way across the page in the author's recording: the
     /// tab is over its own page, where its middle proposes nothing.
@@ -116,6 +120,7 @@ final class SidebarDrag {
             previousTabID = previous
         }
         self.location = location
+        trackPagingEdge(model: model)
         // Arc reopens a dismissed tray when a dragged tab reaches the URL field and keeps it open for that drag.
         if grid.width > 0, grid.height == 0, model.sidebarContext == .global,
             CGRect(
@@ -178,6 +183,8 @@ final class SidebarDrag {
         guard let entry, !settling else { return }
         revealedFavoritesProfile = nil
         heldInsert = nil
+        edgePaging?.timer.cancel()
+        edgePaging = nil
         combineCandidate = nil
         // As seen in Arc: a drag ends the multi-selection however it ends.
         model.clearMultiSelection()
@@ -203,8 +210,9 @@ final class SidebarDrag {
             pageCard = 0
             return layout.setHold(.drag, false)
         }
-        // Oa's own: a tab dropped anywhere else is the selected one, as before it was dragged over the page.
-        if showsPrevious, let tab = entry.tabs.first {
+        // Oa's own: a tab dropped anywhere else is the selected one, as before it was dragged over the page. As seen
+        // in Arc, not once the drag has paged to another Space, which stays shown as it is.
+        if showsPrevious, model.selectedSpaceID == originSpaceID, let tab = entry.tabs.first {
             if case .splitView(let id, _) = entry { model.selectSplitView(id) } else { model.select(tab.id) }
         }
         showsPrevious = false
@@ -306,6 +314,7 @@ final class SidebarDrag {
             morph = 0
         }
         self.entry = entry
+        originSpaceID = model.selectedSpaceID
         memberIDs = members
         let frontID = model.selectedTabID.flatMap { members.contains($0) ? $0 : nil } ?? entry.id
         let entries: [SidebarEntry] = members.compactMap { id in
@@ -328,25 +337,26 @@ final class SidebarDrag {
     /// As Arc's: the tab the window shows alone takes its own page's edges, for Add Split View, and no middle.
     private func splitViewDropTarget(at point: CGPoint, model: WindowModel) -> SplitViewDropTarget? {
         overOwnPage = false
-        // As seen in Arc: several rows over the page show no drop.
-        guard let entry, memberIDs.isEmpty, pageArea.contains(point), model.library == nil, !model.coversWindow else {
+        // As seen in Arc: several rows over the page show no drop, and nothing does on the strip beside the sidebar.
+        guard let entry, memberIDs.isEmpty, pageArea.contains(point), pagingOffset(at: point) == nil,
+            model.library == nil, !model.coversWindow
+        else {
             heldInsert = nil
             return nil
         }
-        if !showsPrevious, let previousTabID, !entry.tabs.contains(where: { $0.id == previousTabID }),
-            entry.tabs.contains(where: { $0.id == model.selectedTabID })
-        {
-            model.select(previousTabID)
-            showsPrevious = true
-        }
+        showPrevious(model: model)
         let tabIDs = model.presentedTabIDs
-        guard case .tab(let tab) = entry, let anchorID = model.selectedTabID else { return nil }
+        guard case .tab(let tab) = entry else { return nil }
+        // As seen in Arc: a Space paged to with nothing selected outlines its whole card.
+        guard let anchorID = model.selectedTabID else {
+            return SplitViewDropTarget(target: .replaceContent(0), layoutOrientation: .horizontal)
+        }
         let own = tabIDs == [tab.id]
         guard
             own
                 ? model.canAddSplitViewPane
                 : !tabIDs.contains(tab.id)
-                    && model.state.canJoinSplitView(tab.id, of: anchorID, in: model.selectedSpaceID)
+                    && model.state.canMoveIntoSplitView(tab.id, of: anchorID, in: model.selectedSpaceID)
         else { return nil }
         overOwnPage = own
         if let held = heldInsert {
@@ -410,6 +420,70 @@ final class SidebarDrag {
         return proposal
     }
 
+    private func showPrevious(model: WindowModel) {
+        guard !showsPrevious, model.selectedSpaceID == originSpaceID, let entry, let previousTabID,
+            !entry.tabs.contains(where: { $0.id == previousTabID }),
+            entry.tabs.contains(where: { $0.id == model.selectedTabID })
+        else { return }
+        model.select(previousTabID)
+        showsPrevious = true
+    }
+
+    /// Arc's `PagingDragBuffer` and its edge controller's bands: 80 pt before the sidebar and 20 pt into it for the
+    /// Space before, 20 pt at its other edge and 30 pt past it for the next. Arc puts a panel over each outer strip
+    /// for an AppKit drag to reach; the gesture's location needs none.
+    private func pagingOffset(at point: CGPoint) -> Int? {
+        guard sidebarArea.width > 0, point.y >= sidebarArea.minY, point.y <= sidebarArea.maxY else { return nil }
+        let x = point.x - sidebarArea.minX
+        if x >= -80, x <= 20 { return -1 }
+        if x >= sidebarArea.width - 20, x < sidebarArea.width + 30 { return 1 }
+        return nil
+    }
+
+    /// Arc's `TablistEdgeDragController`: a drag held within 3 pt in a band pages to the Space on that side, with no
+    /// wrap. Its 0.35 s timer starts again from AppKit's periodic drag updates, which a gesture has none of: as
+    /// measured there, the first page comes about 0.45 s after the pointer stops and the next 1.06 s apart. As
+    /// Arc's, it fires only with a button down.
+    private func trackPagingEdge(model: WindowModel) {
+        let offset = pagingOffset(at: location)
+        if let edge = edgePaging, edge.offset == offset,
+            hypot(location.x - edge.last.x, location.y - edge.last.y) <= 3
+        {
+            edgePaging?.last = location
+            return
+        }
+        edgePaging?.timer.cancel()
+        edgePaging = nil
+        guard let offset else { return }
+        let timer = Task { [weak self] in
+            var dwell = 0.45
+            while true {
+                try? await Task.sleep(for: .seconds(dwell))
+                guard !Task.isCancelled, let self, entry != nil, !settling, NSEvent.pressedMouseButtons != 0 else {
+                    return
+                }
+                page(by: offset, model: model)
+                dwell = 1.06
+            }
+        }
+        edgePaging = (offset, location, timer)
+    }
+
+    /// As seen in Arc: the Space left shows what it showed before the press, the page is the new Space's at once
+    /// and the sidebar slides.
+    private func page(by offset: Int, model: WindowModel) {
+        guard model.sidebarContext == .global, model.library == nil, model.spaceCreation == nil else { return }
+        showPrevious(model: model)
+        model.selectAdjacentSpace(offset, canWrapAround: false)
+        heldInsert = nil
+        retarget(model: model)
+        Task {
+            // The rows of the Space paged to report their frames as its page slides in.
+            try? await Task.sleep(for: .milliseconds(300))
+            if entry != nil, !settling { retarget(model: model) }
+        }
+    }
+
     /// Arc's slot classifier, for a lone page's slot: it holds, but a tenth of it, up to 100 pt, at either end across
     /// the slot's axis moves it there, except within 100 pt more of the slot's own outer edge. A split's slot holds
     /// anywhere.
@@ -463,7 +537,10 @@ final class SidebarDrag {
     /// The pointer picks the place, as AppKit's drag destinations do: among the Favorites the slot under it, in the
     /// list a folder's body or the gap between the rows around it (indented 16 pt per nesting level).
     private func target(at point: CGPoint, model: WindowModel) -> Target? {
-        guard entry != nil || isLinkDrag, let list = lists[model.selectedSpaceID] else { return nil }
+        // As seen in Arc: no line on the strips outside the sidebar, where a Space's page passes as it slides.
+        guard entry != nil || isLinkDrag, let list = lists[model.selectedSpaceID],
+            isLinkDrag || sidebarArea.contains(point) || pagingOffset(at: point) == nil
+        else { return nil }
         let draggingFolder = dragsFolder(model: model)
         if grid.contains(point) {
             // A link dropped on the Favorites wasn't tried in Arc; folders are pinned-section only.

@@ -33,6 +33,7 @@ struct BrowserWindowView: View {
                     background: background, next: next, windowSize: layout.size, isFloating: !locked, isPanel: floats
                 ) {
                     SidebarView(model: model, layout: layout)
+                        .sidebarDragFrame { sidebarDrag.sidebarArea = $0 }
                         .environment(\.sidebarToolTips, true)
                         .environment(\.colorScheme, appearance.colorScheme)
                 }
