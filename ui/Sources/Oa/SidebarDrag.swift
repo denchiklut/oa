@@ -313,8 +313,8 @@ final class SidebarDrag {
     /// Arc's page drop. Over the page the window shows what it showed before the press, as Arc's does once the drag
     /// begins. An edge of a pane inserts there and the rest of it replaces its tab. As measured on Arc: on a lone page
     /// the outer 40 % at the sides, 50 pt at the top and 40 pt at the bottom; in a split a pane's outer 80 pt on
-    /// either side, LIKELY a third of the pane where that is less, and 50 pt at the ends of a stacked one. A shown
-    /// insert holds while the pointer is over its slot, the gap beside it included.
+    /// either side, LIKELY a third of the pane where that is less, and 50 pt at the ends of a stacked one. Over a
+    /// shown insert's slot, the gap beside it included, Arc's slot classifier decides instead.
     /// A pinned tab or a Favorite goes in as itself and a copy keeps its place, LIKELY as by Arc's other ways in.
     private func splitViewDropTarget(at point: CGPoint, model: WindowModel) -> SplitViewDropTarget? {
         // As seen in Arc: several rows over the page show no drop.
@@ -341,8 +341,14 @@ final class SidebarDrag {
             if held.index < slots.count,
                 slots[held.index].insetBy(dx: vertical ? 0 : -reach, dy: vertical ? -reach : 0).contains(point)
             {
-                return SplitViewDropTarget(
-                    target: .insertContent(held.index), layoutOrientation: held.layoutOrientation)
+                if tabIDs.count == 1, let edge = slotEdge(at: point, in: slots[held.index], held: held) {
+                    heldInsert = (
+                        edge == .left || edge == .top ? 0 : 1, edge == .left || edge == .right ? .horizontal : .vertical
+                    )
+                }
+                return heldInsert.map {
+                    SplitViewDropTarget(target: .insertContent($0.index), layoutOrientation: $0.layoutOrientation)
+                }
             }
         }
         let splitID = model.state.splitViewID(containing: anchorID)
@@ -358,7 +364,7 @@ final class SidebarDrag {
         let x = (point.x - frame.minX) / frame.width
         var edge: Edge?
         if splitID == nil {
-            if point.y <= frame.minY + min(frame.height / 3, 50) {
+            if point.y <= frame.minY + min(frame.height / 4, 50) {
                 edge = .top
             } else if point.y >= frame.maxY - 40 {
                 edge = .bottom
@@ -385,6 +391,25 @@ final class SidebarDrag {
             heldInsert = (index, proposal.layoutOrientation)
         }
         return proposal
+    }
+
+    /// Arc's slot classifier, for a lone page's slot: it holds, but a tenth of it, up to 100 pt, at either end across
+    /// the slot's axis moves it there, except within 100 pt more of the slot's own outer edge. A split's slot holds
+    /// anywhere.
+    private func slotEdge(
+        at point: CGPoint, in slot: CGRect,
+        held: (index: Int, layoutOrientation: SidebarSplitViewData.LayoutOrientation)
+    ) -> Edge? {
+        let side = min(slot.width / 10, 100)
+        let end = min(slot.height / 10, 100)
+        if held.layoutOrientation == .horizontal {
+            let fromOuterEdge = held.index == 0 ? point.x - slot.minX : slot.maxX - point.x
+            if fromOuterEdge <= side + 100 { return nil }
+            return point.y > slot.maxY - end ? .bottom : point.y < slot.minY + end ? .top : nil
+        }
+        let fromOuterEdge = held.index == 0 ? point.y - slot.minY : slot.maxY - point.y
+        if fromOuterEdge <= end + 100 { return nil }
+        return point.x < slot.minX + side ? .left : point.x > slot.maxX - side ? .right : nil
     }
 
     /// As measured on Arc: the card is the pane one more pane would make, scaled to 249 pt for the page's height,
