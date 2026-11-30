@@ -1,5 +1,4 @@
 import Foundation
-import Security
 
 enum PreviewCredentials {
     struct Token: Codable {
@@ -22,41 +21,5 @@ enum PreviewCredentials {
         try handle.write(contentsOf: JSONEncoder().encode(value))
         try handle.close()
         guard rename(template, url.path) == 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
-    }
-
-    // Older builds wrote to the file-based login Keychain. Suppress its ACL and unlock dialogs during migration.
-    private static func withoutLegacyPrompts<T>(_ operation: () -> T) throws -> T {
-        var previous = DarwinBoolean(false)
-        guard SecKeychainGetUserInteractionAllowed(&previous) == errSecSuccess,
-            SecKeychainSetUserInteractionAllowed(false) == errSecSuccess
-        else { throw CocoaError(.fileReadNoPermission) }
-        defer { SecKeychainSetUserInteractionAllowed(previous.boolValue) }
-        return operation()
-    }
-
-    static func legacyLookup(_ query: [CFString: Any]) throws -> CFTypeRef? {
-        var value: CFTypeRef?
-        let status = try withoutLegacyPrompts { SecItemCopyMatching(query as CFDictionary, &value) }
-        switch status {
-        case errSecSuccess: return value
-        case errSecItemNotFound, errSecInteractionNotAllowed, errSecAuthFailed, errSecUserCanceled: return nil
-        default: throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
-        }
-    }
-
-    static func legacyRefreshToken(_ query: [CFString: Any]) throws -> String? {
-        var lookup = query
-        lookup[kSecReturnData] = true
-        guard let value = try legacyLookup(lookup) else { return nil }
-        guard let data = value as? Data, let refresh = String(data: data, encoding: .utf8), !refresh.isEmpty
-        else { throw CocoaError(.fileReadCorruptFile) }
-        return refresh
-    }
-
-    static func deleteLegacy(_ query: [CFString: Any]) throws {
-        let status = try withoutLegacyPrompts { SecItemDelete(query as CFDictionary) }
-        if status != errSecSuccess && status != errSecItemNotFound {
-            NSLog("Oa: deleting legacy preview credentials returned %d", status)
-        }
     }
 }
