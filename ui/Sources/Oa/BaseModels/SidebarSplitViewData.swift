@@ -168,6 +168,15 @@ extension SidebarState {
             && splitViewSpace(of: anchorID, shown: spaceID) == spaceID
     }
 
+    /// As seen in Arc: a tab dragged to the page of another Space joins the split there, leaving its own.
+    func canMoveIntoSplitView(_ tabID: UUID, of anchorID: UUID, in spaceID: UUID) -> Bool {
+        guard !isFavorite(tabID), let own = space(containing: tabID)?.id, own != spaceID else {
+            return canJoinSplitView(tabID, of: anchorID, in: spaceID)
+        }
+        return splitViewID(containing: tabID) == nil && splitViewSpace(of: tabID, shown: own) == own
+            && splitViewSpace(of: anchorID, shown: spaceID) == spaceID
+    }
+
     /// As seen in Arc: a lone pinned tab or Favorite goes into a split as its own item, at the top of the Space's
     /// list, and a copy of it keeps its place. Returns the copy's ID.
     mutating func takeIntoSplitView(_ tabID: UUID, in spaceID: UUID) -> UUID? {

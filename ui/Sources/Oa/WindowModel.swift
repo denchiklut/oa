@@ -1483,7 +1483,7 @@ final class WindowModel {
     /// A tab the window already shows gets `addPanel` instead, as seen: the tab is in the slot it was dropped on and
     /// the empty pane where it was. As seen in Arc, a Favorite's drop there does nothing.
     func acceptSplitViewDrop(of tabID: UUID) {
-        guard let proposed = proposedSplitViewDropTarget, let anchorID = selectedTabID else { return }
+        guard let proposed = proposedSplitViewDropTarget else { return }
         proposedSplitViewDropTarget = nil
         let presented = presentedTabIDs
         let spaceID = selectedSpaceID
@@ -1491,20 +1491,29 @@ final class WindowModel {
             guard case .insertContent(let index) = proposed.target, !state.isFavorite(tabID) else { return }
             return addSplitViewPane(at: index > 0 ? 0 : 1, orientation: proposed.layoutOrientation)
         }
-        switch proposed.target {
-        case .insertContent(let index):
-            editSplitView(taking: [anchorID, tabID]) {
-                $0.openInSplitView(tabID, beside: anchorID, in: spaceID, at: index)
-                if presented.count == 1, let splitID = $0.splitViewID(containing: tabID) {
-                    $0.updateSplitView(splitID) { $0.layoutOrientation = proposed.layoutOrientation }
+        // As seen in Arc: a tab selected by a drop is shown in its own Space, wherever the drag paged to.
+        if case .replaceContent = proposed.target, presented.count < 2 { return show(tabID) }
+        guard let anchorID = selectedTabID, let unpinnedRootID = space?.unpinnedRootID else { return }
+        // As seen in Arc: a tab of another Space leaves it for the split here.
+        let arrives = !state.isFavorite(tabID) && state.space(containing: tabID)?.id != spaceID
+        confirmingProfileChange(of: arrives ? [tabID] : [], into: unpinnedRootID) { [self] in
+            switch proposed.target {
+            case .insertContent(let index):
+                editSplitView(taking: [anchorID, tabID]) {
+                    if arrives { $0.moveItem(tabID, into: unpinnedRootID, at: 0) }
+                    $0.openInSplitView(tabID, beside: anchorID, in: spaceID, at: index)
+                    if presented.count == 1, let splitID = $0.splitViewID(containing: tabID) {
+                        $0.updateSplitView(splitID) { $0.layoutOrientation = proposed.layoutOrientation }
+                    }
+                }
+            case .replaceContent(let index):
+                editSplitView(taking: [tabID]) {
+                    if arrives { $0.moveItem(tabID, into: unpinnedRootID, at: 0) }
+                    $0.replaceSplitViewPane(presented[index], with: tabID, in: spaceID)
                 }
             }
-        case .replaceContent(let index):
-            if presented.count > 1 {
-                editSplitView(taking: [tabID]) { $0.replaceSplitViewPane(presented[index], with: tabID, in: spaceID) }
-            }
+            select(tabID)
         }
-        select(tabID)
     }
 
     var canAddSplitViewPane: Bool {
@@ -1698,10 +1707,13 @@ final class WindowModel {
         if tabs.indices.contains(index) { select(tabs[index].id) }
     }
 
-    /// As seen in Arc: wraps at either end, and never into the Library.
-    func selectAdjacentSpace(_ offset: Int) {
+    /// As seen in Arc: wraps at either end, and never into the Library. As Arc's `canWrapAround`, a drag paging
+    /// Spaces stops at the first and the last.
+    func selectAdjacentSpace(_ offset: Int, canWrapAround: Bool = true) {
         let spaces = spaces
-        guard let index = spaces.firstIndex(where: { $0.id == selectedSpaceID }) else { return }
+        guard let index = spaces.firstIndex(where: { $0.id == selectedSpaceID }),
+            canWrapAround || spaces.indices.contains(index + offset)
+        else { return }
         selectSpace(at: (index + offset + spaces.count) % spaces.count)
     }
 
@@ -1938,11 +1950,28 @@ final class WindowModel {
     }
 
     func moveItem(_ itemID: UUID, into parentID: UUID, at index: Int? = nil) {
-        store.edit { $0.moveItem(itemID, into: parentID, at: index) }
+        confirmingProfileChange(of: [itemID], into: parentID) { [store] in
+            store.edit { $0.moveItem(itemID, into: parentID, at: index) }
+        }
     }
 
     func moveItems(_ itemIDs: [UUID], into parentID: UUID, after anchorID: UUID?) {
-        store.edit { $0.moveItems(itemIDs, into: parentID, after: anchorID) }
+        confirmingProfileChange(of: itemIDs, into: parentID) { [store] in
+            store.edit { $0.moveItems(itemIDs, into: parentID, after: anchorID) }
+        }
+    }
+
+    /// Arc's `maybeMove` before a drop: items a drag takes into a Space of another profile ask first, and as a page
+    /// can't change profile their pages close, to load again in that one.
+    private func confirmingProfileChange(of itemIDs: [UUID], into parentID: UUID, _ move: @escaping () -> Void) {
+        let tabIDs = itemIDs.flatMap { id in state.tree.tab(id) != nil ? [id] : state.tree.tabs(under: id).map(\.id) }
+        guard let space = state.space(containingItem: parentID), let first = tabIDs.first,
+            let profileID = profile(containing: first)?.id, profileID != space.profileID
+        else { return move() }
+        ProfileDialogUtils.confirmMove(tabCount: tabIDs.count, to: space.name, in: self) { [store] in
+            for window in store.windows { window.dropPages(of: tabIDs) }
+            move()
+        }
     }
 
     /// As Arc: empty folders delete immediately; non-empty folders archive all descendant tabs in one undoable group
