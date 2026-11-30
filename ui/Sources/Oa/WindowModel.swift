@@ -1480,11 +1480,17 @@ final class WindowModel {
     /// Arc's `handleSidebarItemDroppedOnSplitView`, as seen: at an edge the tab becomes a pane there, in a split made
     /// with the lone page in the edge's orientation; on a pane of a split it replaces that pane's tab; on a lone
     /// page it is only selected. The tab takes the focus.
+    /// A tab the window already shows gets `addPanel` instead, as seen: the tab is in the slot it was dropped on and
+    /// the empty pane where it was. As seen in Arc, a Favorite's drop there does nothing.
     func acceptSplitViewDrop(of tabID: UUID) {
         guard let proposed = proposedSplitViewDropTarget, let anchorID = selectedTabID else { return }
         proposedSplitViewDropTarget = nil
         let presented = presentedTabIDs
         let spaceID = selectedSpaceID
+        if presented.contains(tabID) {
+            guard case .insertContent(let index) = proposed.target, !state.isFavorite(tabID) else { return }
+            return addSplitViewPane(at: index > 0 ? 0 : 1, orientation: proposed.layoutOrientation)
+        }
         switch proposed.target {
         case .insertContent(let index):
             editSplitView(taking: [anchorID, tabID]) {
