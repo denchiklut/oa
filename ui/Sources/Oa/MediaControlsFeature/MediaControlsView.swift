@@ -74,66 +74,75 @@ private struct MiniPlayerView: View {
         let state = page.mediaSession.state
         let isPlaying = state?.status == .active
         let ink: Color = scheme == .dark ? .white : .black
-        VStack(spacing: 0) {
-            if isExpanded {
-                HStack(spacing: 0) {
-                    Text(page.title)
-                        .font(.system(size: 13))
-                        .lineLimit(1)
-                        .foregroundStyle(ink.opacity(scheme == .dark ? 0.9 : 0.85))
-                    Spacer(minLength: 8)
-                    if pictureInPicture.canOpenPictureInPicture(for: page) {
-                        MiniPlayerButton(symbol: "rectangle.on.rectangle", label: "Open Picture in Picture") {
-                            pictureInPicture.openPictureInPicture(for: page)
-                        }
-                    }
-                    MiniPlayerButton(symbol: "xmark", label: "Close Mini Player") {
-                        pictureInPicture.closeMediaControls(for: page.id)
-                    }
-                }
-                .padding(.leading, 14)
-                .padding(.trailing, 10)
-                .frame(height: 33)
-                .transition(.opacity)
+        HStack(spacing: 0) {
+            Button {
+                pictureInPicture.showTab(of: page.id)
+            } label: {
+                favicon.modifier(MiniPlayerHoverFill())
             }
-            HStack(spacing: 0) {
-                favicon.frame(width: 24, height: 24)
-                Spacer(minLength: 0)
-                MiniPlayerButton(
-                    symbol: "backward.end.fill", label: "Previous Track", isEnabled: state?.hasPreviousTrack == true,
-                    showsToolTip: false
-                ) { page.mediaSession.playPreviousTrack() }
-                Spacer(minLength: 0)
-                MiniPlayerButton(
-                    symbol: isPlaying ? "pause.fill" : "play.fill", label: isPlaying ? "Pause" : "Play",
-                    isEnabled: state != nil && state?.status != .inactive
-                ) { isPlaying ? page.mediaSession.pause() : page.mediaSession.play() }
-                Spacer(minLength: 0)
-                MiniPlayerButton(
-                    symbol: "forward.end.fill", label: "Next Track", isEnabled: state?.hasNextTrack == true,
-                    showsToolTip: false
-                ) { page.mediaSession.playNextTrack() }
-                Spacer(minLength: 0)
-                MiniPlayerButton(
-                    symbol: volumeSymbol(state), label: page.isMuted ? "Unmute" : "Adjust Tab Volume",
-                    isSelected: showsVolume
-                ) {
-                    if page.isMuted { pictureInPicture.toggleMuted(page.id) } else { showsVolume.toggle() }
-                }
-            }
-            .padding(.horizontal, 10)
-            .frame(height: 33)
-            .opacity(showsControls ? 1 : 0)
-            if showsVolume, isExpanded {
-                VolumeSlider(
-                    value: state?.volume ?? 1, fill: palette.maxContrastColor.color, track: ink.opacity(0.1)
-                ) { page.mediaSession.setVolume($0) }
-                .padding(.horizontal, 8)
-                .frame(height: 33)
-                .transition(.opacity)
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back to Tab")
+            Spacer(minLength: 0)
+            MiniPlayerButton(
+                symbol: "backward.end.fill", label: "Previous Track", isEnabled: state?.hasPreviousTrack == true,
+                showsToolTip: false
+            ) { page.mediaSession.playPreviousTrack() }
+            Spacer(minLength: 0)
+            MiniPlayerButton(
+                symbol: isPlaying ? "pause.fill" : "play.fill", label: isPlaying ? "Pause" : "Play",
+                isEnabled: state != nil && state?.status != .inactive
+            ) { isPlaying ? page.mediaSession.pause() : page.mediaSession.play() }
+            Spacer(minLength: 0)
+            MiniPlayerButton(
+                symbol: "forward.end.fill", label: "Next Track", isEnabled: state?.hasNextTrack == true,
+                showsToolTip: false
+            ) { page.mediaSession.playNextTrack() }
+            Spacer(minLength: 0)
+            MiniPlayerButton(
+                symbol: volumeSymbol(state), label: page.isMuted ? "Unmute" : "Adjust Tab Volume",
+                isSelected: showsVolume
+            ) {
+                if page.isMuted { pictureInPicture.toggleMuted(page.id) } else { showsVolume.toggle() }
             }
         }
+        .padding(.horizontal, 10)
+        .frame(height: 33)
+        .opacity(showsControls ? 1 : 0)
+        // The controls rise off the slider as the card grows over it.
+        .offset(y: showsVolume ? -33 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .overlay(alignment: .bottom) {
+            VolumeSlider(
+                value: state?.volume ?? 1, fill: palette.maxContrastColor.color, track: ink.opacity(0.1)
+            ) { page.mediaSession.setVolume($0) }
+            .padding(.horizontal, 8)
+            .frame(height: 33)
+            .opacity(showsVolume ? 1 : 0)
+            .allowsHitTesting(showsVolume)
+        }
+        // As seen in Arc: the title rides the card's top edge and fades over the controls while the card is short.
+        .overlay(alignment: .top) {
+            HStack(spacing: 0) {
+                Text(page.title)
+                    .font(.system(size: 13))
+                    .lineLimit(1)
+                    .foregroundStyle(ink.opacity(scheme == .dark ? 0.66 : 0.5))
+                Spacer(minLength: 8)
+                if pictureInPicture.canOpenPictureInPicture(for: page) {
+                    MiniPlayerButton(symbol: "rectangle.on.rectangle", label: "Open Picture in Picture") {
+                        pictureInPicture.openPictureInPicture(for: page)
+                    }
+                }
+                MiniPlayerButton(symbol: "xmark", label: "Close Mini Player") {
+                    pictureInPicture.closeMediaControls(for: page.id)
+                }
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 10)
+            .frame(height: 33)
+            .opacity(isExpanded ? 1 : 0)
+            .allowsHitTesting(isExpanded)
+        }
         .background(palette.backgroundExtra.color)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
@@ -172,7 +181,8 @@ extension EnvironmentValues {
     @Entry fileprivate var miniPlayerInk = Color.white
 }
 
-/// Arc's glyphs take its `PlaybackControlForeground`: white at 66 % on a dark scheme, black at 50 % on a light one.
+/// Arc's glyphs and title take its `PlaybackControlForeground`: white at 66 % on a dark scheme, black at 50 % on a
+/// light one.
 private struct MiniPlayerButton: View {
     let symbol: String
     let label: String
@@ -180,7 +190,6 @@ private struct MiniPlayerButton: View {
     var isSelected = false
     var showsToolTip = true
     let action: () -> Void
-    @State private var isHovered = false
     @Environment(\.miniPlayerInk) private var ink
     @Environment(\.windowColorScheme) private var scheme
 
@@ -189,15 +198,28 @@ private struct MiniPlayerButton: View {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(ink.opacity((scheme == .dark ? 0.66 : 0.5) * (isEnabled ? 1 : 0.4)))
-                .frame(width: 24, height: 24)
-                .background(ink.opacity(isSelected || (isHovered && isEnabled) ? 0.08 : 0), in: .rect(cornerRadius: 4))
-                .contentShape(Rectangle())
+                .modifier(MiniPlayerHoverFill(isSelected: isSelected, isEnabled: isEnabled))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
-        .onHover { isHovered = $0 }
         .accessibilityLabel(label)
         .oaToolTip(showsToolTip ? .init(title: label) : nil)
+    }
+}
+
+/// As measured on Arc's recording: a 24 pt square with 6 pt corners behind the favicon or the glyph under the pointer.
+private struct MiniPlayerHoverFill: ViewModifier {
+    var isSelected = false
+    var isEnabled = true
+    @State private var isHovered = false
+    @Environment(\.miniPlayerInk) private var ink
+
+    func body(content: Content) -> some View {
+        content
+            .frame(width: 24, height: 24)
+            .background(ink.opacity(isSelected || (isHovered && isEnabled) ? 0.08 : 0), in: .rect(cornerRadius: 6))
+            .contentShape(Rectangle())
+            .onHover { isHovered = $0 }
     }
 }
 
