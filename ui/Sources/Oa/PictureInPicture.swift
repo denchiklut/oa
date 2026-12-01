@@ -31,6 +31,7 @@ final class PictureInPicture {
     private var activeMediaControls: [any Page] = []
     @ObservationIgnored private var shownPageID: UUID?
     @ObservationIgnored private var changedPages: [UUID: any Page] = [:]
+    @ObservationIgnored private var unpresentedPageIDs: Set<UUID> = []
     @ObservationIgnored private lazy var window = PictureInPictureWindow(
         sourceWindow: { [weak self] in
             guard let self, let shownPageID else { return nil }
@@ -115,6 +116,10 @@ final class PictureInPicture {
     private func update(_ page: any Page) {
         guard let holder = store.windows.first(where: { $0.page(id: page.id) != nil }) else { return }
         let isPresented = store.windows.contains { $0.page?.id == page.id && isOnScreen($0) }
+        // As Arc's updates, which name a page only as it stops or starts being shown: one left out of sight, as by
+        // Minimize under a minimized window, isn't asked again while Oa hides around it.
+        guard isPresented == unpresentedPageIDs.contains(page.id) else { return }
+        if isPresented { unpresentedPageIDs.remove(page.id) } else { unpresentedPageIDs.insert(page.id) }
         if canAutoManage(page, in: holder) {
             let isActive = sessions[page.id]?.state.isActive ?? false
             let shows = shouldShow(page, isPresented: isPresented, isActive: isActive)
@@ -176,6 +181,7 @@ final class PictureInPicture {
     func pageClosed(_ pageID: UUID) {
         closeMediaControls(for: pageID)
         sessions[pageID] = nil
+        unpresentedPageIDs.remove(pageID)
     }
 
     /// As Arc's `toggleMuteStatusRequested`: the tab's own mute, in the window that holds it.
