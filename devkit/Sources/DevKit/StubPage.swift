@@ -40,6 +40,7 @@ final class StubPage: Page, MediaSession {
     var isPlayingVideo = false
     var isAudible: Bool { isPlayingVideo }
     var isMuted = false
+    private var volume = 1.0
     var mediaSession: any MediaSession { self }
     var devTools: any PageDevTools { stubDevTools }
     @ObservationIgnored private let stubDevTools = StubPageDevTools()
@@ -47,7 +48,8 @@ final class StubPage: Page, MediaSession {
     static var popupWindowIDs: Set<UUID> = []
     var state: MediaSessionState? {
         hasPlayedVideo
-            ? MediaSessionState(status: isPlayingVideo ? .active : .suspended, contentType: .audioVideo) : nil
+            ? MediaSessionState(
+                status: isPlayingVideo ? .active : .suspended, contentType: .audioVideo, volume: volume) : nil
     }
     /// A `beforeunload` handler that wants to stay, as a page with unsaved changes.
     var asksBeforeClosing = false
@@ -295,6 +297,12 @@ final class StubPage: Page, MediaSession {
         isPlayingVideo.toggle()
         hasPlayedVideo = true
     }
+
+    func play() { if hasPlayedVideo { isPlayingVideo = true } }
+    func pause() { isPlayingVideo = false }
+    func playNextTrack() {}
+    func playPreviousTrack() {}
+    func setVolume(_ volume: Double) { self.volume = volume }
 
     /// As the engine: one controller for the page's life, shown and hidden as picture-in-picture starts and ends,
     /// and a paused video may enter too.

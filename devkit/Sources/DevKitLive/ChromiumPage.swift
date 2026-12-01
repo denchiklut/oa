@@ -24,6 +24,7 @@ final class ChromiumPage: Page, MediaSession {
     private(set) var isAudible = false
     private var muted = false
     private(set) var hasFocus = false
+    private(set) var state: MediaSessionState?
     private(set) var zoomFactor: Float = 1
     private(set) var isPageScaled = false
     private(set) var crash: PageCrash?
@@ -58,13 +59,13 @@ final class ChromiumPage: Page, MediaSession {
         }
     }
 
-    var state: MediaSessionState? {
-        guard let page, let status = MediaSessionState.Status(core: page.mediaSessionStatus) else { return nil }
-        return MediaSessionState(status: status, contentType: .init(core: page.mediaContentType))
-    }
-
     func requestPictureInPicture() -> Bool { page?.requestPictureInPicture() ?? false }
     func exitPictureInPicture(pausing: Bool) -> Bool { page?.exitPictureInPicture(pausing: pausing) ?? false }
+    func play() { page?.playMediaSession() }
+    func pause() { page?.pauseMediaSession() }
+    func playNextTrack() { page?.playNextMediaSessionTrack() }
+    func playPreviousTrack() { page?.playPreviousMediaSessionTrack() }
+    func setVolume(_ volume: Double) { page?.mediaSessionVolume = volume }
 
     init(id: UUID, page: CorePage, delegate: PageDelegate) {
         self.id = id
@@ -166,6 +167,13 @@ final class ChromiumPage: Page, MediaSession {
         if page.isAudible != isAudible { isAudible = page.isAudible }
         if page.muted != muted { muted = page.muted }
         if page.hasFocus != hasFocus { hasFocus = page.hasFocus }
+        let state = MediaSessionState.Status(core: page.mediaSessionStatus).map {
+            MediaSessionState(
+                status: $0, contentType: .init(core: page.mediaContentType),
+                hasNextTrack: page.mediaSessionHasNextTrack, hasPreviousTrack: page.mediaSessionHasPreviousTrack,
+                isMuted: page.isMediaSessionMuted, volume: page.mediaSessionVolume)
+        }
+        if state != self.state { self.state = state }
         if page.zoomFactor != zoomFactor { zoomFactor = page.zoomFactor }
         if page.isPageScaled != isPageScaled { isPageScaled = page.isPageScaled }
         updateHostedView()
@@ -303,6 +311,7 @@ final class ChromiumPage: Page, MediaSession {
     /// for it here.
     private func finish() {
         page = nil
+        state = nil
         extensionRequests = [:]
         // The engine closes a page's dialogs after the page reports closed.
         for dialog in webDialogs.values { continuation.yield(.webDialogClosed(dialog)) }

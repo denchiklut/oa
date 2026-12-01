@@ -232,6 +232,10 @@ import AppKit
     var isPageScaled: Bool { get }
     var mediaSessionStatus: Int { get }
     var mediaContentType: Int { get }
+    var mediaSessionHasNextTrack: Bool { get }
+    var mediaSessionHasPreviousTrack: Bool { get }
+    var isMediaSessionMuted: Bool { get }
+    var mediaSessionVolume: Double { get set }
     var keepsAddress: Bool { get set }
     var devTools: CorePageDevTools { get }
     @objc(loadURL:) func load(_ url: URL)
@@ -257,6 +261,10 @@ import AppKit
     func requestThumbnail()
     func requestPictureInPicture() -> Bool
     @objc(exitPictureInPictureAndPause:) func exitPictureInPicture(pausing: Bool) -> Bool
+    func playMediaSession()
+    func pauseMediaSession()
+    func playNextMediaSessionTrack()
+    func playPreviousMediaSessionTrack()
     func close()
     func drop()
 }
