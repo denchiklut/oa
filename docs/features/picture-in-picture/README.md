@@ -83,8 +83,10 @@ corners:
 They are 28 pt tall and 16 pt in from the corners, Minimize 8 pt from Close.
 Back to Tab is an icon until the window is 400 pt wide and carries its label
 from there. Minimize and Close lose their labels under 280 pt, where the
-inset drops to 12 pt. These are Arc's measurements. A double click on the
-video is Back to Tab.
+inset drops to 12 pt. These are Arc's measurements. The button under the
+pointer brightens, and Back to Tab's arrow grows by two fifths toward the
+corner it points at, as measured on a recording of Arc. Back to Tab and
+Minimize have tooltips. A double click on the video is Back to Tab.
 
 The playback controls are Arc 1.175.0's, read from its binary and measured
 live:
