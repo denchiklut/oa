@@ -17,6 +17,17 @@ final class PictureInPicture {
         var canShowMediaControls: Bool { self == .hidden || self == .requestFailed }
     }
 
+    /// Arc's `MediaControlsType`.
+    enum MediaControlsType {
+        case audioVideo, recording
+    }
+
+    /// A page's mini player. Its kind is the one it came up with, as Arc's.
+    struct MediaControl {
+        let page: any Page
+        let type: MediaControlsType
+    }
+
     private struct Session {
         var state: SessionState
         var controller: PictureInPictureController?
@@ -30,7 +41,7 @@ final class PictureInPicture {
     @ObservationIgnored private let store: SidebarStore
     @ObservationIgnored private let configuration = PictureInPictureConfiguration()
     private var sessions: [UUID: Session] = [:]
-    private var activeMediaControls: [any Page] = []
+    private var activeMediaControls: [MediaControl] = []
     @ObservationIgnored private var shownPageID: UUID?
     @ObservationIgnored private var player: ObservablePlayer?
     @ObservationIgnored private var changedPages: [UUID: any Page] = [:]
@@ -148,10 +159,10 @@ final class PictureInPicture {
                 exit(page, pausing: false, to: .pendingHidden)
             }
         }
-        let index = activeMediaControls.firstIndex { $0.id == page.id }
-        if showsMediaControls(for: page, isPresented: isPresented) {
+        let index = activeMediaControls.firstIndex { $0.page.id == page.id }
+        if let type = mediaControlsType(for: page, isPresented: isPresented) {
             guard index == nil else { return }
-            activeMediaControls.append(page)
+            activeMediaControls.append(MediaControl(page: page, type: type))
             activeMediaControls.removeFirst(max(0, activeMediaControls.count - Self.maxActiveMediaControls))
         } else if let index {
             activeMediaControls.remove(at: index)
@@ -163,20 +174,23 @@ final class PictureInPicture {
         sessions[page.id, default: Session(state: .pendingActive)].state = requested ? .pendingActive : .requestFailed
     }
 
-    /// Arc's decision in `mediaControlsEffect`, in its order. Its controls for a recording tab aren't here yet.
-    private func showsMediaControls(for page: any Page, isPresented: Bool) -> Bool {
+    /// Arc's decision in `mediaControlsEffect`, in its order: a page that records is asked first, whatever it plays.
+    private func mediaControlsType(for page: any Page, isPresented: Bool) -> MediaControlsType? {
+        if page.isRecording {
+            return MediaControlsFlags.mediaTrayForRecordingTabsEnabled && !isPresented ? .recording : nil
+        }
         guard let state = page.mediaSession.state, state.status == .active, !isPresented, !page.isMuted
-        else { return false }
-        return state.contentType == .audioOnly || state.contentType == .audioVideo
+        else { return nil }
+        return state.contentType == .audioOnly || state.contentType == .audioVideo ? .audioVideo : nil
     }
 
     /// As Arc's `visibleMediaControls`, a page with picture-in-picture under way, or closed by the user, has none;
     /// and as its windows take them, an incognito window shows its kind's and the others the rest.
-    func visibleMediaControls(in window: WindowModel) -> [any Page] {
-        activeMediaControls.filter { page in
-            let holder = store.windows.first { $0.page(id: page.id) != nil }
+    func visibleMediaControls(in window: WindowModel) -> [MediaControl] {
+        activeMediaControls.filter { control in
+            let holder = store.windows.first { $0.page(id: control.page.id) != nil }
             return (holder?.sidebarContext == .incognito) == (window.sidebarContext == .incognito)
-                && sessions[page.id]?.state.canShowMediaControls ?? true
+                && sessions[control.page.id]?.state.canShowMediaControls ?? true
         }
     }
 
@@ -194,7 +208,7 @@ final class PictureInPicture {
 
     /// The mini player's close: the page plays on, with no mini player until a window has presented it again.
     func closeMediaControls(for pageID: UUID) {
-        activeMediaControls.removeAll { $0.id == pageID }
+        activeMediaControls.removeAll { $0.page.id == pageID }
     }
 
     func pageClosed(_ pageID: UUID) {
@@ -224,7 +238,7 @@ final class PictureInPicture {
 
     /// Arc's `shouldShowPictureInPicture`, in its order.
     private func shouldShow(_ page: any Page, isPresented: Bool, isActive: Bool) -> Bool {
-        if page.isCameraOn || page.isMicrophoneOn { return !isPresented }
+        if page.isRecording { return !isPresented }
         guard let state = page.mediaSession.state, state.status == .active else { return false }
         switch state.contentType {
         case .audioOnly: return isActive
