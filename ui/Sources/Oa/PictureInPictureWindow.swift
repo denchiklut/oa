@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Arc's video picture-in-picture window as read from its binary (arc-picture-in-picture-static.md §8): a
 /// non-activating resizable panel with no title bar, floating on every Space and beside full-screen windows, with 6 pt
@@ -50,7 +51,8 @@ final class PictureInPictureWindow {
         panel.contentView = content
     }
 
-    func show(_ view: NSView, videoSize: CGSize?) {
+    func show(_ view: NSView, videoSize: CGSize?, player: ObservablePlayer, closeEnabled: Bool) {
+        content.show(player, closeEnabled: closeEnabled)
         if videoView !== view {
             videoView?.removeFromSuperview()
             videoView = view
@@ -67,7 +69,7 @@ final class PictureInPictureWindow {
         if let data = try? JSONEncoder().encode(WindowPosition.absolute(panel.frame)) {
             UserDefaults.standard.set(String(decoding: data, as: UTF8.self), forKey: Self.positionKey)
         }
-        content.dismissToolTip()
+        content.dismiss()
         panel.orderOut(nil)
         videoView?.removeFromSuperview()
         videoView = nil
@@ -97,12 +99,12 @@ final class PictureInPictureWindow {
     }
 }
 
-/// The video under Arc's corner buttons as measured live (arc-picture-in-picture-live-controls.md §3–§4): Back to
-/// Tab top left, Minimize and Close top right, 28 pt tall and 16 pt in, 12 pt under 280 pt of width, where Minimize
-/// and Close lose their labels; from 400 pt Back to Tab has one. They show over a dimmed video when the pointer moves
-/// 3 pt or more over the window and fade 3 s after its last move. How much Arc dims is read off its captures. Arc's
-/// playback controls aren't here yet, and by the author's choice neither is the site's name Arc 1.175 draws over
-/// Minimize.
+/// The video under Arc's controls as measured live (arc-picture-in-picture-live-controls.md §3–§4,
+/// arc-picture-in-picture-controls-live.md): Back to Tab top left, Minimize and Close top right, 28 pt tall and
+/// 16 pt in, 12 pt under 280 pt of width, where Minimize and Close lose their labels; from 400 pt Back to Tab has
+/// one. With the playback controls they show over a video dimmed by a third while the pointer is over the window and
+/// moved 3 pt or more in the last 3 s. A double click goes back to the tab. By the author's choice the site's name
+/// Arc 1.175 draws at the top isn't here, nor the keys Arc's window takes.
 private final class PictureInPictureContentView: NSView {
     private let backToTab = PictureInPictureContentView.button(
         symbol: "arrow.up.left", label: "Back to Tab")
@@ -112,7 +114,11 @@ private final class PictureInPictureContentView: NSView {
     private var toolTipController: OaToolTipController?
     private let toolTipIDs = [UUID(), UUID()]
     private let scrim = NSView()
-    private var controls: [NSView] { [scrim, backToTab, minimize, close] }
+    private var playback: PlaybackHostingView?
+    private var player: ObservablePlayer?
+    private var closeEnabled = true
+    private var isHovered = false
+    private var showsControls = false
     private let onBackToTab: () -> Void
     private let onMinimize: () -> Void
     private let onClose: () -> Void
@@ -140,14 +146,17 @@ private final class PictureInPictureContentView: NSView {
         close.target = self
         close.action = #selector(pressClose)
         scrim.wantsLayer = true
-        scrim.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.35).cgColor
-        for control in controls {
+        scrim.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.33).cgColor
+        for control in [scrim, backToTab, minimize, close] {
             control.isHidden = true
+            control.alphaValue = 0
             addSubview(control)
         }
+        // Enter and exit during a drag too: Arc's controls go when a scrubber drag leaves the window.
         addTrackingArea(
             NSTrackingArea(
-                rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
+                rect: .zero,
+                options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect, .enabledDuringMouseDrag],
                 owner: self))
     }
 
@@ -158,6 +167,49 @@ private final class PictureInPictureContentView: NSView {
         view.frame = bounds
         view.autoresizingMask = [.width, .height]
         addSubview(view, positioned: .below, relativeTo: scrim)
+    }
+
+    /// The site's attributes hold for the window's life, as Arc's.
+    func show(_ player: ObservablePlayer, closeEnabled: Bool) {
+        guard player !== self.player else { return }
+        dismiss()
+        self.player = player
+        self.closeEnabled = closeEnabled
+        let playback = PlaybackHostingView(
+            rootView: PlaybackControls(player: player) { [weak self] in self?.revealControls() })
+        playback.sizingOptions = []
+        playback.frame = bounds
+        playback.autoresizingMask = [.width, .height]
+        playback.isHidden = true
+        playback.alphaValue = 0
+        addSubview(playback, positioned: .above, relativeTo: scrim)
+        self.playback = playback
+        needsLayout = true
+        observeScrubbing(of: player)
+    }
+
+    func dismiss() {
+        dismissToolTip()
+        hidesControls?.cancel()
+        showsControls = false
+        player?.invalidate()
+        player = nil
+        playback?.removeFromSuperview()
+        playback = nil
+        updateControls(animated: false)
+    }
+
+    /// The corner buttons leave while the scrubber is dragged, as Arc's.
+    private func observeScrubbing(of player: ObservablePlayer) {
+        withObservationTracking {
+            _ = player.scrubSpeed
+        } onChange: { [weak self, weak player] in
+            Task { @MainActor in
+                guard let self, let player, player === self.player else { return }
+                self.updateControls(animated: true)
+                self.observeScrubbing(of: player)
+            }
+        }
     }
 
     override func layout() {
@@ -176,23 +228,34 @@ private final class PictureInPictureContentView: NSView {
         let y = bounds.maxY - inset - 28
         backToTab.frame = NSRect(x: inset, y: y, width: backWidth, height: 28)
         close.frame = NSRect(x: bounds.maxX - inset - closeWidth, y: y, width: closeWidth, height: 28)
-        minimize.frame = NSRect(x: close.frame.minX - 8 - minimizeWidth, y: y, width: minimizeWidth, height: 28)
+        let minimizeMaxX = closeEnabled ? close.frame.minX - 8 : bounds.maxX - inset
+        minimize.frame = NSRect(x: minimizeMaxX - minimizeWidth, y: y, width: minimizeWidth, height: 28)
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        let hit = super.hitTest(point)
-        return hit is NSButton ? hit : hit == nil ? nil : self
+        guard let hit = super.hitTest(point) else { return nil }
+        if hit is NSButton { return hit }
+        if let playback, hit.isDescendant(of: playback) { return hit }
+        return self
     }
 
-    override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 { onBackToTab() } else { window?.performDrag(with: event) }
+    }
     override func mouseEntered(with event: NSEvent) {
+        isHovered = true
         revealControls()
         updateToolTip(event)
     }
-    override func mouseExited(with event: NSEvent) { dismissToolTip() }
+    override func mouseExited(with event: NSEvent) {
+        isHovered = false
+        hidesControls?.cancel()
+        hideControls()
+    }
     override func mouseMoved(with event: NSEvent) {
+        isHovered = true
         if hypot(event.deltaX, event.deltaY) >= 3 { revealControls() }
         updateToolTip(event)
     }
@@ -216,25 +279,38 @@ private final class PictureInPictureContentView: NSView {
     }
 
     private func revealControls() {
+        guard isHovered else { return }
         hidesControls?.cancel()
-        for control in controls {
-            control.alphaValue = 1
-            control.isHidden = false
-        }
+        showsControls = true
+        updateControls(animated: true)
         hidesControls = Task { [weak self] in
             try? await Task.sleep(for: .seconds(3))
-            if !Task.isCancelled { self?.fadeControls() }
+            if !Task.isCancelled { self?.hideControls() }
         }
     }
 
-    private func fadeControls() {
+    private func hideControls() {
         dismissToolTip()
-        let controls = controls
+        showsControls = false
+        updateControls(animated: true)
+    }
+
+    private func updateControls(animated: Bool) {
+        let isScrubbing = player?.scrubSpeed != nil
+        var alphas: [(NSView, CGFloat)] = [(scrim, showsControls ? 1 : 0)]
+        if let playback { alphas.append((playback, showsControls ? 1 : 0)) }
+        for button in [backToTab, minimize, close] {
+            alphas.append((button, showsControls && !isScrubbing && (closeEnabled || button !== close) ? 1 : 0))
+        }
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.12
-            controls.forEach { $0.animator().alphaValue = 0 }
+            context.duration = animated ? 0.3 : 0
+            context.timingFunction = CAMediaTimingFunction(controlPoints: 0.25, 0.1, 0.25, 1)
+            for (view, alpha) in alphas {
+                if alpha > 0 { view.isHidden = false }
+                view.animator().alphaValue = alpha
+            }
         } completionHandler: {
-            MainActor.assumeIsolated { controls.forEach { $0.isHidden = $0.alphaValue == 0 } }
+            MainActor.assumeIsolated { alphas.forEach { $0.0.isHidden = $0.0.alphaValue == 0 } }
         }
     }
 
@@ -259,4 +335,8 @@ private final class PictureInPictureContentView: NSView {
         button.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.2).cgColor
         return button
     }
+}
+
+private final class PlaybackHostingView: NSHostingView<PlaybackControls> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
