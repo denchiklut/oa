@@ -52,8 +52,8 @@ class VideoOverlayWindowImpl : public content::VideoOverlayWindow,
   bool IsVisible() const override;
   gfx::Rect GetBounds() override;
   void UpdateNaturalSize(const gfx::Size& natural_size) override;
-  void SetPlaybackState(PlaybackState playback_state) override {}
-  void SetPlayPauseButtonVisibility(bool is_visible) override {}
+  void SetPlaybackState(PlaybackState playback_state) override;
+  void SetPlayPauseButtonVisibility(bool is_visible) override;
   void SetSkipAdButtonVisibility(bool is_visible) override {}
   void SetNextTrackButtonVisibility(bool is_visible) override {}
   void SetPreviousTrackButtonVisibility(bool is_visible) override {}

@@ -294,6 +294,7 @@ void PageImpl::Unbind() {
   finding_ = false;
   zoom_observation_.Reset();
   media_session_receiver_.reset();
+  media_position_.reset();
   thumbnail_subscription_.reset();
   StopObservingMainWidget();
   if (content::WebContents* contents = web_contents()) {
@@ -530,6 +531,17 @@ std::optional<MediaSessionState> PageImpl::GetMediaSessionState() const {
   state.muted = info->muted;
   state.volume = media_volume_;
   return state;
+}
+
+std::optional<MediaPosition> PageImpl::GetMediaSessionPosition() const {
+  if (!media_position_) {
+    return std::nullopt;
+  }
+  return MediaPosition{
+      .current_time = media_position_->GetPosition().InSecondsF(),
+      .duration = media_position_->duration().InSecondsF(),
+      .playback_rate = media_position_->playback_rate(),
+      .end_of_media = media_position_->end_of_media()};
 }
 
 zoom::ZoomController* PageImpl::GetZoomController() const {
@@ -870,6 +882,12 @@ void PageImpl::PlayPreviousMediaSessionTrack() {
 void PageImpl::SetMediaSessionVolume(double volume) {
   if (content::MediaSession* session = GetMediaSession()) {
     session->SetVolume(volume);
+  }
+}
+
+void PageImpl::SeekMediaSession(int64_t seconds) {
+  if (content::MediaSession* session = GetMediaSession()) {
+    session->SeekTo(base::Seconds(seconds));
   }
 }
 
@@ -1277,6 +1295,7 @@ void PageImpl::DidUpdateAudioMutingState(bool muted) {
 
 void PageImpl::MediaSessionCreated(content::MediaSession* media_session) {
   media_session_receiver_.reset();
+  media_position_.reset();
   media_session->AddObserver(
       media_session_receiver_.BindNewPipeAndPassRemote());
 }
@@ -1295,6 +1314,11 @@ void PageImpl::MediaSessionInfoChanged(
 void PageImpl::MediaSessionActionsChanged(
     const std::vector<media_session::mojom::MediaSessionAction>& actions) {
   NotifyStateChanged();
+}
+
+void PageImpl::MediaSessionPositionChanged(
+    const std::optional<media_session::MediaPosition>& position) {
+  media_position_ = position;
 }
 
 // Chromium sends a frame's selection to the browser only for input, so a

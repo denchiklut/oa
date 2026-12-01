@@ -168,6 +168,34 @@ void VideoOverlayWindowImpl::UpdateNaturalSize(const gfx::Size& natural_size) {
   }
 }
 
+void VideoOverlayWindowImpl::SetPlaybackState(PlaybackState playback_state) {
+  if (!page_) {
+    return;
+  }
+  PictureInPictureEvent event{
+      .kind = PictureInPictureEvent::Kind::kPlaybackStateChanged};
+  switch (playback_state) {
+    case kPlaying:
+      event.playback_state = PictureInPictureEvent::PlaybackState::kPlaying;
+      break;
+    case kPaused:
+      event.playback_state = PictureInPictureEvent::PlaybackState::kPaused;
+      break;
+    case kEndOfVideo:
+      event.playback_state = PictureInPictureEvent::PlaybackState::kEndOfVideo;
+      break;
+  }
+  page_->NotifyPictureInPicture(event);
+}
+
+void VideoOverlayWindowImpl::SetPlayPauseButtonVisibility(bool is_visible) {
+  if (page_) {
+    page_->NotifyPictureInPicture(
+        {.kind = PictureInPictureEvent::Kind::kPlayPauseVisibilityChanged,
+         .play_pause_visible = is_visible});
+  }
+}
+
 void VideoOverlayWindowImpl::SetSurfaceId(const viz::SurfaceId& surface_id) {
   if (surface_id != surface_id_) {
     StopRendering();
