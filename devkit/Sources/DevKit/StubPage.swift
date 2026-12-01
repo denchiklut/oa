@@ -8,7 +8,7 @@ import SwiftUI
 final class StubPage: Page, MediaSession {
     let id: UUID
     private(set) var url: URL?
-    fileprivate(set) var hoveredLink: URL?
+    fileprivate(set) var statusText: String?
     private(set) var title = ""
     private(set) var isLoading = false
     private(set) var loadProgress = 1.0
@@ -99,7 +99,7 @@ final class StubPage: Page, MediaSession {
         view.sizingOptions = []
         view.movedToWindow = { [weak self] in self?.showPendingDialog() }
         view.leavingWindow = { [weak self] in
-            self?.hoveredLink = nil
+            self?.statusText = nil
             self?.makeThumbnail()
         }
         view.contextMenu = { [weak self] in self?.contextMenu() }
@@ -394,13 +394,13 @@ final class StubPage: Page, MediaSession {
         continuation?.yield(.opened(opened, url: target, disposition: .withModifiers(disposition), byPage: byPage))
     }
 
-    fileprivate func linkTarget(crossOrigin: Bool) -> URL? {
+    fileprivate func linkTarget(crossOrigin: Bool, long: Bool = false) -> URL? {
         guard let url, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         if crossOrigin {
             components.host = "other." + (components.host ?? "stub")
             components.path = "/linked"
         } else {
-            components.path = "/followed"
+            components.path = "/followed" + String(repeating: "/a-long-address", count: long ? 12 : 0)
             components.query = nil
         }
         return components.url
@@ -661,7 +661,7 @@ final class StubPage: Page, MediaSession {
     }
 
     private func startLoading() {
-        hoveredLink = nil
+        statusText = nil
         load?.cancel()
         isCameraOn = false
         isMicrophoneOn = false
@@ -806,6 +806,7 @@ private struct StubPageView: View {
                         HStack(spacing: 16) {
                             linkButton("Follow a link on this host", page: page, crossOrigin: false)
                             linkButton("Click a link to another host", page: page, crossOrigin: true)
+                            linkButton("A long link", page: page, crossOrigin: false, long: true)
                             Button("Ask for focus in 3 s") { page.askForFocus() }
                             Button("Crash the renderer") { page.crashRenderer() }
                             Button("Close itself") { page.closeItself() }
@@ -856,11 +857,12 @@ private struct StubPageView: View {
     }
 
     @ViewBuilder
-    private func linkButton(_ title: String, page: StubPage, crossOrigin: Bool) -> some View {
-        if let url = page.linkTarget(crossOrigin: crossOrigin) {
+    private func linkButton(_ title: String, page: StubPage, crossOrigin: Bool, long: Bool = false) -> some View {
+        if let url = page.linkTarget(crossOrigin: crossOrigin, long: long) {
+            let text = url.absoluteString
             Button(title) { page.follow(url, crossOrigin: crossOrigin) }
                 .onHover { inside in
-                    if inside { page.hoveredLink = url } else if page.hoveredLink == url { page.hoveredLink = nil }
+                    if inside { page.statusText = text } else if page.statusText == text { page.statusText = nil }
                 }
         }
     }

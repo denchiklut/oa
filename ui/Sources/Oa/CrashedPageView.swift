@@ -43,7 +43,7 @@ struct PageContentView: View {
             } else {
                 PageHostView(view: page.view, movedToWindow: movedToWindow)
                     .overlay(alignment: .bottomLeading) {
-                        if let link = page.hoveredLink {
+                        if let link = page.statusText.flatMap(URL.init(string:)) {
                             LinkPreview(
                                 url: link, allowsPeek: model.canShiftClickToPeek(link, from: page.id),
                                 allowsFocusedTab: !page.keepsAddress && ["http", "https", "file"].contains(link.scheme))
