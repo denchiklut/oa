@@ -269,6 +269,9 @@ typedef NS_ENUM(NSInteger, OAStyleSheetResult) {
 @property(nonatomic, readonly) OAPageNavigationResult navigationResult;
 @property(nonatomic, readonly, getter=isCameraOn) BOOL cameraOn;
 @property(nonatomic, readonly, getter=isMicrophoneOn) BOOL microphoneOn;
+// The page captures the camera and the microphone, as Chrome's media recording
+// alert.
+@property(nonatomic, readonly, getter=isRecording) BOOL recording;
 @property(nonatomic, readonly, getter=isAudible) BOOL audible;
 // Kept until the page is set, as ADK's initiallyMuted.
 @property(nonatomic, getter=isMuted) BOOL muted;
@@ -289,6 +292,14 @@ typedef NS_ENUM(NSInteger, OAStyleSheetResult) {
 // The page's players' own volume, in [0, 1]; setting it changes it as the
 // page's script would.
 @property(nonatomic) double mediaSessionVolume;
+// What the page declares through its session: it handles the toggle, and it
+// reports the device active.
+@property(nonatomic, readonly) BOOL mediaSessionCanToggleMicrophone;
+@property(nonatomic, readonly) BOOL mediaSessionCanToggleCamera;
+@property(nonatomic, readonly, getter=isMediaSessionMicrophoneOn)
+    BOOL mediaSessionMicrophoneOn;
+@property(nonatomic, readonly, getter=isMediaSessionCameraOn)
+    BOOL mediaSessionCameraOn;
 // Nil while the session's media has reported no position.
 @property(nonatomic, readonly, nullable)
     OAPageMediaPosition* mediaSessionPosition;
@@ -337,6 +348,9 @@ typedef NS_ENUM(NSInteger, OAStyleSheetResult) {
 - (void)playPreviousMediaSessionTrack;
 // As ArcCore's seekTo:.
 - (void)seekMediaSessionToSeconds:(int64_t)seconds;
+// The page's own handlers run, as ADK's toggleMicrophone and toggleCamera.
+- (void)toggleMediaSessionMicrophone;
+- (void)toggleMediaSessionCamera;
 - (void)close;
 - (void)drop;
 @end
