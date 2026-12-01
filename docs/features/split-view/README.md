@@ -58,7 +58,8 @@ order, and each pane is an ordinary tab with its own page.
   selecting it, and the window stays on that Space. Over its page the edges and
   the middle work on that Space's selected tab, and the tab leaves its own
   Space for the split; with nothing selected there the whole card is outlined
-  and the drop shows the tab in its own Space. A Space of another profile asks
+  and the drop shows the tab in its own Space. A drop on the Favorites lands in
+  the grid shown, that Space's profile's. A Space of another profile asks
   "Move tab to…?" first.
 - **The Space switcher.** An item held within 2 pt on a Space's icon for 0.1 s
   switches to that Space, and a drop on an icon puts the item at the top of
