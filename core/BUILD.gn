@@ -118,6 +118,7 @@ source_set("oa") {
     "//components/sessions",
     "//components/subresource_filter/core/common",
     "//components/subresource_filter/tools/ruleset_converter:support",
+    "//components/url_formatter",
     "//components/viz/common",
     "//components/web_modal",
     "//components/zoom",

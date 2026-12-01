@@ -40,6 +40,7 @@
 #include "components/sessions/content/session_tab_helper.h"
 #include "components/sessions/core/tab_restore_service.h"
 #include "components/tabs/public/tab_interface.h"
+#include "components/url_formatter/elide_url.h"
 #include "components/viz/common/frame_sinks/copy_output_result.h"
 #include "content/public/browser/frame_tree_node_id.h"
 #include "content/public/browser/media_session.h"
@@ -68,6 +69,7 @@
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/gfx/font_list.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/image/image.h"
@@ -311,7 +313,7 @@ void PageImpl::Unbind() {
 void PageImpl::Rebind(content::WebContents* new_contents) {
   Unbind();
   if (observer_) {
-    observer_->OnPageTargetURLChanged({});
+    observer_->OnPageStatusTextChanged({});
   }
   new_contents->SetUserData(
       kPageMarkerKey, std::make_unique<PageMarker>(weak_factory_.GetWeakPtr()));
@@ -1129,15 +1131,23 @@ void PageImpl::ActivateContents(content::WebContents* contents) {
 
 void PageImpl::UpdateTargetURL(content::WebContents* source, const GURL& url) {
   if (observer_) {
-    observer_->OnPageTargetURLChanged(url.is_valid() ? url.spec()
-                                                     : std::string());
+    // As ArcCore: the width is the page view's, 400 with none.
+    float width = 400;
+    if (content::RenderWidgetHostView* view =
+            source->GetRenderWidgetHostView()) {
+      width = view->GetViewBounds().width();
+    }
+    observer_->OnPageStatusTextChanged(
+        url.is_valid() ? base::UTF16ToUTF8(url_formatter::ElideUrl(
+                             url, gfx::FontList(), width))
+                       : std::string());
   }
   ForwardingWebContentsDelegate::UpdateTargetURL(source, url);
 }
 
 void PageImpl::OnVisibilityChanged(content::Visibility visibility) {
   if (visibility == content::Visibility::HIDDEN && observer_) {
-    observer_->OnPageTargetURLChanged({});
+    observer_->OnPageStatusTextChanged({});
   }
 }
 
