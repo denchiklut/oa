@@ -86,7 +86,8 @@ from there. Minimize and Close lose their labels under 280 pt, where the
 inset drops to 12 pt. These are Arc's measurements. The button under the
 pointer brightens, and Back to Tab's arrow grows by two fifths toward the
 corner it points at, as measured on a recording of Arc. Back to Tab and
-Minimize have tooltips. A double click on the video is Back to Tab.
+Minimize have tooltips in Arc's neutral colours for this window, dark grey
+on a dark appearance and white on a light one, not the Space's. A double click on the video is Back to Tab.
 
 The playback controls are Arc 1.175.0's, read from its binary and measured
 live:
