@@ -128,7 +128,7 @@ final class PictureInPicture {
         return window.siteSetting(.automaticPictureInPicture, ofPage: page.id) != .block
     }
 
-    /// Arc's `shouldShowPictureInPicture`, in its order. Arc also refuses a muted tab; Oa has no tab muting yet.
+    /// Arc's `shouldShowPictureInPicture`, in its order.
     private func shouldShow(_ page: any Page, isPresented: Bool, isActive: Bool) -> Bool {
         if page.isCameraOn || page.isMicrophoneOn { return !isPresented }
         guard let state = page.mediaSession.state, state.status == .active else { return false }
@@ -137,7 +137,7 @@ final class PictureInPicture {
         case .audioVideo: break
         case .videoOnly, nil: return false
         }
-        if isPresented { return false }
+        if isPresented || page.isMuted { return false }
         guard let url = page.url else { return true }
         return configuration.activatesWhenInaudible(url) || page.isAudible
     }
