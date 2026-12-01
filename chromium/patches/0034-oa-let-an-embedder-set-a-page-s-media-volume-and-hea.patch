@@ -1,0 +1,259 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: denchiklut <ollylut@gmail.com>
+Date: Tue, 1 Dec 2026 10:05:34 -0700
+Subject: [PATCH] oa: let an embedder set a page's media volume and hear it
+ change, as ArcCore does
+
+---
+ content/browser/media/media_web_contents_observer.cc       | 6 ++++++
+ content/browser/media/media_web_contents_observer.h        | 1 +
+ content/browser/media/session/media_session_controller.cc  | 6 ++++++
+ content/browser/media/session/media_session_controller.h   | 1 +
+ content/browser/media/session/media_session_impl.cc        | 6 ++++++
+ content/browser/media/session/media_session_impl.h         | 2 ++
+ content/browser/web_contents/web_contents_impl.cc          | 6 ++++++
+ content/browser/web_contents/web_contents_impl.h           | 1 +
+ content/public/browser/media_session.h                     | 5 +++++
+ content/public/browser/media_session_player_observer.h     | 3 +++
+ content/public/browser/web_contents_observer.h             | 3 +++
+ media/mojo/mojom/media_player.mojom                        | 7 +++++++
+ .../blink/renderer/core/html/media/html_media_element.cc   | 7 +++++++
+ .../blink/renderer/core/html/media/html_media_element.h    | 1 +
+ .../blink/renderer/modules/webaudio/audio_context.h        | 1 +
+ 15 files changed, 56 insertions(+)
+
+diff --git a/content/browser/media/media_web_contents_observer.cc b/content/browser/media/media_web_contents_observer.cc
+index 5ae066dd7efc322926a5f3978ce0d7b4f1f22b26..4d979e8a5fa5eea24d5648f3bf9fb213dd7a930d 100644
+--- a/content/browser/media/media_web_contents_observer.cc
++++ b/content/browser/media/media_web_contents_observer.cc
+@@ -430,6 +430,12 @@ void MediaWebContentsObserver::MediaPlayerObserverHostImpl::
+       base::Unretained(media_web_contents_observer_), media_player_id_));
+ }
+ 
++void MediaWebContentsObserver::MediaPlayerObserverHostImpl::OnVolumeChanged(
++    double volume) {
++  media_web_contents_observer_->web_contents_impl()->MediaVolumeChanged(
++      media_player_id_, volume);
++}
++
+ void MediaWebContentsObserver::MediaPlayerObserverHostImpl::
+     OnMutedStatusChanged(bool muted) {
+   media_web_contents_observer_->web_contents_impl()->MediaMutedStatusChanged(
+diff --git a/content/browser/media/media_web_contents_observer.h b/content/browser/media/media_web_contents_observer.h
+index afe02d1fd20e703addf6d2504be8c71c398f8002..c921b72a9091030f1f77b6fc4f7251386ae60318 100644
+--- a/content/browser/media/media_web_contents_observer.h
++++ b/content/browser/media/media_web_contents_observer.h
+@@ -244,6 +244,7 @@ class CONTENT_EXPORT MediaWebContentsObserver
+     void OnMediaPlaying() override;
+     void OnMediaPaused(bool stream_ended) override;
+     void OnMutedStatusChanged(bool muted) override;
++    void OnVolumeChanged(double volume) override;
+     void OnMediaMetadataChanged(
+         bool has_audio,
+         bool has_video,
+diff --git a/content/browser/media/session/media_session_controller.cc b/content/browser/media/session/media_session_controller.cc
+index adbbc03b96e3e24c2a186555a92fead29931d88c..70d9521afffd16d349faeeb3005198d11f51f495 100644
+--- a/content/browser/media/session/media_session_controller.cc
++++ b/content/browser/media/session/media_session_controller.cc
+@@ -154,6 +154,12 @@ void MediaSessionController::OnSetMute(int player_id, bool mute) {
+       ->RequestMute(mute);
+ }
+ 
++void MediaSessionController::OnSetVolume(int player_id, double volume) {
++  web_contents_->media_web_contents_observer()
++      ->GetMediaPlayerRemote(id_)
++      ->RequestSetVolume(volume);
++}
++
+ void MediaSessionController::OnRequestMediaRemoting(int player_id) {
+   CHECK_EQ(player_id_, player_id, base::NotFatalUntil::M160);
+ 
+diff --git a/content/browser/media/session/media_session_controller.h b/content/browser/media/session/media_session_controller.h
+index 74ff50c7f37b8268ae8a50d424e9983504f1ffe6..9fb5a7ba4e99947eba87d364fa7c75712ecd32a1 100644
+--- a/content/browser/media/session/media_session_controller.h
++++ b/content/browser/media/session/media_session_controller.h
+@@ -72,6 +72,7 @@ class CONTENT_EXPORT MediaSessionController
+   void OnSetAudioSinkId(int player_id,
+                         const std::string& raw_device_id) override;
+   void OnSetMute(int player_id, bool mute) override;
++  void OnSetVolume(int player_id, double volume) override;
+   void OnRequestMediaRemoting(int player_id) override;
+   void OnRequestVisibility(
+       int player_id,
+diff --git a/content/browser/media/session/media_session_impl.cc b/content/browser/media/session/media_session_impl.cc
+index 7cdef66816f3bcaa40dd292e226f26aad160b04f..90aa93a7d57ac83af7753c89d24fa31883164724 100644
+--- a/content/browser/media/session/media_session_impl.cc
++++ b/content/browser/media/session/media_session_impl.cc
+@@ -1426,6 +1426,12 @@ void MediaSessionImpl::SetMute(bool mute) {
+       normal_players_.begin()->first.player_id, mute);
+ }
+ 
++void MediaSessionImpl::SetVolume(double volume) {
++  for (const auto& it : normal_players_) {
++    it.first.observer->OnSetVolume(it.first.player_id, volume);
++  }
++}
++
+ void MediaSessionImpl::RequestMediaRemoting() {
+   // The RequestMediaRemoting action should only be available when there is one
+   // normal player, though due to the asynchronous nature of mojo, we may no
+diff --git a/content/browser/media/session/media_session_impl.h b/content/browser/media/session/media_session_impl.h
+index 41ef57c62314ba9eb8adda92934daa1f7510ae04..810f6eda509c526863fef9947ce441944b8ba63a 100644
+--- a/content/browser/media/session/media_session_impl.h
++++ b/content/browser/media/session/media_session_impl.h
+@@ -320,6 +320,8 @@ class MediaSessionImpl : public MediaSession,
+   // Mute or unmute the media player.
+   void SetMute(bool mute) override;
+ 
++  CONTENT_EXPORT void SetVolume(double volume) override;
++
+   // Request the media player to start Media Remoting once there are available
+   // sinks.
+   void RequestMediaRemoting() override;
+diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
+index 18fb5761dde91c1c10c1a7694f2a0bc161a1e2c8..8dd8ebb15b994e60cc40d61bdeb5f0f7db55befe 100644
+--- a/content/browser/web_contents/web_contents_impl.cc
++++ b/content/browser/web_contents/web_contents_impl.cc
+@@ -12925,6 +12925,12 @@ void WebContentsImpl::MediaMutedStatusChanged(const MediaPlayerId& id,
+                              muted);
+ }
+ 
++void WebContentsImpl::MediaVolumeChanged(const MediaPlayerId& id,
++                                         double volume) {
++  observers_.NotifyObservers(&WebContentsObserver::MediaVolumeChanged, id,
++                             volume);
++}
++
+ void WebContentsImpl::SetVisibilityForChildViews(bool visible) {
+   OPTIONAL_TRACE_EVENT1("content",
+                         "WebContentsImpl::SetVisibilityForChildViews",
+diff --git a/content/browser/web_contents/web_contents_impl.h b/content/browser/web_contents/web_contents_impl.h
+index 093209115f9c67dc8fcaf52b6763f9433ae84d14..997ed44e714e7d474304e9ceba2a8676a690aa44 100644
+--- a/content/browser/web_contents/web_contents_impl.h
++++ b/content/browser/web_contents/web_contents_impl.h
+@@ -1385,6 +1385,7 @@ class CONTENT_EXPORT WebContentsImpl
+   void ActivateAndShowRepostFormWarningDialog() override;
+ 
+   void MediaMutedStatusChanged(const MediaPlayerId& id, bool muted);
++  void MediaVolumeChanged(const MediaPlayerId& id, double volume);
+ 
+   void UpdateOverridingUserAgent() override;
+ 
+diff --git a/content/public/browser/media_session.h b/content/public/browser/media_session.h
+index 34787cf9e17056ee90d44f6afc336d648fe54725..60523cc6196ee2b05e05715cd67ee13e451fc72b 100644
+--- a/content/public/browser/media_session.h
++++ b/content/public/browser/media_session.h
+@@ -82,6 +82,11 @@ class MediaSession : public media_session::mojom::MediaSession {
+   // Set the volume multiplier applied during ducking.
+   virtual void SetDuckingVolumeMultiplier(double multiplier) = 0;
+ 
++  // Sets the volume of every player of the session, in [0, 1], as its page's
++  // script would: the page sees the change, and
++  // WebContentsObserver::MediaVolumeChanged reports it.
++  virtual void SetVolume(double volume) = 0;
++
+   // Set the audio focus group id for this media session. Sessions in the same
+   // group can share audio focus. Setting this to null will use the browser
+   // default value. This will only have any effect if audio focus grouping is
+diff --git a/content/public/browser/media_session_player_observer.h b/content/public/browser/media_session_player_observer.h
+index 3dfda5db7f1acd665686b90de02c2f1c1bfabb30..236f6e9e4b017e5b166f1066410a7879d64721cc 100644
+--- a/content/public/browser/media_session_player_observer.h
++++ b/content/public/browser/media_session_player_observer.h
+@@ -68,6 +68,9 @@ class CONTENT_EXPORT MediaSessionPlayerObserver {
+   // The given |player_id| has been requested to mute or unmute.
+   virtual void OnSetMute(int player_id, bool mute) {}
+ 
++  // The given |player_id| has been requested to take a volume of its own.
++  virtual void OnSetVolume(int player_id, double volume) {}
++
+   // The given |player_id| has been requested to start Media Remoting.
+   virtual void OnRequestMediaRemoting(int player_id) {}
+ 
+diff --git a/content/public/browser/web_contents_observer.h b/content/public/browser/web_contents_observer.h
+index 85615d8469665c73a7c51cb2687ccf30033b4dfb..e86d33ae619165f21843b99524972901d2f29fd7 100644
+--- a/content/public/browser/web_contents_observer.h
++++ b/content/public/browser/web_contents_observer.h
+@@ -950,6 +950,9 @@ class CONTENT_EXPORT WebContentsObserver : public base::CheckedObserver {
+   virtual void MediaEffectivelyFullscreenChanged(bool is_fullscreen) {}
+   virtual void MediaPictureInPictureChanged(bool is_picture_in_picture) {}
+   virtual void MediaMutedStatusChanged(const MediaPlayerId& id, bool muted) {}
++  // The player's own volume changed, by its page or by
++  // MediaSession::SetVolume.
++  virtual void MediaVolumeChanged(const MediaPlayerId& id, double volume) {}
+   virtual void MediaDestroyed(const MediaPlayerId& id) {}
+ 
+   // Invoked when a MediaSession associated with this WebContents has been
+diff --git a/media/mojo/mojom/media_player.mojom b/media/mojo/mojom/media_player.mojom
+index 8dcfa93038d2abd4a6f930b99e8c25ebbca07c75..2fe192daabf57ccdc454707e4f2c31b443845d8d 100644
+--- a/media/mojo/mojom/media_player.mojom
++++ b/media/mojo/mojom/media_player.mojom
+@@ -35,6 +35,10 @@ interface MediaPlayer {
+   // Requests the media player to mute or unmute.
+   RequestMute(bool mute);
+ 
++  // Requests the media player to take a volume of its own, in [0, 1], as its
++  // page's script would set it.
++  RequestSetVolume(double volume);
++
+   // Set the volume multiplier to control audio ducking.
+   // Output volume should be set to |player_volume| * |multiplier|. The range
+   // of |multiplier| is [0, 1], where 1 indicates normal (non-ducked) playback.
+@@ -95,6 +99,9 @@ interface MediaPlayerObserver {
+   // Notifies that the muted status of the media player has changed.
+   OnMutedStatusChanged(bool muted);
+ 
++  // Notifies that the media player's own volume has changed.
++  OnVolumeChanged(double volume);
++
+   // Notifies that the media metadata of the media player has changed, along
+   // with the kind of tracks the media player has, and the type of content.
+   OnMediaMetadataChanged(
+diff --git a/third_party/blink/renderer/core/html/media/html_media_element.cc b/third_party/blink/renderer/core/html/media/html_media_element.cc
+index 8c8aa2f548032cf0617dce8d5908158a81f3bbc0..0a7123d442f43b4ac01baff9dd9004b84dba4fa5 100644
+--- a/third_party/blink/renderer/core/html/media/html_media_element.cc
++++ b/third_party/blink/renderer/core/html/media/html_media_element.cc
+@@ -3401,6 +3401,9 @@ void HTMLMediaElement::setVolume(double vol, ExceptionState& exception_state) {
+   }
+ 
+   volume_ = vol;
++  for (auto& observer : media_player_observer_remote_set_->Value()) {
++    observer->OnVolumeChanged(volume_);
++  }
+ 
+   ScheduleNamedEvent(event_type_names::kVolumechange);
+ 
+@@ -5406,6 +5409,10 @@ void HTMLMediaElement::RequestMute(bool mute) {
+   setMuted(mute);
+ }
+ 
++void HTMLMediaElement::RequestSetVolume(double volume) {
++  setVolume(std::clamp(volume, 0.0, 1.0));
++}
++
+ void HTMLMediaElement::SetVolumeMultiplier(double multiplier) {
+   if (web_media_player_)
+     web_media_player_->SetVolumeMultiplier(multiplier);
+diff --git a/third_party/blink/renderer/core/html/media/html_media_element.h b/third_party/blink/renderer/core/html/media/html_media_element.h
+index f43cbc165b940528aa428b93de2d70d01c902c45..35c8167205441932d6ba4aec701ef78de9f80548 100644
+--- a/third_party/blink/renderer/core/html/media/html_media_element.h
++++ b/third_party/blink/renderer/core/html/media/html_media_element.h
+@@ -674,6 +674,7 @@ class CORE_EXPORT HTMLMediaElement
+   void RequestEnterPictureInPicture(
+       const std::optional<gfx::Size>& min_size) override {}
+   void RequestMute(bool mute) override;
++  void RequestSetVolume(double volume) override;
+   void SetVolumeMultiplier(double multiplier) override;
+   void SetPersistentState(bool persistent) override {}
+   void SetPowerExperimentState(bool enabled) override;
+diff --git a/third_party/blink/renderer/modules/webaudio/audio_context.h b/third_party/blink/renderer/modules/webaudio/audio_context.h
+index 5548c84d187c6fc37bc2f1c384a0c13a906095db..ac00b744554383a68482e647eb6ba942e9f697c0 100644
+--- a/third_party/blink/renderer/modules/webaudio/audio_context.h
++++ b/third_party/blink/renderer/modules/webaudio/audio_context.h
+@@ -192,6 +192,7 @@ class MODULES_EXPORT AudioContext final
+   void RequestEnterPictureInPicture(
+       const std::optional<gfx::Size>& min_size) override {}
+   void RequestMute(bool mute) override {}
++  void RequestSetVolume(double volume) override {}
+   void SetVolumeMultiplier(double multiplier) override;
+   void SetPersistentState(bool persistent) override {}
+   void SetPowerExperimentState(bool enabled) override {}
