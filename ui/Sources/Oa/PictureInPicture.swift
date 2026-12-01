@@ -116,11 +116,13 @@ final class PictureInPicture {
         return configuration.activatesWhenInaudible(url) || page.isAudible
     }
 
-    /// As Arc's Back to Tab: the source tab is selected and the page plays on there.
+    /// As Arc's Back to Tab: the source tab is selected in its window, which comes to the front with the app, and
+    /// the page plays on there.
     private func backToTab() {
         guard let pageID = shownPageID else { return }
         guard let page = page(pageID) else { return dismiss(pageID) }
         store.windows.first { $0.page(id: pageID) != nil }?.showPage(pageID)
+        NSApp.activate(ignoringOtherApps: true)
         exit(page, pausing: false, to: .pendingHidden)
     }
 
