@@ -27,10 +27,7 @@ final class PictureInPictureWindow {
     private let content: PictureInPictureContentView
     private var videoView: NSView?
 
-    init(
-        sourceWindow: @escaping () -> NSWindow?, onBackToTab: @escaping () -> Void,
-        onMinimize: @escaping () -> Void, onClose: @escaping () -> Void
-    ) {
+    init(onBackToTab: @escaping () -> Void, onMinimize: @escaping () -> Void, onClose: @escaping () -> Void) {
         panel = NSPanel(
             contentRect: NSRect(origin: .zero, size: Self.minimumSize), styleMask: [.nonactivatingPanel, .resizable],
             backing: .buffered, defer: false)
@@ -46,8 +43,7 @@ final class PictureInPictureWindow {
         // Oa's own by the author's choice: the video stays up while Oa is hidden, where Arc's goes with the app.
         panel.canHide = false
         panel.acceptsMouseMovedEvents = true
-        content = PictureInPictureContentView(
-            sourceWindow: sourceWindow, onBackToTab: onBackToTab, onMinimize: onMinimize, onClose: onClose)
+        content = PictureInPictureContentView(onBackToTab: onBackToTab, onMinimize: onMinimize, onClose: onClose)
         panel.contentView = content
     }
 
@@ -127,7 +123,6 @@ private final class PictureInPictureContentView: NSView {
             arrow.isGrown = hoveredButton === backToTab
         }
     }
-    private let sourceWindow: () -> NSWindow?
     private var toolTipController: OaToolTipController?
     private let toolTipIDs = [UUID(), UUID()]
     private let scrim = NSView()
@@ -141,11 +136,7 @@ private final class PictureInPictureContentView: NSView {
     private let onClose: () -> Void
     private var hidesControls: Task<Void, Never>?
 
-    init(
-        sourceWindow: @escaping () -> NSWindow?, onBackToTab: @escaping () -> Void,
-        onMinimize: @escaping () -> Void, onClose: @escaping () -> Void
-    ) {
-        self.sourceWindow = sourceWindow
+    init(onBackToTab: @escaping () -> Void, onMinimize: @escaping () -> Void, onClose: @escaping () -> Void) {
         self.onBackToTab = onBackToTab
         self.onMinimize = onMinimize
         self.onClose = onClose
@@ -294,7 +285,7 @@ private final class PictureInPictureContentView: NSView {
         host.unregister(toolTipIDs[1 - index])
         host.register(
             toolTipIDs[index], configuration: .init(title: buttons[index].1),
-            palette: .forWindow(sourceWindow() ?? window))
+            palette: .pictureInPicture(window.effectiveAppearance))
     }
 
     func dismissToolTip() {
