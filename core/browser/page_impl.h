@@ -22,8 +22,10 @@
 #include "content/public/browser/render_widget_host.h"
 #include "content/public/browser/render_widget_host_observer.h"
 #include "content/public/browser/web_contents_observer.h"
+#include "mojo/public/cpp/bindings/receiver.h"
 #include "oa/browser/forwarding_web_contents_delegate.h"
 #include "oa/public/page.h"
+#include "services/media_session/public/mojom/media_session.mojom.h"
 #include "third_party/skia/include/core/SkColor.h"
 
 class ThumbnailTabHelper;
@@ -51,6 +53,7 @@ class PageImpl : public Page,
                  public content::RenderWidgetHostObserver,
                  public favicon::FaviconDriverObserver,
                  public find_in_page::FindResultObserver,
+                 public media_session::mojom::MediaSessionObserver,
                  public MediaStreamCaptureIndicator::Observer,
                  public zoom::ZoomObserver {
  public:
@@ -150,6 +153,11 @@ class PageImpl : public Page,
   void RequestThumbnail() override;
   bool RequestPictureInPicture() override;
   bool EndPictureInPicture(bool pause_video) override;
+  void PlayMediaSession() override;
+  void PauseMediaSession() override;
+  void PlayNextMediaSessionTrack() override;
+  void PlayPreviousMediaSessionTrack() override;
+  void SetMediaSessionVolume(double volume) override;
   void Close() override;
   void Drop() override;
   DevTools* GetDevTools() override;
@@ -213,6 +221,9 @@ class PageImpl : public Page,
   void WebContentsDestroyed() override;
   void OnAudioStateChanged(bool audible) override;
   void DidUpdateAudioMutingState(bool muted) override;
+  void MediaSessionCreated(content::MediaSession* media_session) override;
+  void MediaVolumeChanged(const content::MediaPlayerId& id,
+                          double volume) override;
   void OnTextSelectionRangeChanged(content::RenderFrameHost* render_frame_host,
                                    const std::u16string& text,
                                    uint32_t offset,
@@ -240,6 +251,21 @@ class PageImpl : public Page,
   void OnFindResultAvailable(content::WebContents* web_contents) override;
   void OnFindTabHelperDestroyed(find_in_page::FindTabHelper* helper) override;
 
+  // media_session::mojom::MediaSessionObserver:
+  void MediaSessionInfoChanged(
+      media_session::mojom::MediaSessionInfoPtr info) override;
+  void MediaSessionMetadataChanged(
+      const std::optional<media_session::MediaMetadata>& metadata) override {}
+  void MediaSessionActionsChanged(
+      const std::vector<media_session::mojom::MediaSessionAction>& actions)
+      override;
+  void MediaSessionImagesChanged(
+      const base::flat_map<media_session::mojom::MediaSessionImageType,
+                           std::vector<media_session::MediaImage>>& images)
+      override {}
+  void MediaSessionPositionChanged(
+      const std::optional<media_session::MediaPosition>& position) override {}
+
   // MediaStreamCaptureIndicator::Observer:
   void OnIsCapturingVideoChanged(content::WebContents* contents,
                                  bool is_capturing_video) override;
@@ -261,6 +287,7 @@ class PageImpl : public Page,
       std::unique_ptr<content::WebContents> contents);
   void Bind(content::WebContents* contents);
   zoom::ZoomController* GetZoomController() const;
+  content::MediaSession* GetMediaSession() const;
   bool KeepsAddressAgainst(const content::OpenURLParams& params) const;
   void Unbind();
   static void OnFrameMetadata(content::RenderWidgetHost* widget_host,
@@ -303,6 +330,9 @@ class PageImpl : public Page,
       main_widget_observation_{this};
   base::ScopedObservation<zoom::ZoomController, zoom::ZoomObserver>
       zoom_observation_{this};
+  mojo::Receiver<media_session::mojom::MediaSessionObserver>
+      media_session_receiver_{this};
+  double media_volume_ = 1;
   bool observing_thumbnails_ = false;
   std::unique_ptr<ThumbnailImage::Subscription> thumbnail_subscription_;
   std::unique_ptr<DevToolsImpl> devtools_;
