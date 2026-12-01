@@ -8,7 +8,7 @@ import Observation
 final class ChromiumPage: Page, MediaSession {
     let id: UUID
     private(set) var url: URL?
-    fileprivate(set) var hoveredLink: URL?
+    fileprivate(set) var statusText: String?
     private(set) var title = ""
     private(set) var isLoading = false
     private(set) var loadProgress = 0.0
@@ -215,7 +215,7 @@ final class ChromiumPage: Page, MediaSession {
     }
 
     fileprivate func rendererGone(_ exit: Int) {
-        hoveredLink = nil
+        statusText = nil
         if let crash = PageCrash(rendererExit: exit), crash != self.crash { self.crash = crash }
     }
 
@@ -366,8 +366,8 @@ final class PageDelegate: NSObject, CorePageDelegate {
 
     func pageDidChangeState(_ page: CorePage) { content?.stateChanged() }
 
-    func page(_ page: CorePage, didUpdateTargetURL url: URL?) {
-        content?.hoveredLink = url
+    func page(_ page: CorePage, didChangeStatusText text: String) {
+        content?.statusText = text.isEmpty ? nil : text
     }
 
     func page(_ page: CorePage, didOpen openedPage: CorePage, targetURL: URL?, disposition: Int, byPage: Bool) {
