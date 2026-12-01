@@ -480,7 +480,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         let controller = BrowserWindowController(
             id: id, style: style, engine: engine, store: store, downloads: downloads,
             pictureInPicture: pictureInPicture, softwareUpdate: softwareUpdate,
-            spaceID: spaceID ?? openerSpaceID ?? store.state.spaces[0].id
+            spaceID: spaceID ?? openerSpaceID ?? store.state.spaces[0].id, restoring: record
         ) { [weak self] closed in
             self?.windows.removeAll { $0 === closed }
         }
@@ -508,9 +508,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         windows.append(controller)
         controller.open(cascadingFrom: previous, littleFrame: littleFrame, initialAnimation: initialAnimation)
         controller.model.updateLittleDestination()
-        if let record {
-            controller.model.restore(record)
-        } else {
+        if record == nil {
             if let opener = source ?? key?.model { controller.model.inheritCollapsedPinnedSpaces(from: opener) }
             if style.sidebarContext != .global {
                 if !empty { controller.model.openCommandBar(.newTab) }
