@@ -15,7 +15,8 @@ struct MediaControlsView: View {
     private static let rowHeight: CGFloat = 33
 
     var body: some View {
-        let pages = Array(model.pictureInPicture.visibleMediaControls(in: model).reversed())
+        let controls = Array(model.pictureInPicture.visibleMediaControls(in: model).reversed())
+        let pages = controls.map(\.page)
         let heights = pages.map { page in
             Self.rowHeight * (!isExpanded ? 1 : volumeDrawerPageID == page.id ? 3 : 2)
         }
@@ -25,7 +26,8 @@ struct MediaControlsView: View {
         ZStack(alignment: .bottom) {
             ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
                 MiniPlayerView(
-                    model: model, page: page, isExpanded: isExpanded, showsControls: isExpanded || index == 0,
+                    model: model, page: page, type: controls[index].type, isExpanded: isExpanded,
+                    showsControls: isExpanded || index == 0,
                     showsVolume: Binding(
                         get: { volumeDrawerPageID == page.id },
                         set: { volumeDrawerPageID = $0 ? page.id : nil })
@@ -59,10 +61,12 @@ struct MediaControlsView: View {
 
 /// Arc's `MiniPlayerView` for a page's audio or video: the tab's title, Open Picture in Picture and Close Mini Player
 /// over its favicon, the session's track and play controls and its volume, whose drawer holds a slider. The title, the
-/// favicon and the rows themselves go back to the tab.
+/// favicon and the rows themselves go back to the tab. A page that records has its microphone and camera instead,
+/// as its session declares them (arc-mini-player-extras-live.md §A).
 private struct MiniPlayerView: View {
     let model: WindowModel
     let page: any Page
+    let type: PictureInPicture.MediaControlsType
     let isExpanded: Bool
     let showsControls: Bool
     @Binding var showsVolume: Bool
@@ -83,26 +87,41 @@ private struct MiniPlayerView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Back to Tab")
             Spacer(minLength: 0)
-            MiniPlayerButton(
-                symbol: "backward.end.fill", label: "Previous Track", isEnabled: state?.hasPreviousTrack == true,
-                showsToolTip: false
-            ) { page.mediaSession.playPreviousTrack() }
-            Spacer(minLength: 0)
-            MiniPlayerButton(
-                symbol: isPlaying ? "pause.fill" : "play.fill", label: isPlaying ? "Pause" : "Play",
-                isEnabled: state != nil && state?.status != .inactive
-            ) { isPlaying ? page.mediaSession.pause() : page.mediaSession.play() }
-            Spacer(minLength: 0)
-            MiniPlayerButton(
-                symbol: "forward.end.fill", label: "Next Track", isEnabled: state?.hasNextTrack == true,
-                showsToolTip: false
-            ) { page.mediaSession.playNextTrack() }
-            Spacer(minLength: 0)
-            MiniPlayerButton(
-                symbol: volumeSymbol(state), label: page.isMuted ? "Unmute" : "Adjust Tab Volume",
-                isSelected: showsVolume
-            ) {
-                if page.isMuted { pictureInPicture.toggleMuted(page.id) } else { showsVolume.toggle() }
+            switch type {
+            case .audioVideo:
+                MiniPlayerButton(
+                    symbol: "backward.end.fill", label: "Previous Track", isEnabled: state?.hasPreviousTrack == true,
+                    showsToolTip: false
+                ) { page.mediaSession.playPreviousTrack() }
+                Spacer(minLength: 0)
+                MiniPlayerButton(
+                    symbol: isPlaying ? "pause.fill" : "play.fill", label: isPlaying ? "Pause" : "Play",
+                    isEnabled: state != nil && state?.status != .inactive
+                ) { isPlaying ? page.mediaSession.pause() : page.mediaSession.play() }
+                Spacer(minLength: 0)
+                MiniPlayerButton(
+                    symbol: "forward.end.fill", label: "Next Track", isEnabled: state?.hasNextTrack == true,
+                    showsToolTip: false
+                ) { page.mediaSession.playNextTrack() }
+                Spacer(minLength: 0)
+                MiniPlayerButton(
+                    symbol: volumeSymbol(state), label: page.isMuted ? "Unmute" : "Adjust Tab Volume",
+                    isSelected: showsVolume
+                ) {
+                    if page.isMuted { pictureInPicture.toggleMuted(page.id) } else { showsVolume.toggle() }
+                }
+            case .recording:
+                let canToggleMicrophone = state?.canToggleMicrophone == true
+                let canToggleCamera = state?.canToggleCamera == true
+                MiniPlayerButton(
+                    symbol: canToggleMicrophone && state?.isMicrophoneOn != true ? "mic.slash.fill" : "mic.fill",
+                    label: "Toggle Microphone", font: .system(size: 14), isEnabled: canToggleMicrophone
+                ) { page.mediaSession.toggleMicrophone() }
+                MiniPlayerButton(
+                    symbol: canToggleCamera && state?.isCameraOn != true ? "video.slash.fill" : "video.fill",
+                    label: "Toggle Camera", font: .system(size: 14), isEnabled: canToggleCamera
+                ) { page.mediaSession.toggleCamera() }
+                .padding(.leading, 4)
             }
         }
         .padding(.horizontal, 10)
@@ -182,10 +201,11 @@ extension EnvironmentValues {
 }
 
 /// Arc's glyphs and title take its `PlaybackControlForeground`: white at 66 % on a dark scheme, black at 50 % on a
-/// light one.
+/// light one, and a third of that where the page doesn't take the action, which has no tooltip.
 private struct MiniPlayerButton: View {
     let symbol: String
     let label: String
+    var font = Font.system(size: 12, weight: .bold)
     var isEnabled = true
     var isSelected = false
     var showsToolTip = true
@@ -196,14 +216,14 @@ private struct MiniPlayerButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(ink.opacity((scheme == .dark ? 0.66 : 0.5) * (isEnabled ? 1 : 0.4)))
+                .font(font)
+                .foregroundStyle(ink.opacity((scheme == .dark ? 0.66 : 0.5) * (isEnabled ? 1 : 1 / 3)))
                 .modifier(MiniPlayerHoverFill(isSelected: isSelected, isEnabled: isEnabled))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .accessibilityLabel(label)
-        .oaToolTip(showsToolTip ? .init(title: label) : nil)
+        .oaToolTip(showsToolTip && isEnabled ? .init(title: label) : nil)
     }
 }
 
