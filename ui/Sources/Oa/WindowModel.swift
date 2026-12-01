@@ -1493,8 +1493,17 @@ final class WindowModel {
             guard case .insertContent(let index) = proposed.target, !state.isFavorite(tabID) else { return }
             return addSplitViewPane(at: index > 0 ? 0 : 1, orientation: proposed.layoutOrientation)
         }
-        // As seen in Arc: a tab selected by a drop is shown in its own Space, wherever the drag paged to.
-        if case .replaceContent = proposed.target, presented.count < 2 { return show(tabID) }
+        if case .replaceContent = proposed.target, presented.count < 2 {
+            // Oa's own: a tab of another Space moves to the top of this one's list and is shown here, as the card
+            // over the page says. Arc's goes back to its own Space and the window with it, moving nothing.
+            guard !state.isFavorite(tabID), state.space(containing: tabID)?.id != spaceID,
+                let unpinnedRootID = space?.unpinnedRootID
+            else { return show(tabID) }
+            return confirmingProfileChange(of: [tabID], into: unpinnedRootID) { [self] in
+                store.edit { $0.moveItem(tabID, into: unpinnedRootID, at: 0) }
+                show(tabID)
+            }
+        }
         guard let anchorID = selectedTabID, let unpinnedRootID = space?.unpinnedRootID else { return }
         // As seen in Arc: a tab of another Space leaves it for the split here.
         let arrives = !state.isFavorite(tabID) && state.space(containing: tabID)?.id != spaceID
