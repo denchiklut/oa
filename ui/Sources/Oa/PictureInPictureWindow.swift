@@ -42,6 +42,8 @@ final class PictureInPictureWindow {
         panel.collectionBehavior = [.managed, .fullScreenAuxiliary, .canJoinAllSpaces]
         panel.hasShadow = true
         panel.hidesOnDeactivate = false
+        // Oa's own by the author's choice: the video stays up while Oa is hidden, where Arc's goes with the app.
+        panel.canHide = false
         panel.acceptsMouseMovedEvents = true
         content = PictureInPictureContentView(
             sourceWindow: sourceWindow, onBackToTab: onBackToTab, onMinimize: onMinimize, onClose: onClose)
