@@ -26,7 +26,10 @@ final class PictureInPictureWindow {
     private let content: PictureInPictureContentView
     private var videoView: NSView?
 
-    init(sourceWindow: @escaping () -> NSWindow?, onBackToTab: @escaping () -> Void, onClose: @escaping () -> Void) {
+    init(
+        sourceWindow: @escaping () -> NSWindow?, onBackToTab: @escaping () -> Void,
+        onMinimize: @escaping () -> Void, onClose: @escaping () -> Void
+    ) {
         panel = NSPanel(
             contentRect: NSRect(origin: .zero, size: Self.minimumSize), styleMask: [.nonactivatingPanel, .resizable],
             backing: .buffered, defer: false)
@@ -40,7 +43,8 @@ final class PictureInPictureWindow {
         panel.hasShadow = true
         panel.hidesOnDeactivate = false
         panel.acceptsMouseMovedEvents = true
-        content = PictureInPictureContentView(sourceWindow: sourceWindow, onBackToTab: onBackToTab, onClose: onClose)
+        content = PictureInPictureContentView(
+            sourceWindow: sourceWindow, onBackToTab: onBackToTab, onMinimize: onMinimize, onClose: onClose)
         panel.contentView = content
     }
 
@@ -91,27 +95,34 @@ final class PictureInPictureWindow {
     }
 }
 
-/// The video under Arc's two corner buttons as measured live (arc-picture-in-picture-live-controls.md §3–§4): Back to
-/// Tab top left and Close top right, 28 pt tall and 16 pt in, 12 pt under 280 pt of width, where Close loses its
-/// label; from 400 pt Back to Tab has one. They show over a dimmed video when the pointer moves 3 pt or more over the
-/// window and fade 3 s after its last move. How much Arc dims is read off its captures. Arc's Minimize and its
-/// playback controls aren't here yet.
+/// The video under Arc's corner buttons as measured live (arc-picture-in-picture-live-controls.md §3–§4): Back to
+/// Tab top left, Minimize and Close top right, 28 pt tall and 16 pt in, 12 pt under 280 pt of width, where Minimize
+/// and Close lose their labels; from 400 pt Back to Tab has one. They show over a dimmed video when the pointer moves
+/// 3 pt or more over the window and fade 3 s after its last move. How much Arc dims is read off its captures. Arc's
+/// playback controls aren't here yet, and by the author's choice neither is the site's name Arc 1.175 draws over
+/// Minimize.
 private final class PictureInPictureContentView: NSView {
     private let backToTab = PictureInPictureContentView.button(
         symbol: "arrow.up.left", label: "Back to Tab")
+    private let minimize = PictureInPictureContentView.button(symbol: "minus", label: "Minimize")
     private let close = PictureInPictureContentView.button(symbol: "xmark", label: "Close")
     private let sourceWindow: () -> NSWindow?
     private var toolTipController: OaToolTipController?
-    private let toolTipID = UUID()
+    private let toolTipIDs = [UUID(), UUID()]
     private let scrim = NSView()
-    private var controls: [NSView] { [scrim, backToTab, close] }
+    private var controls: [NSView] { [scrim, backToTab, minimize, close] }
     private let onBackToTab: () -> Void
+    private let onMinimize: () -> Void
     private let onClose: () -> Void
     private var hidesControls: Task<Void, Never>?
 
-    init(sourceWindow: @escaping () -> NSWindow?, onBackToTab: @escaping () -> Void, onClose: @escaping () -> Void) {
+    init(
+        sourceWindow: @escaping () -> NSWindow?, onBackToTab: @escaping () -> Void,
+        onMinimize: @escaping () -> Void, onClose: @escaping () -> Void
+    ) {
         self.sourceWindow = sourceWindow
         self.onBackToTab = onBackToTab
+        self.onMinimize = onMinimize
         self.onClose = onClose
         super.init(frame: .zero)
         wantsLayer = true
@@ -121,6 +132,9 @@ private final class PictureInPictureContentView: NSView {
         backToTab.setAccessibilityHelp("Back to Tab")
         backToTab.target = self
         backToTab.action = #selector(pressBackToTab)
+        minimize.setAccessibilityHelp("Minimize")
+        minimize.target = self
+        minimize.action = #selector(pressMinimize)
         close.target = self
         close.action = #selector(pressClose)
         scrim.wantsLayer = true
@@ -149,12 +163,18 @@ private final class PictureInPictureContentView: NSView {
         scrim.frame = bounds
         let inset: CGFloat = bounds.width < 280 ? 12 : 16
         backToTab.title = bounds.width < 400 ? "" : "Back to Tab"
+        minimize.title = bounds.width < 280 ? "" : "Minimize"
         close.title = bounds.width < 280 ? "" : "Close"
+        for button in [backToTab, minimize, close] {
+            button.imagePosition = button.title.isEmpty ? .imageOnly : .imageLeading
+        }
         let backWidth: CGFloat = bounds.width < 400 ? 28 : 109
+        let minimizeWidth: CGFloat = bounds.width < 280 ? 29 : 91
         let closeWidth: CGFloat = bounds.width < 280 ? 29 : 72
         let y = bounds.maxY - inset - 28
         backToTab.frame = NSRect(x: inset, y: y, width: backWidth, height: 28)
         close.frame = NSRect(x: bounds.maxX - inset - closeWidth, y: y, width: closeWidth, height: 28)
+        minimize.frame = NSRect(x: close.frame.minX - 8 - minimizeWidth, y: y, width: minimizeWidth, height: 28)
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -176,17 +196,20 @@ private final class PictureInPictureContentView: NSView {
     }
 
     private func updateToolTip(_ event: NSEvent) {
-        guard let window, !backToTab.isHidden, backToTab.frame.contains(convert(event.locationInWindow, from: nil))
+        let point = convert(event.locationInWindow, from: nil)
+        let buttons = [(backToTab, "Back to Tab"), (minimize, "Minimize")]
+        guard let window, !backToTab.isHidden, let index = buttons.firstIndex(where: { $0.0.frame.contains(point) })
         else { return dismissToolTip() }
         let host = OaToolTipController.host(for: window)
         toolTipController = host
+        host.unregister(toolTipIDs[1 - index])
         host.register(
-            toolTipID, configuration: .init(title: "Back to Tab"),
+            toolTipIDs[index], configuration: .init(title: buttons[index].1),
             palette: .forWindow(sourceWindow() ?? window))
     }
 
     func dismissToolTip() {
-        toolTipController?.unregister(toolTipID)
+        toolTipIDs.forEach { toolTipController?.unregister($0) }
         toolTipController = nil
     }
 
@@ -214,6 +237,7 @@ private final class PictureInPictureContentView: NSView {
     }
 
     @objc private func pressBackToTab() { onBackToTab() }
+    @objc private func pressMinimize() { onMinimize() }
     @objc private func pressClose() { onClose() }
 
     /// Arc's buttons carry no accessibility labels; Oa's do.
@@ -224,6 +248,7 @@ private final class PictureInPictureContentView: NSView {
         let button = NSButton(title: "", image: image ?? NSImage(), target: nil, action: nil)
         button.isBordered = false
         button.imagePosition = .imageLeading
+        button.imageHugsTitle = true
         button.font = .systemFont(ofSize: 13, weight: .semibold)
         button.contentTintColor = .white
         button.setAccessibilityLabel(label)
