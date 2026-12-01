@@ -87,7 +87,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    func open(cascadingFrom previous: NSWindow?, littleFrame: NSRect? = nil) {
+    func open(
+        cascadingFrom previous: NSWindow?, littleFrame: NSRect? = nil, initialAnimation: WindowInitialAnimation? = nil
+    ) {
         guard let window else { return }
         engine.attachWindow(window, id: model.id)
         store.addWindow(model)
@@ -115,6 +117,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         } else {
             window.makeKeyAndOrderFront(nil)
         }
+        // As Arc's `WindowViewController`: from the run loop, when the window has the frame it came back with.
+        if case .shimmer = initialAnimation { DispatchQueue.main.async { window.shimmer() } }
         if let presentation, let littleLayout {
             littleLayout.apply(.screen(contentRect: presentation.frame))
             littleLayout.present(from: presentation.source) { [weak self] in
@@ -191,9 +195,14 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
 
     /// Arc's `WindowConstants.isLittleArc`, which its restore reads to refuse a Little window.
     static let isLittleArcKey = "isLittleArc"
+    /// Arc's `WindowConstants.isMiniaturized` and `isFullscreen`, which its restore reads to pick a window's entrance.
+    static let isMiniaturizedKey = "isMiniaturized"
+    static let isFullscreenKey = "isFullscreen"
 
     func window(_ window: NSWindow, willEncodeRestorableState state: NSCoder) {
         state.encode(model.isLittle, forKey: Self.isLittleArcKey)
+        state.encode(window.isMiniaturized, forKey: Self.isMiniaturizedKey)
+        state.encode(window.styleMask.contains(.fullScreen), forKey: Self.isFullscreenKey)
     }
 
     func windowDidMove(_ notification: Notification) { saveLittleFrame() }
@@ -306,8 +315,13 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         }
     }
 
-    func windowDidEnterFullScreen(_ notification: Notification) { windowButtons.forEach { $0.isHidden = false } }
+    /// AppKit doesn't encode the window's state again once it is full screen or back out of it.
+    func windowDidEnterFullScreen(_ notification: Notification) {
+        windowButtons.forEach { $0.isHidden = false }
+        window?.invalidateRestorableState()
+    }
     func windowWillExitFullScreen(_ notification: Notification) { windowButtons.forEach { $0.isHidden = true } }
+    func windowDidExitFullScreen(_ notification: Notification) { window?.invalidateRestorableState() }
 
     func windowDidBecomeKey(_ notification: Notification) {
         model.refreshLiveFolders()

@@ -20,7 +20,8 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
     private var isLaunching = true
     private var pendingLinks: [URL] = []
     /// The windows AppKit asked back before the app was ready for them.
-    private var pendingRestorations: [(id: UUID, completion: (NSWindow?, (any Error)?) -> Void)] = []
+    private var pendingRestorations:
+        [(id: UUID, animation: WindowInitialAnimation?, completion: (NSWindow?, (any Error)?) -> Void)] = []
     private static var current: ApplicationDelegate?
     /// Oa's own: the first launch with AppKit's restoration has no saved state yet, so `windows.json`'s windows open
     /// once the way they did before.
@@ -69,7 +70,13 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
             return completionHandler(nil, nil)
         }
         NSApplication.shared.extendStateRestoration()
-        current.pendingRestorations.append((id, completionHandler))
+        current.pendingRestorations.append((id, initialAnimation(restoring: state), completionHandler))
+    }
+
+    /// As Arc's: a window that comes back shimmers, unless it was minimised or full screen or its state doesn't say.
+    private static func initialAnimation(restoring state: NSCoder) -> WindowInitialAnimation? {
+        let keys = [BrowserWindowController.isMiniaturizedKey, BrowserWindowController.isFullscreenKey]
+        return keys.allSatisfy { state.containsValue(forKey: $0) && !state.decodeBool(forKey: $0) } ? .shimmer : nil
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -85,8 +92,10 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         let saved = store.savedWindows
         let restoring = pendingRestorations
         pendingRestorations.removeAll()
-        for (id, completion) in restoring {
-            let window = saved.first { $0.id == id }.flatMap { openWindow(restoring: $0).window }
+        for (id, animation, completion) in restoring {
+            let window = saved.first { $0.id == id }.flatMap {
+                openWindow(restoring: $0, initialAnimation: animation).window
+            }
             completion(window, nil)
             NSApplication.shared.completeStateRestoration()
         }
@@ -445,7 +454,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
     private func openWindow(
         restoring record: WindowRecord? = nil, selecting tabID: UUID? = nil, from source: WindowModel? = nil,
         on spaceID: UUID? = nil, style: WindowStyle = .standard(sidebarContext: .global), profileID: UUID? = nil,
-        empty: Bool = false
+        empty: Bool = false, initialAnimation: WindowInitialAnimation? = nil
     ) -> WindowModel {
         let key = windows.first { $0.window?.isKeyWindow == true } ?? windows.last
         let id = record?.id ?? UUID()
@@ -493,7 +502,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
                 for: little.session, after: windows.last { $0.model.little?.isPresented == true }?.window)
         }
         windows.append(controller)
-        controller.open(cascadingFrom: previous, littleFrame: littleFrame)
+        controller.open(cascadingFrom: previous, littleFrame: littleFrame, initialAnimation: initialAnimation)
         controller.model.updateLittleDestination()
         if let record {
             controller.model.restore(record)
