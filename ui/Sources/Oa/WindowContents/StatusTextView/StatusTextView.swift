@@ -15,12 +15,20 @@ struct StatusTextView: View {
                 .frame(height: 24)
                 .background(theme.semanticColorPalette[scheme].background.color, in: Capsule())
                 .overlay { Capsule().strokeBorder(ink.opacity(0.2)) }
-                .frame(maxWidth: controller.style == .compact ? 400 : nil, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.width
+                } action: {
+                    controller.pillWidth = $0
+                }
+                .frame(maxWidth: controller.style == .compact ? 400 : nil, alignment: alignment)
                 .padding(10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
                 .opacity(controller.isVisible ? 1 : 0)
                 .allowsHitTesting(false)
         }
     }
+
+    private var alignment: Alignment { controller.pinPosition == .leading ? .bottomLeading : .bottomTrailing }
 
     private var ink: Color { scheme == .dark ? .white : .black }
 
