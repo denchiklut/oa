@@ -258,6 +258,7 @@ Sources: Arc native Settings → Links and [2023 release notes][arc23].
 | Clear Cache and Refresh | ✅ | ☐ |
 | Live page titles, URLs, favicons and loading indicators | ✅ | ✅ |
 | Show a link's destination on hover | ✅ | ✅ |
+| Say where a link opens while a modifier is held | ✅ | ✅ |
 | Find in page | ✅ | ✅ |
 | Page zoom | ✅ | ✅ |
 | Print and Save as PDF | ✅ | Print preview verified |
@@ -281,7 +282,7 @@ Sources: Arc native Settings → Links and [2023 release notes][arc23].
 
 The live checks cover cache-bypassing refresh, find results, zoom levels, print
 preview, the Save Page As dialog and the DevTools element picker. Later checks
-cover video fullscreen and link destinations on hover. [Page commands](https://github.com/denchiklut/oa/pull/163) · [DevTools](https://github.com/denchiklut/oa/pull/164) · [Video fullscreen](https://github.com/denchiklut/oa/pull/183) · [Link hover](https://github.com/denchiklut/oa/pull/184)
+cover video fullscreen and link destinations on hover. [Page commands](https://github.com/denchiklut/oa/pull/163) · [DevTools](https://github.com/denchiklut/oa/pull/164) · [Video fullscreen](https://github.com/denchiklut/oa/pull/183) · [Link hover](https://github.com/denchiklut/oa/pull/184) · [Status text](https://github.com/denchiklut/oa/pull/222)
 
 Sources: Arc [2021][arc21], [2022][arc22], [2023][arc23],
 [troubleshooting][arc-troubleshoot].
