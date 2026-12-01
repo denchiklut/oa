@@ -82,8 +82,8 @@ struct CalendarPreviewView: View {
             }
         }
         .frame(width: width, height: height)
-        .background(hasAccounts && !isOutlook ? theme.folderBackFill.opacity(0.14) : .clear)
-        .modifier(SidebarPreviewBackground(status: !hasAccounts || isOutlook))
+        .background(hasAccounts ? theme.folderBackFill.opacity(0.14) : .clear)
+        .modifier(SidebarPreviewBackground(status: !hasAccounts))
         .contentShape(Rectangle())
         .onHover { if !$0 { layout.leaveSidebarPreview(tabID) } }
         .offset(x: frame.minX, y: frame.minY)
