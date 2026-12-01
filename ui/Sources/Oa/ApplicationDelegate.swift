@@ -15,6 +15,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         openHelp: { [weak self] in self?.openHelp($0) }, createProfile: { [weak self] in self?.createProfile() },
         frontProfile: { [weak self] in self?.frontWindows.first?.space?.profileID })
     private var globalHotkey: GlobalHotkeyManager?
+    private let softwareUpdate = SoftwareUpdate(client: .disabled) { ApplicationDelegate.relaunch() }
     private let spaceNamesWithMissingProfiles: [String]
     private var askingToQuit = false
     private var isLaunching = true
@@ -110,6 +111,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         }
         defaults.set(true, forKey: Self.restoresWindowsThroughAppKitKey)
         engine.finishedRestoringWindows()
+        softwareUpdate.setUp()
         openExternalLinks(pendingLinks)
         pendingLinks.removeAll()
         store.startAutoArchive()
@@ -375,6 +377,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
     }
 
     @objc func restoreData(_ sender: Any?) { restoreData.show() }
+    @objc func simulateSoftwareUpdate(_ sender: Any?) { softwareUpdate.simulateUpdateAvailable() }
 
     /// As Arc's help links in Settings: a new tab in the frontmost global window's Space, which comes forward while
     /// Settings stays open; as seen in Arc, a window with a sidebar of its own is passed over. A new window when none
@@ -476,7 +479,8 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         }
         let controller = BrowserWindowController(
             id: id, style: style, engine: engine, store: store, downloads: downloads,
-            pictureInPicture: pictureInPicture, spaceID: spaceID ?? openerSpaceID ?? store.state.spaces[0].id
+            pictureInPicture: pictureInPicture, softwareUpdate: softwareUpdate,
+            spaceID: spaceID ?? openerSpaceID ?? store.state.spaces[0].id
         ) { [weak self] closed in
             self?.windows.removeAll { $0 === closed }
         }

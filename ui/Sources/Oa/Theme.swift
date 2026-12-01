@@ -27,6 +27,9 @@ struct Theme {
     /// is darkened in a light scheme by however far its luminance passes 0.4.
     let modalButtonFill: Color
     let modalButtonGlyph: Color
+    /// Under Arc's update banner button: the palette's `cutoutColor` in a dark scheme and its `maxContrastColor` in a
+    /// light one, or Arc's `BrandBlue` where that is a grey.
+    let bannerButtonFill: Color
     /// Arc's loading track is fainter under a dark foreground.
     let loadingTrackOpacity: Double
     let isDark: Bool
@@ -61,9 +64,13 @@ struct Theme {
             appearance == .dark
             ? palette.foregroundPrimary.color
             : palette.foregroundPrimary.darkened(by: palette.foregroundPrimary.luminance - 0.4).color
+        let button = appearance == .dark ? palette.cutoutColor : palette.maxContrastColor
+        bannerButtonFill = button.red == button.green && button.green == button.blue ? Self.brandBlue : button.color
         loadingTrackOpacity = appearance == .dark ? 0.46 : 0.276
         isDark = appearance == .dark
     }
+
+    private static let brandBlue = Color(.displayP3, red: 0.192, green: 0.224, blue: 0.984)
 
     /// Arc's `ForegroundSecondary`, which the dock's dots and resting icons are drawn in at `dockRestAlpha`.
     var dockInk: Color { (isDark ? Color.white : .black).opacity(0.5) }
@@ -95,6 +102,7 @@ struct Theme {
         selectedTile = Color(nsColor: .controlBackgroundColor)
         modalButtonFill = Color(nsColor: .controlBackgroundColor)
         modalButtonGlyph = .primary
+        bannerButtonFill = Self.brandBlue
         loadingTrackOpacity = 0
         isDark = false
     }
@@ -135,6 +143,7 @@ struct Theme {
         selectedTile = fill.opacity(0.09)
         modalButtonFill = fill.opacity(0.09)
         modalButtonGlyph = ink
+        bannerButtonFill = Self.brandBlue
         loadingTrackOpacity = dark ? 0.46 : 0.276
         isDark = dark
     }
