@@ -851,6 +851,9 @@ public protocol PageDevTools: AnyObject, Observable {
 public protocol MediaSession: AnyObject, Observable {
     /// Nil while the page has no media session.
     var state: MediaSessionState? { get }
+    /// Where the media is as this is read, as ArcCore's `position`. Not observed; nil while the media has reported
+    /// none.
+    var position: MediaPosition? { get }
     /// As ADK's `playMediaSession` and `pauseMediaSession`: every player of the session, as the system's media keys.
     func play()
     func pause()
@@ -859,6 +862,8 @@ public protocol MediaSession: AnyObject, Observable {
     func playPreviousTrack()
     /// As ADK's `setVolume`: the page's media take the volume, from 0 to 1, as its script would set it.
     func setVolume(_ volume: Double)
+    /// As ArcCore's `seekTo:`, in whole seconds: the page's `seekto` handler takes it, or its players seek.
+    func seek(toSeconds seconds: Int)
     /// Asks the engine to show the page's video in picture-in-picture; the page's `pictureInPicture` events follow.
     /// False when the engine refuses: the page has such a video already, or no media session that can enter
     /// picture-in-picture. Whether the media plays is the app's check, as in Arc.
@@ -902,6 +907,27 @@ public struct MediaSessionState: Sendable, Equatable {
     }
 }
 
+/// As ArcCore's `ArcMediaPosition`, in seconds.
+public struct MediaPosition: Sendable, Equatable {
+    public var currentTime: TimeInterval
+    /// Infinite for a live stream.
+    public var duration: TimeInterval
+    public var playbackRate: Double
+    public var endOfMedia: Bool
+
+    public init(currentTime: TimeInterval, duration: TimeInterval, playbackRate: Double = 1, endOfMedia: Bool = false) {
+        self.currentTime = currentTime
+        self.duration = duration
+        self.playbackRate = playbackRate
+        self.endOfMedia = endOfMedia
+    }
+}
+
+/// As ADK's `PiPPlaybackState`.
+public enum PictureInPicturePlaybackState: Sendable {
+    case playing, paused, endOfVideo
+}
+
 /// As ADKClient's `WebContentPiPAction`.
 public enum PictureInPictureEvent: Sendable {
     /// The page's video went to picture-in-picture; `show` follows.
@@ -913,6 +939,9 @@ public enum PictureInPictureEvent: Sendable {
     /// The video's natural size.
     case resolutionChanged(CGSize)
     case destroyed
+    case playbackStateChanged(PictureInPicturePlaybackState)
+    /// Whether the engine would show a play button: not for a stream or a live video the page doesn't handle.
+    case playPauseVisibilityChanged(Bool)
 }
 
 /// As ArcCore's `ArcWebContentsMediaSessionPiPController`.

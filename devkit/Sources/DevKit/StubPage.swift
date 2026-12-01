@@ -12,8 +12,8 @@ final class StubPage: Page, MediaSession {
     private(set) var title = ""
     private(set) var isLoading = false
     private(set) var loadProgress = 1.0
-    var canGoBack: Bool { position > 0 }
-    var canGoForward: Bool { position < history.count - 1 }
+    var canGoBack: Bool { historyIndex > 0 }
+    var canGoForward: Bool { historyIndex < history.count - 1 }
     let tabSessionID = StubPage.nextTabSessionID()
     var profileID: UUID { context.id }
     private(set) var favicon: NSImage?
@@ -37,7 +37,16 @@ final class StubPage: Page, MediaSession {
     private(set) var isPageScaled = false
     var keepsAddress = false
     /// A video with sound, playing: what the engine's media session reports as active audio and video.
-    var isPlayingVideo = false
+    var isPlayingVideo = false {
+        didSet {
+            guard isPlayingVideo != oldValue else { return }
+            if oldValue { videoTime += Date.now.timeIntervalSince(videoMoved) }
+            videoMoved = .now
+            if isInPictureInPicture {
+                continuation?.yield(.pictureInPicture(.playbackStateChanged(isPlayingVideo ? .playing : .paused)))
+            }
+        }
+    }
     var isAudible: Bool { isPlayingVideo }
     var isMuted = false
     private var volume = 1.0
@@ -58,7 +67,7 @@ final class StubPage: Page, MediaSession {
     let events: AsyncStream<PageEvent>
 
     private var history: [URL] = []
-    private var position = -1
+    private var historyIndex = -1
     @ObservationIgnored private var load: Task<Void, Never>?
     @ObservationIgnored private var continuation: AsyncStream<PageEvent>.Continuation?
     @ObservationIgnored private var dialogsShown = 0
@@ -67,6 +76,10 @@ final class StubPage: Page, MediaSession {
     @ObservationIgnored private var permissionQueue: [[PermissionKind]] = []
     @ObservationIgnored private var shownPermissionRequest: PagePermissionRequest?
     @ObservationIgnored private var hasPlayedVideo = false
+    private static let videoDuration: TimeInterval = 60
+    /// Where the looping video was at `videoMoved`: its last start, pause or seek.
+    @ObservationIgnored private var videoTime: TimeInterval = 0
+    @ObservationIgnored private var videoMoved = Date.now
     @ObservationIgnored private var pictureInPictureController: PictureInPictureController?
     @ObservationIgnored private var isInPictureInPicture = false
     @ObservationIgnored private var isObservingThumbnails = false
@@ -127,22 +140,22 @@ final class StubPage: Page, MediaSession {
     }
 
     func load(_ url: URL) {
-        if position + 1 <= history.count { history.removeSubrange((position + 1)...) }
+        if historyIndex + 1 <= history.count { history.removeSubrange((historyIndex + 1)...) }
         history.append(url)
-        position = history.count - 1
+        historyIndex = history.count - 1
         show(url)
     }
 
     func goBack() {
         guard canGoBack else { return }
-        position -= 1
-        show(history[position])
+        historyIndex -= 1
+        show(history[historyIndex])
     }
 
     func goForward() {
         guard canGoForward else { return }
-        position += 1
-        show(history[position])
+        historyIndex += 1
+        show(history[historyIndex])
     }
 
     func reload() {
@@ -304,6 +317,19 @@ final class StubPage: Page, MediaSession {
     func playPreviousTrack() {}
     func setVolume(_ volume: Double) { self.volume = volume }
 
+    var position: MediaPosition? {
+        guard hasPlayedVideo else { return nil }
+        let time = videoTime + (isPlayingVideo ? Date.now.timeIntervalSince(videoMoved) : 0)
+        return MediaPosition(
+            currentTime: time.truncatingRemainder(dividingBy: Self.videoDuration), duration: Self.videoDuration,
+            playbackRate: isPlayingVideo ? 1 : 0)
+    }
+
+    func seek(toSeconds seconds: Int) {
+        videoTime = TimeInterval(seconds)
+        videoMoved = .now
+    }
+
     /// As the engine: one controller for the page's life, shown and hidden as picture-in-picture starts and ends,
     /// and a paused video may enter too.
     func requestPictureInPicture() -> Bool {
@@ -318,6 +344,8 @@ final class StubPage: Page, MediaSession {
         }
         isInPictureInPicture = true
         continuation?.yield(.pictureInPicture(.resolutionChanged(CGSize(width: 1280, height: 720))))
+        continuation?.yield(.pictureInPicture(.playPauseVisibilityChanged(true)))
+        continuation?.yield(.pictureInPicture(.playbackStateChanged(isPlayingVideo ? .playing : .paused)))
         continuation?.yield(.pictureInPicture(.show))
         return true
     }
@@ -448,17 +476,17 @@ final class StubPage: Page, MediaSession {
     func closeItself() {
         Self.lastSessionID += 1
         let sessionID = PageSessionID(rawValue: Self.lastSessionID)
-        Self.records[sessionID] = (history, position)
+        Self.records[sessionID] = (history, historyIndex)
         continuation?.yield(.closed(sessionID))
         drop()
     }
 
     func duplicate() -> (any Page)? {
-        guard history.indices.contains(position) else { return nil }
+        guard history.indices.contains(historyIndex) else { return nil }
         let page = StubPage(id: UUID(), windowID: windowID, context: context)
         page.history = history
-        page.position = position
-        page.show(history[position])
+        page.historyIndex = historyIndex
+        page.show(history[historyIndex])
         return page
     }
 
@@ -469,7 +497,7 @@ final class StubPage: Page, MediaSession {
         else { return nil }
         let page = StubPage(id: id, windowID: windowID, context: context)
         page.history = record.history
-        page.position = record.position
+        page.historyIndex = record.position
         page.show(record.history[record.position])
         return page
     }
