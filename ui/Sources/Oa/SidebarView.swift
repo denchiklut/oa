@@ -52,18 +52,21 @@ struct SidebarView: View {
             // The banner is 6 pt in from the sidebar's sides and 6 pt above the dock.
             let showsBanner = model.softwareUpdate.sidebarBanner != nil
             if showsBanner { Color.clear.frame(height: bannerHeight) }
-            spaces
-                .overlay(alignment: .top) {
-                    if showsBanner {
-                        Color.clear.frame(height: 0)
-                            .overlay(alignment: .bottom) {
-                                SidebarBannerView(softwareUpdate: model.softwareUpdate)
-                                    .padding(.horizontal, 6)
-                                    .padding(.bottom, 6)
-                                    .onPreferenceChange(SidebarBannerHeight.self) { bannerHeight = $0 + 6 }
-                            }
-                    }
+            VStack(spacing: 0) {
+                MediaControlsView(model: model)
+                spaces
+            }
+            .overlay(alignment: .top) {
+                if showsBanner {
+                    Color.clear.frame(height: 0)
+                        .overlay(alignment: .bottom) {
+                            SidebarBannerView(softwareUpdate: model.softwareUpdate)
+                                .padding(.horizontal, 6)
+                                .padding(.bottom, 6)
+                                .onPreferenceChange(SidebarBannerHeight.self) { bannerHeight = $0 + 6 }
+                        }
                 }
+            }
         }
         .overlay(alignment: .trailing) {
             EdgeFeedbackView(progress: layout.spaceCreationPull.progress, reveal: layout.spaceCreationPull.reveal)

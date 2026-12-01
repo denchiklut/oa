@@ -3,8 +3,10 @@ import DevKit
 
 /// Arc's video picture-in-picture, one for the app as the engine shows one video at a time: the rule that asks for it
 /// when a window stops presenting a playing page and ends it when one presents the page again
-/// (arc-picture-in-picture-static.md §5), and the window the engine's video view goes in.
+/// (arc-picture-in-picture-static.md §5), and the window the engine's video view goes in. As Arc's
+/// `MediaControlsDataStore`, it also keeps the pages with a mini player (arc-mini-player.md).
 @MainActor
+@Observable
 final class PictureInPicture {
     /// Arc's `PIPSessionState`. Oa reaches the pending, active, hidden, user-requested and failed ones so far.
     enum SessionState {
@@ -12,6 +14,7 @@ final class PictureInPicture {
         case userRequestedClose, userRequestedMinimize, userClosed, closeFailed, requestFailed
 
         var isActive: Bool { self == .pendingActive || self == .active }
+        var canShowMediaControls: Bool { self == .hidden || self == .requestFailed }
     }
 
     private struct Session {
@@ -20,12 +23,15 @@ final class PictureInPicture {
         var videoSize: CGSize?
     }
 
-    private let store: SidebarStore
-    private let configuration = PictureInPictureConfiguration()
+    private static let maxActiveMediaControls = 5
+
+    @ObservationIgnored private let store: SidebarStore
+    @ObservationIgnored private let configuration = PictureInPictureConfiguration()
     private var sessions: [UUID: Session] = [:]
-    private var shownPageID: UUID?
-    private var changedPages: [UUID: any Page] = [:]
-    private lazy var window = PictureInPictureWindow(
+    private var activeMediaControls: [any Page] = []
+    @ObservationIgnored private var shownPageID: UUID?
+    @ObservationIgnored private var changedPages: [UUID: any Page] = [:]
+    @ObservationIgnored private lazy var window = PictureInPictureWindow(
         sourceWindow: { [weak self] in
             guard let self, let shownPageID else { return nil }
             return store.windows.first { $0.page(id: shownPageID) != nil }?.window
@@ -104,20 +110,83 @@ final class PictureInPicture {
         }
     }
 
-    /// As Arc's `pictureInPictureEffect`: the rule's answer against what the page has.
+    /// As Arc's visibility update: its `pictureInPictureEffect`, the rule's answer against what the page has, then
+    /// its `mediaControlsEffect`.
     private func update(_ page: any Page) {
-        guard let holder = store.windows.first(where: { $0.page(id: page.id) != nil }), canAutoManage(page, in: holder)
-        else { return }
+        guard let holder = store.windows.first(where: { $0.page(id: page.id) != nil }) else { return }
         let isPresented = store.windows.contains { $0.page?.id == page.id && isOnScreen($0) }
-        let isActive = sessions[page.id]?.state.isActive ?? false
-        let shows = shouldShow(page, isPresented: isPresented, isActive: isActive)
-        if shows, !isActive {
-            let requested = page.mediaSession.requestPictureInPicture()
-            sessions[page.id, default: Session(state: .pendingActive)].state =
-                requested ? .pendingActive : .requestFailed
-        } else if !shows, isActive {
-            exit(page, pausing: false, to: .pendingHidden)
+        if canAutoManage(page, in: holder) {
+            let isActive = sessions[page.id]?.state.isActive ?? false
+            let shows = shouldShow(page, isPresented: isPresented, isActive: isActive)
+            if shows, !isActive {
+                requestPictureInPicture(for: page)
+            } else if !shows, isActive {
+                exit(page, pausing: false, to: .pendingHidden)
+            }
         }
+        let index = activeMediaControls.firstIndex { $0.id == page.id }
+        if showsMediaControls(for: page, isPresented: isPresented) {
+            guard index == nil else { return }
+            activeMediaControls.append(page)
+            activeMediaControls.removeFirst(max(0, activeMediaControls.count - Self.maxActiveMediaControls))
+        } else if let index {
+            activeMediaControls.remove(at: index)
+        }
+    }
+
+    private func requestPictureInPicture(for page: any Page) {
+        let requested = page.mediaSession.requestPictureInPicture()
+        sessions[page.id, default: Session(state: .pendingActive)].state = requested ? .pendingActive : .requestFailed
+    }
+
+    /// Arc's decision in `mediaControlsEffect`, in its order. Its controls for a recording tab aren't here yet.
+    private func showsMediaControls(for page: any Page, isPresented: Bool) -> Bool {
+        guard let state = page.mediaSession.state, state.status == .active, !isPresented, !page.isMuted
+        else { return false }
+        return state.contentType == .audioOnly || state.contentType == .audioVideo
+    }
+
+    /// As Arc's `visibleMediaControls`, a page with picture-in-picture under way, or closed by the user, has none;
+    /// and as its windows take them, an incognito window shows its kind's and the others the rest.
+    func visibleMediaControls(in window: WindowModel) -> [any Page] {
+        activeMediaControls.filter { page in
+            let holder = store.windows.first { $0.page(id: page.id) != nil }
+            return (holder?.sidebarContext == .incognito) == (window.sidebarContext == .incognito)
+                && sessions[page.id]?.state.canShowMediaControls ?? true
+        }
+    }
+
+    /// As Arc's `isBackToPIPButtonEnabled`.
+    func canOpenPictureInPicture(for page: any Page) -> Bool {
+        guard page.mediaSession.state?.contentType == .audioVideo else { return false }
+        return page.url.map { !configuration.disallows($0) } ?? true
+    }
+
+    /// The mini player's Open Picture in Picture.
+    func openPictureInPicture(for page: any Page) {
+        guard !(sessions[page.id]?.state.isActive ?? false) else { return }
+        requestPictureInPicture(for: page)
+    }
+
+    /// The mini player's close: the page plays on, with no mini player until a window has presented it again.
+    func closeMediaControls(for pageID: UUID) {
+        activeMediaControls.removeAll { $0.id == pageID }
+    }
+
+    func pageClosed(_ pageID: UUID) {
+        closeMediaControls(for: pageID)
+        sessions[pageID] = nil
+    }
+
+    /// As Arc's `toggleMuteStatusRequested`: the tab's own mute, in the window that holds it.
+    func toggleMuted(_ pageID: UUID) {
+        store.windows.first { $0.page(id: pageID) != nil }?.toggleMuted(page: pageID)
+    }
+
+    /// As the mini player's Back to Tab, and the picture-in-picture window's.
+    func showTab(of pageID: UUID) {
+        store.windows.first { $0.page(id: pageID) != nil }?.showPage(pageID)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     /// Arc's `canAutoManagePictureInPicture`, in its order: the disallow list, the setting, the site's Automatic
@@ -147,8 +216,7 @@ final class PictureInPicture {
     private func backToTab() {
         guard let pageID = shownPageID else { return }
         guard let page = page(pageID) else { return dismiss(pageID) }
-        store.windows.first { $0.page(id: pageID) != nil }?.showPage(pageID)
-        NSApp.activate(ignoringOtherApps: true)
+        showTab(of: pageID)
         exit(page, pausing: false, to: .pendingHidden)
     }
 

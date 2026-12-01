@@ -156,7 +156,7 @@ final class WindowModel {
     @ObservationIgnored var littleDestination: (_ profileID: UUID) -> UUID? = { _ in nil }
     @ObservationIgnored let downloads: DownloadsStore
     @ObservationIgnored let softwareUpdate: SoftwareUpdate
-    @ObservationIgnored private let pictureInPicture: PictureInPicture
+    @ObservationIgnored let pictureInPicture: PictureInPicture
     @ObservationIgnored private var presentedPage: (any Page)?
     @ObservationIgnored private let engine: any BrowserApplication
     @ObservationIgnored private var calendarSignIns: [UUID: (schedule: GoogleCalendarSchedule, previous: UUID?)] = [:]
@@ -2745,6 +2745,10 @@ final class WindowModel {
         store.edit { $0.setMuteStatus(tabID, to: status) }
     }
 
+    func toggleMuted(page pageID: UUID) {
+        if let tabID = tabID(of: pageID) { toggleMuted(tabID) }
+    }
+
     /// As Arc's `toggleMuted` for several: all muted when any page isn't, else all unmuted, each saved.
     func toggleMuted(_ tabIDs: [UUID]) {
         let pages = tabIDs.compactMap(livePage(for:))
@@ -3260,6 +3264,7 @@ final class WindowModel {
                 }
             }
             DevToolsWindowController.pageClosed(pageID)
+            pictureInPicture.pageClosed(pageID)
         }
     }
 
