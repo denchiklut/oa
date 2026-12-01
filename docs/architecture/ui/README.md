@@ -150,7 +150,8 @@ Implementation details live with their features:
 - <a id="extensions"></a>[Extensions](../../features/extensions/README.md): the Extensions menu, the Site
   Controls section, the consent panels, action popups and the pages an extension opens.
 - <a id="picture-in-picture"></a>[Picture-in-picture](../../features/picture-in-picture/README.md): when a
-  playing video leaves its tab for the floating window, and the window and its controls.
+  playing video leaves its tab for the floating window, the window and its controls, and the sidebar's mini
+  players.
 - <a id="tab-switcher"></a>[Recent-tab switcher](../../features/tab-switcher/README.md): ⌃⇥ over a window's
   recent tabs, its keys and its panel.
 
