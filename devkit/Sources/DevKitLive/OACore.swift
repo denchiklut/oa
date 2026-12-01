@@ -236,6 +236,7 @@ import AppKit
     var mediaSessionHasPreviousTrack: Bool { get }
     var isMediaSessionMuted: Bool { get }
     var mediaSessionVolume: Double { get set }
+    var mediaSessionPosition: CorePageMediaPosition? { get }
     var keepsAddress: Bool { get set }
     var devTools: CorePageDevTools { get }
     @objc(loadURL:) func load(_ url: URL)
@@ -265,6 +266,7 @@ import AppKit
     func pauseMediaSession()
     func playNextMediaSessionTrack()
     func playPreviousMediaSessionTrack()
+    @objc(seekMediaSessionToSeconds:) func seekMediaSession(toSeconds seconds: Int64)
     func close()
     func drop()
 }
@@ -297,6 +299,13 @@ import AppKit
     var offersSuppression: Bool { get }
     @objc(acceptWithText:suppress:) func accept(text: String?, suppress: Bool)
     @objc(cancelWithSuppress:) func cancel(suppress: Bool)
+}
+
+@MainActor @objc protocol CorePageMediaPosition: NSObjectProtocol {
+    var currentTime: Double { get }
+    var duration: Double { get }
+    var playbackRate: Double { get }
+    var endOfMedia: Bool { get }
 }
 
 @MainActor @objc protocol CorePageWebDialog: NSObjectProtocol {
@@ -345,8 +354,8 @@ import AppKit
     func page(_ page: CorePage, didRequestExtension request: CorePageExtensionRequest)
     @objc(page:didCloseExtensionRequest:)
     func page(_ page: CorePage, didCloseExtensionRequest request: CorePageExtensionRequest)
-    @objc(page:pictureInPicture:view:rect:)
-    func page(_ page: CorePage, pictureInPicture event: Int, view: NSView?, rect: NSRect)
+    @objc(page:pictureInPicture:view:rect:value:)
+    func page(_ page: CorePage, pictureInPicture event: Int, view: NSView?, rect: NSRect, value: Int)
     @objc(page:didShowWebDialog:) func page(_ page: CorePage, didShowWebDialog dialog: CorePageWebDialog)
     @objc(page:didCloseWebDialog:) func page(_ page: CorePage, didCloseWebDialog dialog: CorePageWebDialog)
     @objc(page:thumbnailReady:) func page(_ page: CorePage, thumbnailReady thumbnail: NSImage)

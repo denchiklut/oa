@@ -66,6 +66,15 @@ final class ChromiumPage: Page, MediaSession {
     func playNextTrack() { page?.playNextMediaSessionTrack() }
     func playPreviousTrack() { page?.playPreviousMediaSessionTrack() }
     func setVolume(_ volume: Double) { page?.mediaSessionVolume = volume }
+    func seek(toSeconds seconds: Int) { page?.seekMediaSession(toSeconds: Int64(seconds)) }
+
+    var position: MediaPosition? {
+        page?.mediaSessionPosition.map {
+            MediaPosition(
+                currentTime: $0.currentTime, duration: $0.duration, playbackRate: $0.playbackRate,
+                endOfMedia: $0.endOfMedia)
+        }
+    }
 
     init(id: UUID, page: CorePage, delegate: PageDelegate) {
         self.id = id
@@ -259,8 +268,9 @@ final class ChromiumPage: Page, MediaSession {
         }
     }
 
-    fileprivate func pictureInPicture(_ event: Int, view: NSView?, rect: NSRect) {
-        guard page != nil, let event = PictureInPictureEvent(core: event, view: view, rect: rect) else { return }
+    fileprivate func pictureInPicture(_ event: Int, view: NSView?, rect: NSRect, value: Int) {
+        guard page != nil, let event = PictureInPictureEvent(core: event, view: view, rect: rect, value: value)
+        else { return }
         if case .created = event { hasPictureInPictureController = true }
         if case .destroyed = event { hasPictureInPictureController = false }
         continuation.yield(.pictureInPicture(event))
@@ -387,8 +397,8 @@ final class PageDelegate: NSObject, CorePageDelegate {
         content?.extensionRequestClosed(request)
     }
 
-    func page(_ page: CorePage, pictureInPicture event: Int, view: NSView?, rect: NSRect) {
-        content?.pictureInPicture(event, view: view, rect: rect)
+    func page(_ page: CorePage, pictureInPicture event: Int, view: NSView?, rect: NSRect, value: Int) {
+        content?.pictureInPicture(event, view: view, rect: rect, value: value)
     }
 
     func page(_ page: CorePage, didShowWebDialog dialog: CorePageWebDialog) { content?.webDialogShown(dialog) }
@@ -462,7 +472,7 @@ extension MediaSessionState.ContentType {
 
 extension PictureInPictureEvent {
     /// `OAPagePictureInPictureEvent` in `core/objc/OACore.h`.
-    @MainActor init?(core: Int, view: NSView?, rect: NSRect) {
+    @MainActor init?(core: Int, view: NSView?, rect: NSRect, value: Int) {
         switch core {
         case 0:
             guard let view else { return nil }
@@ -472,6 +482,8 @@ extension PictureInPictureEvent {
         case 3: self = .close
         case 4: self = .resolutionChanged(rect.size)
         case 5: self = .destroyed
+        case 6: self = .playbackStateChanged([.playing, .paused, .endOfVideo][min(max(value, 0), 2)])
+        case 7: self = .playPauseVisibilityChanged(value != 0)
         default: return nil
         }
     }
