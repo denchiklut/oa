@@ -132,8 +132,9 @@ Sources: Arc [2022][arc22], [2023][arc23], [2024–2026][arc24].
 With session restoration enabled, a standard window returns to its selected tab
 with its history and session storage. With it disabled, the window returns with
 its command bar open. Incognito and Little Oa windows are excluded from a normal
-relaunch. A window that returns plays Arc's shimmer once, unless it was minimized
-or full screen. [Session restoration](https://github.com/denchiklut/oa/pull/151) · [Blank and incognito windows](https://github.com/denchiklut/oa/pull/164) · [Little Oa](little-oa/README.md#saved-state) · [Window shimmer](https://github.com/denchiklut/oa/pull/216)
+relaunch. A window that returns is on its Space with its tab selected from its
+first frame, and plays Arc's shimmer once, unless it was minimized or full
+screen. [Session restoration](https://github.com/denchiklut/oa/pull/151) · [Blank and incognito windows](https://github.com/denchiklut/oa/pull/164) · [Little Oa](little-oa/README.md#saved-state) · [Window shimmer](https://github.com/denchiklut/oa/pull/216) · [First frame](https://github.com/denchiklut/oa/pull/219)
 
 Sources: Arc [2022][arc22], [2023][arc23], [profile migration guide][arc-migration].
 
