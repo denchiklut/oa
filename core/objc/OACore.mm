@@ -769,6 +769,10 @@ OAPageDialogKind ToDialogKind(oa::Dialog::Kind kind) {
   return _page && _page->IsMicrophoneOn();
 }
 
+- (BOOL)isRecording {
+  return _page && _page->IsRecording();
+}
+
 - (BOOL)isAudible {
   return _page && _page->IsAudible();
 }
@@ -881,6 +885,50 @@ OAPageDialogKind ToDialogKind(oa::Dialog::Kind kind) {
 - (void)setMediaSessionVolume:(double)volume {
   if (_page) {
     _page->SetMediaSessionVolume(volume);
+  }
+}
+
+- (BOOL)mediaSessionCanToggleMicrophone {
+  std::optional<oa::MediaSessionState> state;
+  if (_page) {
+    state = _page->GetMediaSessionState();
+  }
+  return state && state->can_toggle_microphone;
+}
+
+- (BOOL)mediaSessionCanToggleCamera {
+  std::optional<oa::MediaSessionState> state;
+  if (_page) {
+    state = _page->GetMediaSessionState();
+  }
+  return state && state->can_toggle_camera;
+}
+
+- (BOOL)isMediaSessionMicrophoneOn {
+  std::optional<oa::MediaSessionState> state;
+  if (_page) {
+    state = _page->GetMediaSessionState();
+  }
+  return state && state->microphone_on;
+}
+
+- (BOOL)isMediaSessionCameraOn {
+  std::optional<oa::MediaSessionState> state;
+  if (_page) {
+    state = _page->GetMediaSessionState();
+  }
+  return state && state->camera_on;
+}
+
+- (void)toggleMediaSessionMicrophone {
+  if (_page) {
+    _page->ToggleMediaSessionMicrophone();
+  }
+}
+
+- (void)toggleMediaSessionCamera {
+  if (_page) {
+    _page->ToggleMediaSessionCamera();
   }
 }
 

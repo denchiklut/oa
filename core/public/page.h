@@ -167,6 +167,12 @@ struct MediaSessionState {
   // The page's players' own volume, in [0, 1], as ArcCore reports it: the last
   // a player took, from its page or from SetMediaSessionVolume.
   double volume = 1;
+  // What a call's page declares through its session, not what the devices do:
+  // it handles the toggle action, and it reports the device active.
+  bool can_toggle_microphone = false;
+  bool can_toggle_camera = false;
+  bool microphone_on = false;
+  bool camera_on = false;
 };
 
 // Where the session's media is, in seconds, as ArcCore's ArcMediaPosition.
@@ -346,6 +352,9 @@ class Page {
   // While the page captures from them, as ArcCore's media session reports.
   virtual bool IsCameraOn() const = 0;
   virtual bool IsMicrophoneOn() const = 0;
+  // Chrome's media recording alert, which ArcCore's tab trait follows: the
+  // page captures the camera and the microphone, not one of them.
+  virtual bool IsRecording() const = 0;
   virtual bool IsAudible() const = 0;
   virtual bool IsMuted() const = 0;
   // While the page's main widget has the keyboard, as ArcCore's hasFocus: its
@@ -437,6 +446,10 @@ class Page {
   // As ArcCore's seekTo:, which takes whole seconds: the page's seekto handler
   // gets it, or every player of a page without one seeks.
   virtual void SeekMediaSession(int64_t seconds) = 0;
+  // As ADK's toggleMicrophone and toggleCamera: the page's own handler runs
+  // and the devices are left alone.
+  virtual void ToggleMediaSessionMicrophone() = 0;
+  virtual void ToggleMediaSessionCamera() = 0;
   // Closes as the user would: unload handlers run and Chrome records the tab.
   virtual void Close() = 0;
   // Destroys the page without unload handlers or a closed-tab entry.

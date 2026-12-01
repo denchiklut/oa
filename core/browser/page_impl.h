@@ -119,6 +119,7 @@ class PageImpl : public Page,
   NavigationResult GetNavigationResult() const override;
   bool IsCameraOn() const override;
   bool IsMicrophoneOn() const override;
+  bool IsRecording() const override;
   bool IsAudible() const override;
   bool IsMuted() const override;
   bool HasFocus() const override;
@@ -160,6 +161,8 @@ class PageImpl : public Page,
   void PlayPreviousMediaSessionTrack() override;
   void SetMediaSessionVolume(double volume) override;
   void SeekMediaSession(int64_t seconds) override;
+  void ToggleMediaSessionMicrophone() override;
+  void ToggleMediaSessionCamera() override;
   void Close() override;
   void Drop() override;
   DevTools* GetDevTools() override;

@@ -447,6 +447,10 @@ bool PageImpl::IsMicrophoneOn() const {
                                ->IsCapturingAudio(web_contents());
 }
 
+bool PageImpl::IsRecording() const {
+  return IsCameraOn() && IsMicrophoneOn();
+}
+
 bool PageImpl::IsAudible() const {
   return web_contents() && web_contents()->IsCurrentlyAudible();
 }
@@ -530,6 +534,14 @@ std::optional<MediaSessionState> PageImpl::GetMediaSessionState() const {
       actions, media_session::mojom::MediaSessionAction::kPreviousTrack);
   state.muted = info->muted;
   state.volume = media_volume_;
+  state.can_toggle_microphone = std::ranges::contains(
+      actions, media_session::mojom::MediaSessionAction::kToggleMicrophone);
+  state.can_toggle_camera = std::ranges::contains(
+      actions, media_session::mojom::MediaSessionAction::kToggleCamera);
+  state.microphone_on =
+      info->microphone_state == media_session::mojom::MicrophoneState::kUnmuted;
+  state.camera_on =
+      info->camera_state == media_session::mojom::CameraState::kTurnedOn;
   return state;
 }
 
@@ -888,6 +900,18 @@ void PageImpl::SetMediaSessionVolume(double volume) {
 void PageImpl::SeekMediaSession(int64_t seconds) {
   if (content::MediaSession* session = GetMediaSession()) {
     session->SeekTo(base::Seconds(seconds));
+  }
+}
+
+void PageImpl::ToggleMediaSessionMicrophone() {
+  if (content::MediaSession* session = GetMediaSession()) {
+    session->ToggleMicrophone();
+  }
+}
+
+void PageImpl::ToggleMediaSessionCamera() {
+  if (content::MediaSession* session = GetMediaSession()) {
+    session->ToggleCamera();
   }
 }
 
