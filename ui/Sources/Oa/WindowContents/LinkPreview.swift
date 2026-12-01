@@ -1,9 +1,10 @@
 import SwiftUI
 
+enum StatusTextTreatment { case regular, little, peek }
+
 struct LinkPreview: View {
     let url: URL
-    let allowsPeek: Bool
-    let allowsFocusedTab: Bool
+    let treatment: StatusTextTreatment
     @Environment(\.windowTheme) private var theme
     @Environment(\.windowColorScheme) private var scheme
     @State private var modifiers: NSEvent.ModifierFlags = []
@@ -41,14 +42,25 @@ struct LinkPreview: View {
         parts?.user = nil
         parts?.password = nil
         let address = parts?.string ?? url.absoluteString
-        let destination = Text(verbatim: address).foregroundStyle(ink)
-        if modifiers == .shift && allowsPeek {
-            return Text("Open \(destination) in Peek").foregroundStyle(ink.opacity(0.7))
-        }
-        if modifiers == [.command, .shift] && allowsFocusedTab {
-            return Text("Open \(destination) in a new tab and focus it").foregroundStyle(ink.opacity(0.7))
+        if let outcome {
+            var phrase = AttributedString(outcome.displayValue)
+            phrase.foregroundColor = ink.opacity(0.7)
+            if let range = phrase.range(of: outcome.url.absoluteString) { phrase[range].foregroundColor = ink }
+            return Text(phrase)
         }
         return Text(verbatim: address.hasPrefix("https://") ? String(address.dropFirst(8)) : address)
+    }
+
+    private var outcome: LinkExplainedOutcome? {
+        let isLittleEnabled = LittleBrowserPreferences.opensOnOptionCommandClick
+        return switch treatment {
+        case .regular:
+            LinkExplainedOutcome.makeOnClick(
+                url, modifiers, isLittleEnabled: isLittleEnabled,
+                isPeekEnabled: !UserDefaults.standard.bool(forKey: "disableShiftClickToOpenLinksInModal"))
+        case .little: LinkExplainedOutcome.makeOnClickInLittle(url, modifiers)
+        case .peek: LinkExplainedOutcome.makeOnClickInPeek(url, modifiers, isLittleEnabled: isLittleEnabled)
+        }
     }
 
     private func updateModifiers(_ flags: NSEvent.ModifierFlags) {
