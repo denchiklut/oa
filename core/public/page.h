@@ -169,6 +169,16 @@ struct MediaSessionState {
   double volume = 1;
 };
 
+// Where the session's media is, in seconds, as ArcCore's ArcMediaPosition.
+struct MediaPosition {
+  // Now: the media's last report carried on by its rate.
+  double current_time = 0;
+  // Infinite for a live stream.
+  double duration = 0;
+  double playback_rate = 0;
+  bool end_of_media = false;
+};
+
 // What Chromium asks of the window that shows a page's video in
 // picture-in-picture, as ArcCore's media session delegate reports it.
 struct PictureInPictureEvent {
@@ -179,6 +189,13 @@ struct PictureInPictureEvent {
     kClose,
     kResolutionChanged,
     kDestroyed,
+    kPlaybackStateChanged,
+    kPlayPauseVisibilityChanged,
+  };
+  enum class PlaybackState {
+    kPlaying,
+    kPaused,
+    kEndOfVideo,
   };
   Kind kind = Kind::kCreated;
   // kCreated: the video element's bounds in the page. kResolutionChanged: the
@@ -187,6 +204,11 @@ struct PictureInPictureEvent {
   double y = 0;
   double width = 0;
   double height = 0;
+  // kPlaybackStateChanged.
+  PlaybackState playback_state = PlaybackState::kPaused;
+  // kPlayPauseVisibilityChanged: Chromium's rule for its own play button,
+  // which a stream or a live video doesn't get.
+  bool play_pause_visible = false;
 };
 
 // A WebUI dialog Chrome shows over the page, such as print preview, as
@@ -331,6 +353,8 @@ class Page {
   virtual bool HasFocus() const = 0;
   // Null while the page has no media session.
   virtual std::optional<MediaSessionState> GetMediaSessionState() const = 0;
+  // None while the session's media has reported no position.
+  virtual std::optional<MediaPosition> GetMediaSessionPosition() const = 0;
   // As ArcCore's cached selectedText: what the user last selected in any of
   // the page's frames that could be copied, so none in a password field that
   // hides it. A script's selection doesn't count, and a navigation keeps it.
@@ -410,6 +434,9 @@ class Page {
   // As ADK's setVolume: every player of the session takes it as its page's
   // script would set it, so the page sees the change.
   virtual void SetMediaSessionVolume(double volume) = 0;
+  // As ArcCore's seekTo:, which takes whole seconds: the page's seekto handler
+  // gets it, or every player of a page without one seeks.
+  virtual void SeekMediaSession(int64_t seconds) = 0;
   // Closes as the user would: unload handlers run and Chrome records the tab.
   virtual void Close() = 0;
   // Destroys the page without unload handlers or a closed-tab entry.

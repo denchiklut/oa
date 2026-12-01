@@ -123,6 +123,7 @@ class PageImpl : public Page,
   bool IsMuted() const override;
   bool HasFocus() const override;
   std::optional<MediaSessionState> GetMediaSessionState() const override;
+  std::optional<MediaPosition> GetMediaSessionPosition() const override;
   std::string SelectedText() const override;
   float ZoomFactor() const override;
   bool IsPageScaled() const override;
@@ -158,6 +159,7 @@ class PageImpl : public Page,
   void PlayNextMediaSessionTrack() override;
   void PlayPreviousMediaSessionTrack() override;
   void SetMediaSessionVolume(double volume) override;
+  void SeekMediaSession(int64_t seconds) override;
   void Close() override;
   void Drop() override;
   DevTools* GetDevTools() override;
@@ -264,7 +266,7 @@ class PageImpl : public Page,
                            std::vector<media_session::MediaImage>>& images)
       override {}
   void MediaSessionPositionChanged(
-      const std::optional<media_session::MediaPosition>& position) override {}
+      const std::optional<media_session::MediaPosition>& position) override;
 
   // MediaStreamCaptureIndicator::Observer:
   void OnIsCapturingVideoChanged(content::WebContents* contents,
@@ -333,6 +335,7 @@ class PageImpl : public Page,
   mojo::Receiver<media_session::mojom::MediaSessionObserver>
       media_session_receiver_{this};
   double media_volume_ = 1;
+  std::optional<media_session::MediaPosition> media_position_;
   bool observing_thumbnails_ = false;
   std::unique_ptr<ThumbnailImage::Subscription> thumbnail_subscription_;
   std::unique_ptr<DevToolsImpl> devtools_;

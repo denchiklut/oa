@@ -64,6 +64,8 @@ typedef NS_ENUM(NSInteger, OAPagePictureInPictureEvent) {
   OAPagePictureInPictureEventClose,
   OAPagePictureInPictureEventResolutionChanged,
   OAPagePictureInPictureEventDestroyed,
+  OAPagePictureInPictureEventPlaybackStateChanged,
+  OAPagePictureInPictureEventPlayPauseVisibilityChanged,
 };
 
 typedef NS_ENUM(NSInteger, OAPageDialogKind) {
@@ -123,6 +125,16 @@ typedef NS_ENUM(NSInteger, OAPageExtensionRequestKind) {
 
 // A WebUI dialog Chrome shows over the page, such as print preview, as
 // ArcCore's ArcWebDialog. `view` is the engine's until the dialog closes.
+// As ArcCore's ArcMediaPosition, in seconds, read when it was asked for.
+@interface OAPageMediaPosition : NSObject
+@property(nonatomic, readonly) double currentTime;
+// Infinite for a live stream.
+@property(nonatomic, readonly) double duration;
+@property(nonatomic, readonly) double playbackRate;
+@property(nonatomic, readonly) BOOL endOfMedia;
+- (instancetype)init NS_UNAVAILABLE;
+@end
+
 @interface OAPageWebDialog : NSObject
 @property(nonatomic, readonly) NSString* title;
 @property(nonatomic, readonly) NSString* accessibleTitle;
@@ -196,10 +208,13 @@ typedef NS_ENUM(NSInteger, OAPageDevToolsDisplay) {
 // `view` comes with Created and draws the page's picture-in-picture video,
 // the engine's until Destroyed. `rect` is the video element's bounds in the
 // page for Created and holds the video's natural size for ResolutionChanged.
+// `value` is 0 playing, 1 paused, 2 end of video for PlaybackStateChanged, and
+// 1 when Chromium would show its play button for PlayPauseVisibilityChanged.
 - (void)page:(OAPage*)page
     pictureInPicture:(OAPagePictureInPictureEvent)event
                 view:(nullable NSView*)view
-                rect:(NSRect)rect;
+                rect:(NSRect)rect
+               value:(NSInteger)value;
 // As ArcCore's webContents:showWebUIDialog: and
 // webContents:didCloseWebUIDialog:.
 - (void)page:(OAPage*)page didShowWebDialog:(OAPageWebDialog*)dialog;
@@ -274,6 +289,9 @@ typedef NS_ENUM(NSInteger, OAStyleSheetResult) {
 // The page's players' own volume, in [0, 1]; setting it changes it as the
 // page's script would.
 @property(nonatomic) double mediaSessionVolume;
+// Nil while the session's media has reported no position.
+@property(nonatomic, readonly, nullable)
+    OAPageMediaPosition* mediaSessionPosition;
 // Links to another host open a new page instead of navigating this one.
 @property(nonatomic) BOOL keepsAddress;
 @property(nonatomic, readonly) OAPageDevTools* devTools;
@@ -317,6 +335,8 @@ typedef NS_ENUM(NSInteger, OAStyleSheetResult) {
 - (void)pauseMediaSession;
 - (void)playNextMediaSessionTrack;
 - (void)playPreviousMediaSessionTrack;
+// As ArcCore's seekTo:.
+- (void)seekMediaSessionToSeconds:(int64_t)seconds;
 - (void)close;
 - (void)drop;
 @end

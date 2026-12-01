@@ -378,6 +378,29 @@ OAPageDialogKind ToDialogKind(oa::Dialog::Kind kind) {
 
 @end
 
+@interface OAPageMediaPosition ()
+- (instancetype)initWithPosition:(const oa::MediaPosition&)position;
+@end
+
+@implementation OAPageMediaPosition
+
+@synthesize currentTime = _currentTime;
+@synthesize duration = _duration;
+@synthesize playbackRate = _playbackRate;
+@synthesize endOfMedia = _endOfMedia;
+
+- (instancetype)initWithPosition:(const oa::MediaPosition&)position {
+  if ((self = [super init])) {
+    _currentTime = position.current_time;
+    _duration = position.duration;
+    _playbackRate = position.playback_rate;
+    _endOfMedia = position.end_of_media;
+  }
+  return self;
+}
+
+@end
+
 @interface OAPageWebDialog ()
 - (instancetype)initWithDialog:(const oa::WebDialog&)dialog view:(NSView*)view;
 @end
@@ -861,6 +884,21 @@ OAPageDialogKind ToDialogKind(oa::Dialog::Kind kind) {
   }
 }
 
+- (OAPageMediaPosition*)mediaSessionPosition {
+  std::optional<oa::MediaPosition> position;
+  if (_page) {
+    position = _page->GetMediaSessionPosition();
+  }
+  return position ? [[OAPageMediaPosition alloc] initWithPosition:*position]
+                  : nil;
+}
+
+- (void)seekMediaSessionToSeconds:(int64_t)seconds {
+  if (_page) {
+    _page->SeekMediaSession(seconds);
+  }
+}
+
 - (BOOL)requestPictureInPicture {
   return _page && _page->RequestPictureInPicture();
 }
@@ -1165,6 +1203,7 @@ OAPageDialogKind ToDialogKind(oa::Dialog::Kind kind) {
 - (void)pagePictureInPicture:(const oa::PictureInPictureEvent&)event
                         view:(nullable NSView*)view {
   OAPagePictureInPictureEvent kind;
+  NSInteger value = 0;
   switch (event.kind) {
     case oa::PictureInPictureEvent::Kind::kCreated:
       kind = OAPagePictureInPictureEventCreated;
@@ -1184,11 +1223,20 @@ OAPageDialogKind ToDialogKind(oa::Dialog::Kind kind) {
     case oa::PictureInPictureEvent::Kind::kDestroyed:
       kind = OAPagePictureInPictureEventDestroyed;
       break;
+    case oa::PictureInPictureEvent::Kind::kPlaybackStateChanged:
+      kind = OAPagePictureInPictureEventPlaybackStateChanged;
+      value = static_cast<NSInteger>(event.playback_state);
+      break;
+    case oa::PictureInPictureEvent::Kind::kPlayPauseVisibilityChanged:
+      kind = OAPagePictureInPictureEventPlayPauseVisibilityChanged;
+      value = event.play_pause_visible;
+      break;
   }
   [self.delegate page:self
       pictureInPicture:kind
                   view:view
-                  rect:NSMakeRect(event.x, event.y, event.width, event.height)];
+                  rect:NSMakeRect(event.x, event.y, event.width, event.height)
+                 value:value];
 }
 
 - (void)pageWebDialog:(const oa::WebDialog&)dialog view:(NSView*)view {
