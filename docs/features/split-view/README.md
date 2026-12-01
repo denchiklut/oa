@@ -57,8 +57,9 @@ order, and each pane is an ordinary tab with its own page.
   drop. A drop in the list of the Space paged to moves the item there without
   selecting it, and the window stays on that Space. Over its page the edges and
   the middle work on that Space's selected tab, and the tab leaves its own
-  Space for the split; with nothing selected there the whole card is outlined
-  and the drop shows the tab in its own Space. A drop on the Favorites lands in
+  Space for the split; with nothing selected there the whole card is outlined.
+  A drop on that card, or on the middle of a lone page there, moves the tab to
+  the top of that Space's list and selects it. A drop on the Favorites lands in
   the grid shown, that Space's profile's. A Space of another profile asks
   "Move tab to…?" first.
 - **The Space switcher.** An item held within 2 pt on a Space's icon for 0.1 s
@@ -198,6 +199,12 @@ order, and each pane is an ordinary tab with its own page.
 
 Oa's own:
 
+- A tab dropped on the page of a Space it isn't in, with nothing or one tab
+  shown there, moves to that Space and is selected, as the card over the page
+  says; a pinned one arrives unpinned, as by a drop in the list. Arc's drop
+  with nothing selected there moves nothing and takes the window back to the
+  tab's own Space; on a lone page there Arc's wasn't tried. A Favorite is
+  only selected, as before.
 - After a split is selected again, the outline and the keyboard are both on the
   pane the window focused last. Arc draws the outline there and sends typing to
   the last pane.
