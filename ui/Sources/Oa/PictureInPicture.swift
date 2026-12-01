@@ -35,6 +35,31 @@ final class PictureInPicture {
 
     init(store: SidebarStore) {
         self.store = store
+        let center = NotificationCenter.default
+        for name in [NSApplication.didHideNotification, NSApplication.didUnhideNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.store.windows.forEach { self?.visibilityChanged(of: $0) } }
+            }
+        }
+        for name in [NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+                let window = notification.object as? NSWindow
+                MainActor.assumeIsolated {
+                    self?.store.windows.first { $0.window === window }.map { self?.visibilityChanged(of: $0) }
+                }
+            }
+        }
+    }
+
+    private func visibilityChanged(of window: WindowModel) {
+        window.page.map(presentationChanged)
+    }
+
+    /// Oa's own by the author's choice: a window that is minimized, or whose app is hidden, presents nothing, so its
+    /// playing page goes to picture-in-picture. Arc's rule answers nothing while its app is hidden and has no hook for
+    /// a minimized window (arc-picture-in-picture-hide-static.md §1–§2).
+    private func isOnScreen(_ window: WindowModel) -> Bool {
+        !NSApp.isHidden && window.window?.isMiniaturized != true
     }
 
     /// A window presents `page` or stopped presenting it. Answered once the change has settled: a page moving between
@@ -83,7 +108,7 @@ final class PictureInPicture {
     private func update(_ page: any Page) {
         guard let holder = store.windows.first(where: { $0.page(id: page.id) != nil }), canAutoManage(page, in: holder)
         else { return }
-        let isPresented = store.windows.contains { $0.page?.id == page.id }
+        let isPresented = store.windows.contains { $0.page?.id == page.id && isOnScreen($0) }
         let isActive = sessions[page.id]?.state.isActive ?? false
         let shows = shouldShow(page, isPresented: isPresented, isActive: isActive)
         if shows, !isActive {
