@@ -408,7 +408,7 @@ Sources: Arc native General → Previews and Profiles settings;
 | Feature | Arc | Oa |
 | --- | :---: | :---: |
 | Picture-in-Picture / automatic video mini-player | ✅ | ✅ |
-| Sidebar audio player and media controls | ✅ | ☐ |
+| Sidebar audio player and media controls | ✅ | ✅ |
 | Mute a tab from the browser UI | ✅ | ✅ |
 | Cast a browser tab | ✅ | ☐ |
 | Automatically show Google Meet Picture-in-Picture † | ✅ | ☐ |
