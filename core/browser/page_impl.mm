@@ -278,6 +278,9 @@ void PageImpl::Bind(content::WebContents* contents) {
   if (zoom::ZoomController* zoom = GetZoomController()) {
     zoom_observation_.Observe(zoom);
   }
+  if (content::MediaSession* session = GetMediaSession()) {
+    MediaSessionCreated(session);
+  }
   // As ArcCore subscribes again where a page's WebContents is replaced.
   if (observing_thumbnails_) {
     SubscribeToThumbnail();
@@ -290,6 +293,7 @@ void PageImpl::Unbind() {
   find_observation_.Reset();
   finding_ = false;
   zoom_observation_.Reset();
+  media_session_receiver_.reset();
   thumbnail_subscription_.reset();
   StopObservingMainWidget();
   if (content::WebContents* contents = web_contents()) {
@@ -467,10 +471,13 @@ std::string PageImpl::SelectedText() const {
   return base::UTF16ToUTF8(selected_text_);
 }
 
+content::MediaSession* PageImpl::GetMediaSession() const {
+  return web_contents() ? content::MediaSession::GetIfExists(web_contents())
+                        : nullptr;
+}
+
 std::optional<MediaSessionState> PageImpl::GetMediaSessionState() const {
-  content::MediaSession* session =
-      web_contents() ? content::MediaSession::GetIfExists(web_contents())
-                     : nullptr;
+  content::MediaSession* session = GetMediaSession();
   if (!session) {
     return std::nullopt;
   }
@@ -514,6 +521,14 @@ std::optional<MediaSessionState> PageImpl::GetMediaSessionState() const {
       state.content_type = std::max(state.content_type, type);
     }
   }
+  std::vector<media_session::mojom::MediaSessionAction> actions =
+      session->GetMediaSessionActionsSync();
+  state.has_next_track = std::ranges::contains(
+      actions, media_session::mojom::MediaSessionAction::kNextTrack);
+  state.has_previous_track = std::ranges::contains(
+      actions, media_session::mojom::MediaSessionAction::kPreviousTrack);
+  state.muted = info->muted;
+  state.volume = media_volume_;
   return state;
 }
 
@@ -826,6 +841,36 @@ bool PageImpl::EndPictureInPicture(bool pause_video) {
       pause_video
           ? PictureInPictureWindowManager::UiBehavior::kCloseWindowAndPauseVideo
           : PictureInPictureWindowManager::UiBehavior::kCloseWindowOnly);
+}
+
+void PageImpl::PlayMediaSession() {
+  if (content::MediaSession* session = GetMediaSession()) {
+    session->Resume(content::MediaSession::SuspendType::kUI);
+  }
+}
+
+void PageImpl::PauseMediaSession() {
+  if (content::MediaSession* session = GetMediaSession()) {
+    session->Suspend(content::MediaSession::SuspendType::kUI);
+  }
+}
+
+void PageImpl::PlayNextMediaSessionTrack() {
+  if (content::MediaSession* session = GetMediaSession()) {
+    session->NextTrack();
+  }
+}
+
+void PageImpl::PlayPreviousMediaSessionTrack() {
+  if (content::MediaSession* session = GetMediaSession()) {
+    session->PreviousTrack();
+  }
+}
+
+void PageImpl::SetMediaSessionVolume(double volume) {
+  if (content::MediaSession* session = GetMediaSession()) {
+    session->SetVolume(volume);
+  }
 }
 
 void PageImpl::AskToLeave(std::function<void(bool leave)> callback) {
@@ -1230,6 +1275,28 @@ void PageImpl::DidUpdateAudioMutingState(bool muted) {
   NotifyStateChanged();
 }
 
+void PageImpl::MediaSessionCreated(content::MediaSession* media_session) {
+  media_session_receiver_.reset();
+  media_session->AddObserver(
+      media_session_receiver_.BindNewPipeAndPassRemote());
+}
+
+void PageImpl::MediaVolumeChanged(const content::MediaPlayerId& id,
+                                  double volume) {
+  media_volume_ = volume;
+  NotifyStateChanged();
+}
+
+void PageImpl::MediaSessionInfoChanged(
+    media_session::mojom::MediaSessionInfoPtr info) {
+  NotifyStateChanged();
+}
+
+void PageImpl::MediaSessionActionsChanged(
+    const std::vector<media_session::mojom::MediaSessionAction>& actions) {
+  NotifyStateChanged();
+}
+
 // Chromium sends a frame's selection to the browser only for input, so a
 // script's selection isn't seen, as in Arc. ArcCore's rule: the selection when
 // the frame could copy it, which a revealed password's is, else none.
@@ -1375,6 +1442,7 @@ void PageImpl::OnInputEventAck(const content::RenderWidgetHost& widget_host,
 
 void PageImpl::WebContentsDestroyed() {
   StopObservingMainWidget();
+  media_session_receiver_.reset();
   favicon_observation_.Reset();
   set_inner(nullptr);
   NotifyClosed(std::nullopt);

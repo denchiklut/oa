@@ -159,6 +159,14 @@ struct MediaSessionState {
   };
   Status status = Status::kInactive;
   ContentType content_type = ContentType::kUnknown;
+  // The session takes the action: the page handles it.
+  bool has_next_track = false;
+  bool has_previous_track = false;
+  // The page muted its player.
+  bool muted = false;
+  // The page's players' own volume, in [0, 1], as ArcCore reports it: the last
+  // a player took, from its page or from SetMediaSessionVolume.
+  double volume = 1;
 };
 
 // What Chromium asks of the window that shows a page's video in
@@ -392,6 +400,16 @@ class Page {
   virtual bool RequestPictureInPicture() = 0;
   // False when the page has no picture-in-picture video.
   virtual bool EndPictureInPicture(bool pause_video) = 0;
+  // The page's media session as the app's own controls drive it, as ADK's
+  // playMediaSession, pauseMediaSession and its two track calls. Nothing
+  // without a session.
+  virtual void PlayMediaSession() = 0;
+  virtual void PauseMediaSession() = 0;
+  virtual void PlayNextMediaSessionTrack() = 0;
+  virtual void PlayPreviousMediaSessionTrack() = 0;
+  // As ADK's setVolume: every player of the session takes it as its page's
+  // script would set it, so the page sees the change.
+  virtual void SetMediaSessionVolume(double volume) = 0;
   // Closes as the user would: unload handlers run and Chrome records the tab.
   virtual void Close() = 0;
   // Destroys the page without unload handlers or a closed-tab entry.

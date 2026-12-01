@@ -266,6 +266,14 @@ typedef NS_ENUM(NSInteger, OAStyleSheetResult) {
 // None while the page has no media session.
 @property(nonatomic, readonly) OAPageMediaSessionStatus mediaSessionStatus;
 @property(nonatomic, readonly) OAPageMediaContentType mediaContentType;
+@property(nonatomic, readonly) BOOL mediaSessionHasNextTrack;
+@property(nonatomic, readonly) BOOL mediaSessionHasPreviousTrack;
+// The page muted its player.
+@property(nonatomic, readonly, getter=isMediaSessionMuted)
+    BOOL mediaSessionMuted;
+// The page's players' own volume, in [0, 1]; setting it changes it as the
+// page's script would.
+@property(nonatomic) double mediaSessionVolume;
 // Links to another host open a new page instead of navigating this one.
 @property(nonatomic) BOOL keepsAddress;
 @property(nonatomic, readonly) OAPageDevTools* devTools;
@@ -304,6 +312,11 @@ typedef NS_ENUM(NSInteger, OAStyleSheetResult) {
 - (BOOL)requestPictureInPicture;
 // NO when the page has no picture-in-picture video.
 - (BOOL)exitPictureInPictureAndPause:(BOOL)pause;
+// The page's media session, as ADK's calls of these names.
+- (void)playMediaSession;
+- (void)pauseMediaSession;
+- (void)playNextMediaSessionTrack;
+- (void)playPreviousMediaSessionTrack;
 - (void)close;
 - (void)drop;
 @end

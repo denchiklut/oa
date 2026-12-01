@@ -823,12 +823,74 @@ OAPageDialogKind ToDialogKind(oa::Dialog::Kind kind) {
   }
 }
 
+- (BOOL)mediaSessionHasNextTrack {
+  std::optional<oa::MediaSessionState> state;
+  if (_page) {
+    state = _page->GetMediaSessionState();
+  }
+  return state && state->has_next_track;
+}
+
+- (BOOL)mediaSessionHasPreviousTrack {
+  std::optional<oa::MediaSessionState> state;
+  if (_page) {
+    state = _page->GetMediaSessionState();
+  }
+  return state && state->has_previous_track;
+}
+
+- (BOOL)isMediaSessionMuted {
+  std::optional<oa::MediaSessionState> state;
+  if (_page) {
+    state = _page->GetMediaSessionState();
+  }
+  return state && state->muted;
+}
+
+- (double)mediaSessionVolume {
+  std::optional<oa::MediaSessionState> state;
+  if (_page) {
+    state = _page->GetMediaSessionState();
+  }
+  return state ? state->volume : 1;
+}
+
+- (void)setMediaSessionVolume:(double)volume {
+  if (_page) {
+    _page->SetMediaSessionVolume(volume);
+  }
+}
+
 - (BOOL)requestPictureInPicture {
   return _page && _page->RequestPictureInPicture();
 }
 
 - (BOOL)exitPictureInPictureAndPause:(BOOL)pause {
   return _page && _page->EndPictureInPicture(pause);
+}
+
+- (void)playMediaSession {
+  if (_page) {
+    _page->PlayMediaSession();
+  }
+}
+
+- (void)pauseMediaSession {
+  if (_page) {
+    _page->PauseMediaSession();
+  }
+}
+
+- (void)playNextMediaSessionTrack {
+  if (_page) {
+    _page->PlayNextMediaSessionTrack();
+  }
+}
+
+- (void)playPreviousMediaSessionTrack {
+  if (_page) {
+    _page->PlayPreviousMediaSessionTrack();
+  }
 }
 
 - (void)loadURL:(NSURL*)url {
