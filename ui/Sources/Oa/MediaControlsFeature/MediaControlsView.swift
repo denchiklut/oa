@@ -146,10 +146,14 @@ private struct MiniPlayerView: View {
         // As seen in Arc: the title rides the card's top edge and fades over the controls while the card is short.
         .overlay(alignment: .top) {
             HStack(spacing: 0) {
-                Text(page.title)
+                let title = Text(page.title)
                     .font(.system(size: 13))
-                    .lineLimit(1)
                     .foregroundStyle(ink.opacity(scheme == .dark ? 0.66 : 0.5))
+                if MediaControlsFlags.miniPlayerMarqueeTitleEnabled {
+                    MarqueeText(text: title, isActive: isExpanded)
+                } else {
+                    title.lineLimit(1)
+                }
                 Spacer(minLength: 8)
                 if pictureInPicture.canOpenPictureInPicture(for: page) {
                     MiniPlayerButton(symbol: "rectangle.on.rectangle", label: "Open Picture in Picture") {
