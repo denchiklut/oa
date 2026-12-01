@@ -846,11 +846,19 @@ public protocol PageDevTools: AnyObject, Observable {
     func focus()
 }
 
-/// A page's media as the engine plays it, as ArcCore's `ArcWebContentsMediaSession`.
+/// A page's media as the engine plays it, as ArcCore's `ArcWebContentsMediaSession`. Observable.
 @MainActor
-public protocol MediaSession: AnyObject {
-    /// Nil while the page has no media session. Read when needed: it isn't observed yet.
+public protocol MediaSession: AnyObject, Observable {
+    /// Nil while the page has no media session.
     var state: MediaSessionState? { get }
+    /// As ADK's `playMediaSession` and `pauseMediaSession`: every player of the session, as the system's media keys.
+    func play()
+    func pause()
+    /// As ADK's track calls: the page's own `nexttrack` and `previoustrack` handlers run.
+    func playNextTrack()
+    func playPreviousTrack()
+    /// As ADK's `setVolume`: the page's media take the volume, from 0 to 1, as its script would set it.
+    func setVolume(_ volume: Double)
     /// Asks the engine to show the page's video in picture-in-picture; the page's `pictureInPicture` events follow.
     /// False when the engine refuses: the page has such a video already, or no media session that can enter
     /// picture-in-picture. Whether the media plays is the app's check, as in Arc.
@@ -873,10 +881,24 @@ public struct MediaSessionState: Sendable, Equatable {
     public var status: Status
     /// Nil while the engine can't tell.
     public var contentType: ContentType?
+    /// The page handles the action.
+    public var hasNextTrack: Bool
+    public var hasPreviousTrack: Bool
+    /// The page muted its media, which is not the tab's mute.
+    public var isMuted: Bool
+    /// The media's own volume as the page has it, from 0 to 1.
+    public var volume: Double
 
-    public init(status: Status, contentType: ContentType?) {
+    public init(
+        status: Status, contentType: ContentType?, hasNextTrack: Bool = false, hasPreviousTrack: Bool = false,
+        isMuted: Bool = false, volume: Double = 1
+    ) {
         self.status = status
         self.contentType = contentType
+        self.hasNextTrack = hasNextTrack
+        self.hasPreviousTrack = hasPreviousTrack
+        self.isMuted = isMuted
+        self.volume = volume
     }
 }
 
