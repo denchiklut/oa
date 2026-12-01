@@ -726,8 +726,9 @@ struct SidebarState {
 
     /// Into the profile's grid at `index`, where a drop lands in Arc; appended when nil, as Arc's Favorite Tab does.
     /// As seen in Arc, a split's tab takes its split whole.
-    mutating func favoriteTab(_ tabID: UUID, at index: Int? = nil) {
-        guard let profile = profile(containing: tabID) else { return }
+    mutating func favoriteTab(_ tabID: UUID, at index: Int? = nil, in profileID: UUID? = nil) {
+        guard tree.tab(tabID) != nil, let profile = profileID.flatMap({ profile($0) }) ?? profile(containing: tabID)
+        else { return }
         tree.move(splitViewID(containing: tabID) ?? tabID, into: profile.favoritesRootID, at: index)
     }
 
