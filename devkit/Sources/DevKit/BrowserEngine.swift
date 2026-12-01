@@ -696,6 +696,8 @@ public protocol Page: AnyObject, Observable {
     /// While the page captures from them, as ADK's media session state reports.
     var isCameraOn: Bool { get }
     var isMicrophoneOn: Bool { get }
+    /// The page captures the camera and the microphone, as ADK's `isRecording`: one of them alone doesn't count.
+    var isRecording: Bool { get }
     /// While the page plays sound, as ADK's `isAudible`, muted or not.
     var isAudible: Bool { get }
     /// As ADK's `setWebContentsMuted`; kept across navigations.
@@ -864,6 +866,9 @@ public protocol MediaSession: AnyObject, Observable {
     func setVolume(_ volume: Double)
     /// As ArcCore's `seekTo:`, in whole seconds: the page's `seekto` handler takes it, or its players seek.
     func seek(toSeconds seconds: Int)
+    /// As ADK's `toggleMicrophone` and `toggleCamera`: the page's own handler runs, and the devices are left alone.
+    func toggleMicrophone()
+    func toggleCamera()
     /// Asks the engine to show the page's video in picture-in-picture; the page's `pictureInPicture` events follow.
     /// False when the engine refuses: the page has such a video already, or no media session that can enter
     /// picture-in-picture. Whether the media plays is the app's check, as in Arc.
@@ -893,10 +898,17 @@ public struct MediaSessionState: Sendable, Equatable {
     public var isMuted: Bool
     /// The media's own volume as the page has it, from 0 to 1.
     public var volume: Double
+    /// What a call's page declares, which is not what the devices do: it handles the toggle, and it reports the
+    /// device active.
+    public var canToggleMicrophone: Bool
+    public var canToggleCamera: Bool
+    public var isMicrophoneOn: Bool
+    public var isCameraOn: Bool
 
     public init(
         status: Status, contentType: ContentType?, hasNextTrack: Bool = false, hasPreviousTrack: Bool = false,
-        isMuted: Bool = false, volume: Double = 1
+        isMuted: Bool = false, volume: Double = 1, canToggleMicrophone: Bool = false, canToggleCamera: Bool = false,
+        isMicrophoneOn: Bool = false, isCameraOn: Bool = false
     ) {
         self.status = status
         self.contentType = contentType
@@ -904,6 +916,10 @@ public struct MediaSessionState: Sendable, Equatable {
         self.hasPreviousTrack = hasPreviousTrack
         self.isMuted = isMuted
         self.volume = volume
+        self.canToggleMicrophone = canToggleMicrophone
+        self.canToggleCamera = canToggleCamera
+        self.isMicrophoneOn = isMicrophoneOn
+        self.isCameraOn = isCameraOn
     }
 }
 

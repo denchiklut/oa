@@ -31,6 +31,10 @@ final class StubPage: Page, MediaSession {
     private(set) var crash: PageCrash?
     private(set) var isCameraOn = false
     private(set) var isMicrophoneOn = false
+    var isRecording: Bool { isCameraOn && isMicrophoneOn }
+    /// What the page says of its devices, as a call's page that handles the toggles.
+    private var saysMicrophoneOff = false
+    private var saysCameraOff = false
     private(set) var hasFocus = false
     private(set) var selectedText = ""
     private(set) var zoomFactor: Float = 1
@@ -56,9 +60,12 @@ final class StubPage: Page, MediaSession {
     /// The windows whose browser is a popup, as the engine knows a browser's type.
     static var popupWindowIDs: Set<UUID> = []
     var state: MediaSessionState? {
-        hasPlayedVideo
-            ? MediaSessionState(
-                status: isPlayingVideo ? .active : .suspended, contentType: .audioVideo, volume: volume) : nil
+        guard hasPlayedVideo || isRecording else { return nil }
+        return MediaSessionState(
+            status: isPlayingVideo ? .active : hasPlayedVideo ? .suspended : .inactive,
+            contentType: hasPlayedVideo ? .audioVideo : nil, volume: volume, canToggleMicrophone: isRecording,
+            canToggleCamera: isRecording, isMicrophoneOn: isRecording && !saysMicrophoneOff,
+            isCameraOn: isRecording && !saysCameraOff)
     }
     /// A `beforeunload` handler that wants to stay, as a page with unsaved changes.
     var asksBeforeClosing = false
@@ -316,6 +323,8 @@ final class StubPage: Page, MediaSession {
     func playNextTrack() {}
     func playPreviousTrack() {}
     func setVolume(_ volume: Double) { self.volume = volume }
+    func toggleMicrophone() { saysMicrophoneOff.toggle() }
+    func toggleCamera() { saysCameraOff.toggle() }
 
     var position: MediaPosition? {
         guard hasPlayedVideo else { return nil }

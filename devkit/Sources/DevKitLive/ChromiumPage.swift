@@ -21,6 +21,7 @@ final class ChromiumPage: Page, MediaSession {
     private(set) var navigationResult: NavigationResult?
     private(set) var isCameraOn = false
     private(set) var isMicrophoneOn = false
+    private(set) var isRecording = false
     private(set) var isAudible = false
     private var muted = false
     private(set) var hasFocus = false
@@ -67,6 +68,8 @@ final class ChromiumPage: Page, MediaSession {
     func playPreviousTrack() { page?.playPreviousMediaSessionTrack() }
     func setVolume(_ volume: Double) { page?.mediaSessionVolume = volume }
     func seek(toSeconds seconds: Int) { page?.seekMediaSession(toSeconds: Int64(seconds)) }
+    func toggleMicrophone() { page?.toggleMediaSessionMicrophone() }
+    func toggleCamera() { page?.toggleMediaSessionCamera() }
 
     var position: MediaPosition? {
         page?.mediaSessionPosition.map {
@@ -173,6 +176,7 @@ final class ChromiumPage: Page, MediaSession {
         if result != navigationResult { navigationResult = result }
         if page.isCameraOn != isCameraOn { isCameraOn = page.isCameraOn }
         if page.isMicrophoneOn != isMicrophoneOn { isMicrophoneOn = page.isMicrophoneOn }
+        if page.isRecording != isRecording { isRecording = page.isRecording }
         if page.isAudible != isAudible { isAudible = page.isAudible }
         if page.muted != muted { muted = page.muted }
         if page.hasFocus != hasFocus { hasFocus = page.hasFocus }
@@ -180,7 +184,10 @@ final class ChromiumPage: Page, MediaSession {
             MediaSessionState(
                 status: $0, contentType: .init(core: page.mediaContentType),
                 hasNextTrack: page.mediaSessionHasNextTrack, hasPreviousTrack: page.mediaSessionHasPreviousTrack,
-                isMuted: page.isMediaSessionMuted, volume: page.mediaSessionVolume)
+                isMuted: page.isMediaSessionMuted, volume: page.mediaSessionVolume,
+                canToggleMicrophone: page.mediaSessionCanToggleMicrophone,
+                canToggleCamera: page.mediaSessionCanToggleCamera, isMicrophoneOn: page.isMediaSessionMicrophoneOn,
+                isCameraOn: page.isMediaSessionCameraOn)
         }
         if state != self.state { self.state = state }
         if page.zoomFactor != zoomFactor { zoomFactor = page.zoomFactor }
