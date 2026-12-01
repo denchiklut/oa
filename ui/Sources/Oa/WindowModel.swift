@@ -2179,14 +2179,21 @@ final class WindowModel {
         store.edit { $0.unfavoriteTab(tabID, in: selectedSpaceID) }
     }
 
-    /// As seen in Arc: dragged rows all become Favorites from the slot. Oa's own: in the sidebar's order.
+    /// Arc's `acceptAppTrayDrop`: a drop lands in the grid shown at the slot, a row joining it and a tile moving
+    /// there, behind `maybeMove` when a drag paged to another profile's. As seen in Arc, dragged rows all become
+    /// Favorites from the slot. Oa's own: in the sidebar's order.
     func favorite(_ tabIDs: [UUID], at index: Int) {
-        store.edit { state in
-            for (offset, tabID) in tabIDs.enumerated() { state.favoriteTab(tabID, at: index + offset) }
+        guard let space else { return }
+        let itemIDs = Set(tabIDs.map { state.splitViewID(containing: $0) ?? $0 })
+        confirmingProfileChange(of: Array(itemIDs), into: space.unpinnedRootID) { [store] in
+            store.edit { state in
+                for (offset, tabID) in tabIDs.enumerated() {
+                    state.favoriteTab(tabID, at: index + offset, in: space.profileID)
+                }
+            }
         }
     }
 
-    /// A drop on the grid: a row joins it at the index, a tile moves there.
     func favorite(_ tabID: UUID, at index: Int?) {
         store.edit { $0.favoriteTab(tabID, at: index) }
     }

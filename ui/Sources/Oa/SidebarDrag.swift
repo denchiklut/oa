@@ -248,7 +248,8 @@ final class SidebarDrag {
                         // The grid's index leaves the tile out; the tree counts it where it was. A split's tab takes
                         // its split.
                         model.favorite(
-                            tab.id, at: from.map { $0 < target.index ? target.index + 1 : target.index } ?? target.index
+                            [tab.id],
+                            at: from.map { $0 < target.index ? target.index + 1 : target.index } ?? target.index
                         )
                     }
                 case .pinned, .today:
