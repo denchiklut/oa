@@ -205,7 +205,7 @@ struct BrowserWindowView: View {
         // `emptyWindowContentBackgroundColor`, white at 0.666 or 0.1 over the Space's theme.
         let dark = colorScheme == .dark
         let fill =
-            model.placeholder == nil && model.page == nil
+            model.placeholder == nil && model.page == nil && !model.awaitsRestoredPage
             ? Color.white.opacity(dark ? 0.1 : 0.666) : dark ? Color.black : .white
         let developer = model.placeholder == nil && model.developerMode.isEnabled(for: model.page?.url)
         let regularToolbar = showsToolbar && !developer
