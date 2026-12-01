@@ -6,7 +6,7 @@ import DevKit
 /// (arc-picture-in-picture-static.md §5), and the window the engine's video view goes in.
 @MainActor
 final class PictureInPicture {
-    /// Arc's `PIPSessionState`. Oa reaches the pending, active, hidden, user-closed and failed ones so far.
+    /// Arc's `PIPSessionState`. Oa reaches the pending, active, hidden, user-requested and failed ones so far.
     enum SessionState {
         case pendingActive, active, pendingHidden, hidden, pendingRemoved, removed
         case userRequestedClose, userRequestedMinimize, userClosed, closeFailed, requestFailed
@@ -30,7 +30,8 @@ final class PictureInPicture {
             guard let self, let shownPageID else { return nil }
             return store.windows.first { $0.page(id: shownPageID) != nil }?.window
         },
-        onBackToTab: { [weak self] in self?.backToTab() }, onClose: { [weak self] in self?.close() })
+        onBackToTab: { [weak self] in self?.backToTab() }, onMinimize: { [weak self] in self?.minimize() },
+        onClose: { [weak self] in self?.close() })
 
     init(store: SidebarStore) {
         self.store = store
@@ -124,6 +125,13 @@ final class PictureInPicture {
         store.windows.first { $0.page(id: pageID) != nil }?.showPage(pageID)
         NSApp.activate(ignoringOtherApps: true)
         exit(page, pausing: false, to: .pendingHidden)
+    }
+
+    /// As Arc's Minimize: the page plays on where it is, and the rule asks again only once it was presented.
+    private func minimize() {
+        guard let pageID = shownPageID else { return }
+        guard let page = page(pageID) else { return dismiss(pageID) }
+        exit(page, pausing: false, to: .userRequestedMinimize)
     }
 
     /// As Arc's Close: the video pauses, and the selection stays where it is.
