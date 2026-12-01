@@ -147,7 +147,7 @@ struct CalendarPreviewView: View {
 extension CalendarPreviewView {
     init(
         model: WindowModel, layout: WindowLayoutController, tabID: UUID, schedule: GoogleCalendarSchedule,
-        anchor: CGRect
+        site: CalendarPreviewSite, anchor: CGRect
     ) {
         let email = schedule.accounts.first(where: schedule.needsConnection.contains)
         self.init(
@@ -173,7 +173,7 @@ extension CalendarPreviewView {
                         model.connectCalendar(from: tabID)
                     })
                 return menu
-            }, editor: URL(string: "https://calendar.google.com/calendar/u/0/r/eventedit")!,
+            }, editor: site.editor,
             navigate: { model.openCalendar($0, from: tabID, schedule: schedule, join: $1) },
             scheduleID: ObjectIdentifier(schedule), refresh: { await schedule.refresh() })
     }

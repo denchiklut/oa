@@ -92,9 +92,10 @@ struct BrowserWindowView: View {
                 if model.previewPreferences.folders, let folder = model.state.tree.folder(preview.id) {
                     FolderPreviewView(model: model, layout: layout, folder: folder, anchor: preview.anchor)
                         .id(folder.id)
-                } else if let schedule = model.calendarSchedule(for: preview.id) {
+                } else if let calendar = model.calendarPreview(for: preview.id) {
                     CalendarPreviewView(
-                        model: model, layout: layout, tabID: preview.id, schedule: schedule, anchor: preview.anchor
+                        model: model, layout: layout, tabID: preview.id, schedule: calendar.schedule,
+                        site: calendar.site, anchor: preview.anchor
                     )
                     .id(preview.id)
                 } else if let schedule = model.outlookCalendar(for: preview.id) {

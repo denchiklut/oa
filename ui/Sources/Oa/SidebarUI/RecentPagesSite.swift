@@ -12,6 +12,7 @@ final class PreviewPreferences {
         didSet { defaults.set(!calendarSiteEnabled, forKey: "googleCalendarSitePreviewDisabled") }
     }
     var calendarEnabled: Bool { googleCalendar && calendarSiteEnabled }
+    var notionCalendar: Bool { didSet { defaults.set(notionCalendar, forKey: "cronPreviewEnabled") } }
     var gmail: Bool { didSet { defaults.set(gmail, forKey: "gmailPreviewEnabled") } }
     var gmailSiteEnabled: Bool { didSet { defaults.set(!gmailSiteEnabled, forKey: "gmailSitePreviewDisabled") } }
     var gmailEnabled: Bool { gmail && gmailSiteEnabled }
@@ -25,6 +26,7 @@ final class PreviewPreferences {
         folders = defaults.object(forKey: "folderPreviewEnabled") as? Bool ?? true
         googleCalendar = defaults.object(forKey: "googleCalendarPreviewEnabled") as? Bool ?? true
         calendarSiteEnabled = !defaults.bool(forKey: "googleCalendarSitePreviewDisabled")
+        notionCalendar = defaults.object(forKey: "cronPreviewEnabled") as? Bool ?? true
         gmail = defaults.object(forKey: "gmailPreviewEnabled") as? Bool ?? true
         gmailSiteEnabled = !defaults.bool(forKey: "gmailSitePreviewDisabled")
         outlookCalendar = defaults.object(forKey: "outlookCalendarPreviewEnabled") as? Bool ?? true
