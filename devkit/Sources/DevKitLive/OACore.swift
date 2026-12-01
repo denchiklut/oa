@@ -224,6 +224,7 @@ import AppKit
     var navigationResult: Int { get }
     var isCameraOn: Bool { get }
     var isMicrophoneOn: Bool { get }
+    var isRecording: Bool { get }
     var isAudible: Bool { get }
     var muted: Bool { @objc(isMuted) get set }
     var hasFocus: Bool { get }
@@ -236,6 +237,10 @@ import AppKit
     var mediaSessionHasPreviousTrack: Bool { get }
     var isMediaSessionMuted: Bool { get }
     var mediaSessionVolume: Double { get set }
+    var mediaSessionCanToggleMicrophone: Bool { get }
+    var mediaSessionCanToggleCamera: Bool { get }
+    var isMediaSessionMicrophoneOn: Bool { get }
+    var isMediaSessionCameraOn: Bool { get }
     var mediaSessionPosition: CorePageMediaPosition? { get }
     var keepsAddress: Bool { get set }
     var devTools: CorePageDevTools { get }
@@ -267,6 +272,8 @@ import AppKit
     func playNextMediaSessionTrack()
     func playPreviousMediaSessionTrack()
     @objc(seekMediaSessionToSeconds:) func seekMediaSession(toSeconds seconds: Int64)
+    func toggleMediaSessionMicrophone()
+    func toggleMediaSessionCamera()
     func close()
     func drop()
 }
