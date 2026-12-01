@@ -21,6 +21,8 @@ final class PictureInPicture {
         var state: SessionState
         var controller: PictureInPictureController?
         var videoSize: CGSize?
+        var playbackState: PictureInPicturePlaybackState?
+        var showsPlaybackControls = false
     }
 
     private static let maxActiveMediaControls = 5
@@ -30,6 +32,7 @@ final class PictureInPicture {
     private var sessions: [UUID: Session] = [:]
     private var activeMediaControls: [any Page] = []
     @ObservationIgnored private var shownPageID: UUID?
+    @ObservationIgnored private var player: ObservablePlayer?
     @ObservationIgnored private var changedPages: [UUID: any Page] = [:]
     @ObservationIgnored private var unpresentedPageIDs: Set<UUID> = []
     @ObservationIgnored private lazy var window = PictureInPictureWindow(
@@ -95,9 +98,19 @@ final class PictureInPicture {
             if session.state == .pendingHidden, let page = page(pageID) {
                 return exit(page, pausing: false, to: .pendingHidden)
             }
+            guard let page = page(pageID) else { return }
             sessions[pageID]?.state = .active
+            let attributes = page.url.map(configuration.customAttributes) ?? []
+            let player =
+                (shownPageID == pageID ? player : nil)
+                ?? ObservablePlayer(
+                    session: page.mediaSession, playbackState: session.playbackState,
+                    showPlaybackControls: session.showsPlaybackControls, attributes: attributes)
+            self.player = player
             shownPageID = pageID
-            window.show(controller.view, videoSize: session.videoSize)
+            window.show(
+                controller.view, videoSize: session.videoSize, player: player,
+                closeEnabled: !attributes.contains(.disableCloseButton))
         case .hide:
             let closedByUser = sessions[pageID]?.state == .userRequestedClose
             sessions[pageID]?.state = closedByUser ? .userClosed : .hidden
@@ -108,6 +121,12 @@ final class PictureInPicture {
         case .destroyed:
             sessions[pageID] = nil
             dismiss(pageID)
+        case .playbackStateChanged(let state):
+            sessions[pageID]?.playbackState = state
+            if shownPageID == pageID { player?.playbackStateChanged(state) }
+        case .playPauseVisibilityChanged(let visible):
+            sessions[pageID]?.showsPlaybackControls = visible
+            if shownPageID == pageID { player?.showPlaybackControls = visible }
         }
     }
 
@@ -258,6 +277,7 @@ final class PictureInPicture {
     private func dismiss(_ pageID: UUID) {
         guard shownPageID == pageID else { return }
         shownPageID = nil
+        player = nil
         window.dismiss()
     }
 }
@@ -269,12 +289,17 @@ enum AutomaticPictureInPicture {
     static var isDisabled: Bool { UserDefaults.standard.bool(forKey: key) }
 }
 
-/// Arc's `WebContentBehaviorConfiguration` for picture-in-picture, in its shape and with what Arc 1.172.2 bundles.
-/// Arc refreshes it from its server; Oa's is fixed. The site attributes for the window's controls come with them.
+/// Arc's `WebContentBehaviorConfiguration` for picture-in-picture, in its shape and with what Arc 1.175.0 bundles.
+/// Arc refreshes it from its server; Oa's is fixed.
 struct PictureInPictureConfiguration {
+    /// Arc's `PIPCustomAttribute`.
+    enum CustomAttribute {
+        case disablePlayButton, disableScrubButton, disableSkipButton, disableCloseButton, activatesWhenInaudible
+    }
+
     struct SiteConfig {
         var urlRegex: String
-        var customAttributes: [String]
+        var customAttributes: Set<CustomAttribute>
     }
 
     var pipDisallowList = [
@@ -284,16 +309,32 @@ struct PictureInPictureConfiguration {
     ]
     var pipSiteConfigs = [
         SiteConfig(
+            urlRegex: #"^(?:https?://)?(?:www\.)?twitch\.(?:[-a-zA-Z0-9:.]+)"#,
+            customAttributes: [.disablePlayButton, .disableScrubButton, .disableSkipButton]),
+        SiteConfig(
+            urlRegex: #"^(?:https?://)?(?:www\.)?meet\.google\.(?:[-a-zA-Z0-9:.]+)"#,
+            customAttributes: [.disableCloseButton]),
+        SiteConfig(
             urlRegex: #"^(?:https?://)?(?:www\.)?youtube\.(?:[-a-zA-Z0-9:.]+)"#,
-            customAttributes: ["activatesWhenInaudible"])
+            customAttributes: [.activatesWhenInaudible]),
+        SiteConfig(
+            urlRegex: #"^(?:https?://)?(?:www\.)?open\.spotify\.(?:[-a-zA-Z0-9:.]+)"#,
+            customAttributes: [.disableSkipButton, .disableScrubButton]),
+        SiteConfig(
+            urlRegex: #"^(?:https?://)?(?:www\.)?netflix\.(?:[-a-zA-Z0-9:.]+)"#,
+            customAttributes: [.disableSkipButton, .disableScrubButton]),
     ]
 
     func disallows(_ url: URL) -> Bool {
         pipDisallowList.contains { matches($0, url) }
     }
 
+    func customAttributes(_ url: URL) -> Set<CustomAttribute> {
+        pipSiteConfigs.first { matches($0.urlRegex, url) }?.customAttributes ?? []
+    }
+
     func activatesWhenInaudible(_ url: URL) -> Bool {
-        pipSiteConfigs.contains { $0.customAttributes.contains("activatesWhenInaudible") && matches($0.urlRegex, url) }
+        customAttributes(url).contains(.activatesWhenInaudible)
     }
 
     private func matches(_ regex: String, _ url: URL) -> Bool {
