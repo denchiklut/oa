@@ -442,7 +442,7 @@ Sources: Arc [2023][arc23], [2024–2026][arc24], [feature FAQ][arc-faq].
 | --- | :---: | :---: |
 | Manually check for browser updates | ✅ | ☐ |
 | Automatic browser updates | ✅ | ☐ |
-| Update-available prompt and restart workflow | ✅ | ☐ |
+| Update-available prompt and restart workflow | ✅ | The sidebar banner, with no updater behind it yet |
 | Warn before quitting | ✅ | ✅ |
 | Browser sound-effects switch | ✅ | ☐ |
 | Tab-reordering haptic-feedback switch | ✅ | ✅ |
@@ -460,6 +460,10 @@ Sources: Arc [2023][arc23], [2024–2026][arc24], [feature FAQ][arc-faq].
 The live settings check covered switch persistence, dragging a window from a page
 and opening Chromium settings. Physical trackpad feedback remains unverified.
 [Advanced settings verification](https://github.com/denchiklut/oa/pull/150)
+
+The new version banner opens on hover into a card with Automatic Updates and
+Restart and Update. Until there is an updater it appears only from View ▸ Developer ▸
+Simulate Software Update, and its restart relaunches the app. [Update banner](https://github.com/denchiklut/oa/pull/216)
 
 Sources: native Arc General/Advanced settings, [updates][arc-updates],
 [2022][arc22], [2023][arc23], [2024–2026][arc24].
