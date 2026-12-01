@@ -494,9 +494,10 @@ final class WindowModel {
         loadExtensions()
     }
 
-    /// As Arc: a restored window comes back on its Space with nothing selected and no page, and doesn't build its
-    /// contents itself: they come with the engine's restored pages. Its dates come back too, as Oa's own: Arc saves
-    /// them with the window, and what its restore does with them is unknown.
+    /// As Arc: a restored window comes back on its Space and doesn't build its contents itself: they come with the
+    /// engine's restored pages. As seen in Arc, the tab it showed is selected from its first frame, over the page's
+    /// card, when the last session had a page for it. Its dates come back too, as Oa's own: Arc saves them with the
+    /// window, and what its restore does with them is unknown.
     func restore(_ record: WindowRecord) {
         if state.space(record.selectedSpaceID) != nil { selectedSpaceID = record.selectedSpaceID }
         sidebarMode = record.sidebarMode
@@ -507,6 +508,19 @@ final class WindowModel {
         expandedFolderIDs = record.expandedItems.filter { state.tree.folder($0) != nil }
         guard let profileID = space?.profileID else { return openCommandBar(.newTab) }
         awaitedRestoration = (profileID, record.selectedTabID)
+        if let tabID = record.selectedTabID, RestoreWindowsPreference.restoresLastSession,
+            state.isSelectable(tabID, in: selectedSpaceID),
+            store.sessionRestoration.lastSession.keys.contains(where: {
+                $0.itemId == tabID && $0.browser.contextID == profileID
+            })
+        {
+            selectedTabIDs[selectedSpaceID] = tabID
+        }
+    }
+
+    var awaitsRestoredPage: Bool {
+        guard let tabID = selectedTabID, pages[tabID] == nil else { return false }
+        return awaitedRestoration?.tabID == tabID
     }
 
     /// A pinned tab whose page has left its address reads "/ live title", as in Arc; a Favorite, whose tile has no
@@ -705,8 +719,8 @@ final class WindowModel {
     }
 
     /// As Arc's `restoreTab`: each restored page takes the sidebar item that had its tab in the last session, and one
-    /// with no item, or whose item has a page, goes. Oa's own: the tab the window showed then comes back shown; with
-    /// no page for it the window is as Arc's with its switch off.
+    /// with no item, or whose item has a page, goes. Oa's own: with no page for the tab the window showed, the
+    /// window is as Arc's with its switch off.
     private func receive(_ restored: [RestoredPage], in profileID: UUID) {
         for entry in restored {
             guard
@@ -723,6 +737,18 @@ final class WindowModel {
         }
         guard let awaited = awaitedRestoration, awaited.profileID == profileID else { return }
         awaitedRestoration = nil
+        if let tabID = awaited.tabID, let shownIn = selectedTabIDs.first(where: { $0.value == tabID })?.key {
+            if pages[tabID] != nil {
+                if shownIn == selectedSpaceID {
+                    for shown in presentedTabIDs {
+                        markViewed(shown)
+                        ensurePage(shown)
+                    }
+                }
+                return
+            }
+            if creating[tabID] == nil { selectedTabIDs[shownIn] = nil }
+        }
         guard selectedTabID == nil, commandBar == nil else { return }
         if let tabID = awaited.tabID, pages[tabID] != nil { select(tabID) } else { openCommandBar(.newTab) }
     }
