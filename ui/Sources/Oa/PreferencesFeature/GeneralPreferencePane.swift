@@ -92,6 +92,7 @@ struct GeneralPreferencePane: View {
                 Toggle("Oa Folders", isOn: $previews.folders)
                 Toggle("Google Calendar", isOn: $previews.googleCalendar)
                 Toggle("Google Mail", isOn: $previews.gmail)
+                Toggle("Notion Calendar", isOn: $previews.notionCalendar)
                 Toggle("Outlook Calendar", isOn: $previews.outlookCalendar)
                 Toggle("Outlook Mail", isOn: $previews.outlookMail)
                 Toggle("Recent pages on Linear, Notion, and Figma", isOn: $previews.recentPages)

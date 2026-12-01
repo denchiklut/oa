@@ -176,6 +176,12 @@ Hover a pinned Google Calendar tab or Favorite and choose **Connect Calendar**. 
 
 Turn **Google Calendar** on or off in **Settings → General → Previews Settings…**. **Google Calendar Previews** in Site Controls toggles the site preview. Connecting an account requires a build configured with a Google desktop client.
 
+### Notion Calendar previews
+
+Hover a pinned Notion Calendar tab or Favorite to see the same primary calendars connected to Google Calendar previews in this Oa profile. Use **Connect Calendar** or the gear to manage those accounts. Account changes apply to both previews. Click an event to open it in the source tab, **Join** to open its call in a new tab, or **+** to create an event in Notion Calendar.
+
+Turn **Notion Calendar** on or off independently in **Settings → General → Previews Settings…**. Connecting requires the same Google desktop client as the Google Calendar preview.
+
 ### Gmail previews
 
 Hover a pinned Gmail tab or Favorite to see unread messages for its account. The list excludes Social and Promotions. Select a message or **New Email** to open it in the same tab. A red dot on a Gmail Favorite means a message arrived after you last viewed that Favorite. Opening it clears the dot while the messages stay unread in Gmail.

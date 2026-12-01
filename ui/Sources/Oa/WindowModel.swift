@@ -218,22 +218,24 @@ final class WindowModel {
     }
     var previewPreferences: PreviewPreferences { store.previewPreferences }
 
-    func calendarSchedule(for tabID: UUID) -> GoogleCalendarSchedule? {
-        guard sidebarContext == .global, previewPreferences.calendarEnabled,
+    func calendarPreview(for tabID: UUID) -> (site: CalendarPreviewSite, schedule: GoogleCalendarSchedule)? {
+        guard sidebarContext == .global,
             state.keepsAddress(tabID), state.isSelectable(tabID, in: selectedSpaceID),
-            GoogleCalendarAPI.matches(state.tree.tab(tabID)?.url), let profile = shownProfileID
+            let site = CalendarPreviewSite(url: state.tree.tab(tabID)?.url),
+            site == .google ? previewPreferences.calendarEnabled : previewPreferences.notionCalendar,
+            let profile = shownProfileID
         else { return nil }
         let schedule = store.calendar(for: profile)
-        return schedule.api == nil ? nil : schedule
+        return schedule.api == nil ? nil : (site, schedule)
     }
 
     func connectCalendar(from tabID: UUID, email: String? = nil) {
-        guard let schedule = calendarSchedule(for: tabID) else { return }
+        guard let schedule = calendarPreview(for: tabID)?.schedule else { return }
         let spaceID = selectedSpaceID
         var signInID: UUID?
         schedule.connect(email: email) { [weak self] url in
             guard let self, store.windows.contains(where: { $0 === self }),
-                selectedSpaceID == spaceID, calendarSchedule(for: tabID) === schedule
+                selectedSpaceID == spaceID, calendarPreview(for: tabID)?.schedule === schedule
             else { return false }
             let previous = selectedTabID
             newTab(url)
@@ -259,13 +261,13 @@ final class WindowModel {
     }
 
     func openCalendar(_ url: URL, from tabID: UUID, schedule: GoogleCalendarSchedule, join: Bool = false) {
-        guard calendarSchedule(for: tabID) === schedule else { return }
+        guard let preview = calendarPreview(for: tabID), preview.schedule === schedule else { return }
         if join {
             guard schedule.orderedEvents.contains(where: { $0.call == url && $0.canAttend }) else { return }
             newTab(url)
-        } else if GoogleCalendarAPI.matches(url) {
+        } else if url == preview.site.editor || schedule.orderedEvents.contains(where: { $0.permalink == url }) {
             select(tabID)
-            load(url, in: tabID)
+            load(url == preview.site.editor ? url : preview.site.eventURL(for: url), in: tabID)
         }
     }
 

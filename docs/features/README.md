@@ -389,8 +389,8 @@ The Settings → General → Previews switches below were observed individually.
 | [Outlook Calendar previews](sidebar/README.md#outlook-calendar-previews) | ✅ | Requires a Microsoft app registration |
 | [Outlook Mail previews](sidebar/README.md#outlook-mail-previews) | ✅ | Requires a Microsoft app registration |
 | [Recent-page previews for Linear, Notion and Figma](sidebar/README.md#recent-page-previews) | ✅ | ✅ |
-| Notion Calendar previews | ✅ | ☐ |
-| Enable/disable each supported preview integration | ✅ | Folders, Google Calendar, Google Mail, Outlook Calendar, Outlook Mail and the recent-pages group |
+| [Notion Calendar previews](sidebar/README.md#notion-calendar-previews) | ✅ | With a configured Google desktop client |
+| Enable/disable each supported preview integration | ✅ | Folders, Google Calendar, Google Mail, Notion Calendar, Outlook Calendar, Outlook Mail and the recent-pages group |
 | Toggle site previews from Site Controls † | ✅ | Google Calendar, Gmail, Linear, Notion and Figma |
 | Live Calendar: upcoming meeting and join action † | ✅ | ☐ |
 | Configure Live Calendar updates † | ✅ | ☐ |
