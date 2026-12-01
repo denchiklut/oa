@@ -79,13 +79,17 @@ private struct MiniPlayerView: View {
         let isPlaying = state?.status == .active
         let ink: Color = scheme == .dark ? .white : .black
         HStack(spacing: 0) {
-            Button {
-                pictureInPicture.showTab(of: page.id)
-            } label: {
-                favicon.modifier(MiniPlayerHoverFill())
+            MusicalIcon(
+                animating: type == .audioVideo && isPlaying && !isExpanded && shouldAnimateMusicalIcon(page.url)
+            ) {
+                Button {
+                    pictureInPicture.showTab(of: page.id)
+                } label: {
+                    favicon.modifier(MiniPlayerHoverFill())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back to Tab")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Back to Tab")
             Spacer(minLength: 0)
             switch type {
             case .audioVideo:
@@ -162,8 +166,9 @@ private struct MiniPlayerView: View {
             .opacity(isExpanded ? 1 : 0)
             .allowsHitTesting(isExpanded)
         }
-        .background(palette.backgroundExtra.color)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        // No clip: a music site's notes rise past the card's top edge, as Arc's.
+        .background(palette.backgroundExtra.color, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .strokeBorder(Color.white.opacity(scheme == .dark ? 0.1 : 0), lineWidth: 0.5)
@@ -186,6 +191,15 @@ private struct MiniPlayerView: View {
                 .fill((scheme == .dark ? Color.white : .black).opacity(0.28))
                 .frame(width: 16, height: 16)
         }
+    }
+
+    /// Arc's `shouldAnimateMusicalIcon`: its music hosts and their subdomains.
+    private func shouldAnimateMusicalIcon(_ url: URL?) -> Bool {
+        guard let host = url?.host()?.lowercased() else { return false }
+        return [
+            "bandcamp.com", "music.apple.com", "music.youtube.com", "nts.live", "pandora.com", "soundcloud.com",
+            "spotify.com", "tidal.com",
+        ].contains { host == $0 || host.hasSuffix(".\($0)") }
     }
 
     /// As seen in Arc: struck through for a muted tab, bare where the page muted its media, else one wave to three.
