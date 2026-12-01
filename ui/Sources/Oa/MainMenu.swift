@@ -338,6 +338,9 @@ final class MainMenu {
                 "Toggle Developer Mode", #selector(BrowserWindowController.toggleDeveloperMode(_:)), key: "d",
                 modifiers: [.control], id: "toggleDeveloperMode", priority: .promptAfterConsumedByWebView
             ).typeTravel("toggleDeveloperMode", icon: "hammer.fill", triggers: ["Developer Mode"]))
+        // Arc's is in its own developer menu, under Sidebar Banner Simulation.
+        developer.addItem(.separator())
+        developer.addItem(item("Simulate Software Update", #selector(ApplicationDelegate.simulateSoftwareUpdate(_:))))
         view.addItem(.separator())
         view.addItem(
             item(

@@ -155,6 +155,7 @@ final class WindowModel {
     /// The Space a Little window of the profile would move its page to.
     @ObservationIgnored var littleDestination: (_ profileID: UUID) -> UUID? = { _ in nil }
     @ObservationIgnored let downloads: DownloadsStore
+    @ObservationIgnored let softwareUpdate: SoftwareUpdate
     @ObservationIgnored private let pictureInPicture: PictureInPicture
     @ObservationIgnored private var presentedPage: (any Page)?
     @ObservationIgnored private let engine: any BrowserApplication
@@ -476,7 +477,7 @@ final class WindowModel {
 
     init(
         id: UUID, style: WindowStyle, engine: any BrowserApplication, store: SidebarStore,
-        downloads: DownloadsStore, pictureInPicture: PictureInPicture, spaceID: UUID
+        downloads: DownloadsStore, pictureInPicture: PictureInPicture, softwareUpdate: SoftwareUpdate, spaceID: UUID
     ) {
         self.id = id
         self.style = style
@@ -484,6 +485,7 @@ final class WindowModel {
         self.store = store
         self.downloads = downloads
         self.pictureInPicture = pictureInPicture
+        self.softwareUpdate = softwareUpdate
         selectedSpaceID = spaceID
         sidebarMode = store.sidebarViewPreferences.sidebarMode
         sidebarWidth = store.sidebarViewPreferences.sidebarWidth

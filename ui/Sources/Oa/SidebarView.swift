@@ -9,6 +9,7 @@ struct SidebarView: View {
     @State private var overFlyout = false
     @State private var showingFlyout = false
     @State private var flyoutHeight: CGFloat = 0
+    @State private var bannerHeight: CGFloat = 0
     @State private var pointerInside = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -47,7 +48,22 @@ struct SidebarView: View {
                 }
             }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: flyoutVisible)
+            // As seen in Arc: the list gives the banner its height at once, and the card grows over what it gave up.
+            // The banner is 6 pt in from the sidebar's sides and 6 pt above the dock.
+            let showsBanner = model.softwareUpdate.sidebarBanner != nil
+            if showsBanner { Color.clear.frame(height: bannerHeight) }
             spaces
+                .overlay(alignment: .top) {
+                    if showsBanner {
+                        Color.clear.frame(height: 0)
+                            .overlay(alignment: .bottom) {
+                                SidebarBannerView(softwareUpdate: model.softwareUpdate)
+                                    .padding(.horizontal, 6)
+                                    .padding(.bottom, 6)
+                                    .onPreferenceChange(SidebarBannerHeight.self) { bannerHeight = $0 + 6 }
+                            }
+                    }
+                }
         }
         .overlay(alignment: .trailing) {
             EdgeFeedbackView(progress: layout.spaceCreationPull.progress, reveal: layout.spaceCreationPull.reveal)

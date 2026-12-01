@@ -27,7 +27,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
 
     init(
         id: UUID, style: WindowStyle, engine: any BrowserApplication, store: SidebarStore,
-        downloads: DownloadsStore, pictureInPicture: PictureInPicture, spaceID: UUID,
+        downloads: DownloadsStore, pictureInPicture: PictureInPicture, softwareUpdate: SoftwareUpdate, spaceID: UUID,
         didClose: @escaping (BrowserWindowController) -> Void
     ) {
         self.engine = engine
@@ -35,7 +35,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         self.didClose = didClose
         model = WindowModel(
             id: id, style: style, engine: engine, store: store, downloads: downloads,
-            pictureInPicture: pictureInPicture, spaceID: spaceID)
+            pictureInPicture: pictureInPicture, softwareUpdate: softwareUpdate, spaceID: spaceID)
         let isLittle = model.isLittle
         layout = isLittle ? nil : WindowLayoutController(model: model)
         let window: NSWindow =
