@@ -36,6 +36,7 @@ struct PageContentView: View {
     let page: any Page
     var treatment = StatusTextTreatment.regular
     var movedToWindow: () -> Void = {}
+    @State private var statusText = StatusTextController()
 
     var body: some View {
         WebContentSplitView(page: page) {
@@ -43,13 +44,18 @@ struct PageContentView: View {
                 CrashedPageView(page: page)
             } else {
                 PageHostView(view: page.view, movedToWindow: movedToWindow)
-                    .overlay(alignment: .bottomLeading) {
-                        if let link = page.statusText.flatMap(URL.init(string:)) {
-                            LinkPreview(url: link, treatment: model.isLittle ? .little : treatment)
-                        }
-                    }
+                    .overlay(alignment: .bottomLeading) { StatusTextView(controller: statusText) }
             }
         }
+        .onChange(of: page.statusText, initial: true) {
+            statusText.treatment = model.isLittle ? .little : treatment
+            statusText.receive(page.statusText)
+        }
+        .onChange(of: page.id) {
+            statusText.reset()
+            statusText.receive(page.statusText)
+        }
+        .onChange(of: ModifierFlagsObserver.shared.modifierFlags) { statusText.modifierFlags = $1 }
     }
 }
 
