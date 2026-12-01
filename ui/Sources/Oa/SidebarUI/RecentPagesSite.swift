@@ -65,7 +65,9 @@ enum RecentPagesSite: String {
         switch host {
         case let host where host == "linear.app" || host.hasSuffix(".linear.app"): self = .linear
         case "figma.com", "www.figma.com": self = .figma
-        case "notion.so", "www.notion.so", "notion.com", "www.notion.com", "app.notion.com": self = .notion
+        case "notion.so", "www.notion.so", "notion.com", "www.notion.com", "app.notion.com":
+            guard !CalendarPreviewSite.matchesNotionCalendar(url) else { return nil }
+            self = .notion
         default:
             guard host.hasSuffix(".notion.site") else { return nil }
             self = .notion

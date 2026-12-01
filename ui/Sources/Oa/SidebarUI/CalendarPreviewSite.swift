@@ -6,11 +6,19 @@ enum CalendarPreviewSite {
     init?(url: URL?) {
         if GoogleCalendarAPI.matches(url) {
             self = .google
-        } else {
-            guard let url, CalendarPreviewEvent.isHTTPS(url), url.port == nil || url.port == 443,
-                let host = url.host()?.lowercased(), ["calendar.notion.so", "calendar.notion.com"].contains(host)
-            else { return nil }
+        } else if Self.matchesNotionCalendar(url) {
             self = .notion
+        } else {
+            return nil
+        }
+    }
+
+    static func matchesNotionCalendar(_ url: URL?) -> Bool {
+        guard let url, CalendarPreviewEvent.isHTTPS(url), url.port == nil || url.port == 443 else { return false }
+        switch url.host()?.lowercased() {
+        case "calendar.notion.so", "calendar.notion.com": return true
+        case "app.notion.com": return url.pathComponents == ["/", "login", "calendar"]
+        default: return false
         }
     }
 
