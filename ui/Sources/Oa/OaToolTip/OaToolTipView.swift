@@ -46,6 +46,7 @@ struct OaToolTipView: View {
                 .fill(palette.background)
                 .shadow(color: .black.opacity(0.15), radius: 14, y: 8)
                 .shadow(color: Color(white: 0.18, opacity: 0.15), radius: 4, y: 2)
+            shape.strokeBorder(palette.border, lineWidth: 0.5)
         }
         .padding(.top, Self.shadowInsets.top)
         .padding(.leading, Self.shadowInsets.left)

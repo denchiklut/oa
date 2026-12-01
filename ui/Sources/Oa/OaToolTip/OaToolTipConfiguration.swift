@@ -27,6 +27,7 @@ struct OaToolTipPalette: Equatable {
     let keyBackground: Color
     let keyBorder: Color
     let keyForeground: Color
+    var border = Color.clear
 
     @MainActor
     static func forWindow(_ window: NSWindow) -> Self {
@@ -43,6 +44,17 @@ struct OaToolTipPalette: Equatable {
         }
         let scheme: ColorScheme = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? .dark : .light
         return .space(theme.semanticColorPalette[scheme])
+    }
+
+    /// Arc's picture-in-picture tooltip, which belongs to no Space, as captured from Arc: dark grey under a faint
+    /// edge on a dark appearance (1.175.0), white on a light one (1.172.2).
+    static func pictureInPicture(_ appearance: NSAppearance) -> Self {
+        let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        let background = isDark ? Color(white: 0.169) : .white
+        let ink: Color = isDark ? .white : .black
+        return Self(
+            background: background, title: ink, subtitle: ink.opacity(0.7), keyBackground: ink.opacity(0.2),
+            keyBorder: ink.opacity(0.65), keyForeground: ink, border: .white.opacity(isDark ? 0.1 : 0))
     }
 
     static func developerToolbar(_ palette: WindowTheme.SemanticColorPalette) -> Self {

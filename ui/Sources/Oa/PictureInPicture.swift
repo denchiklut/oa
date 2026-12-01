@@ -47,10 +47,6 @@ final class PictureInPicture {
     @ObservationIgnored private var changedPages: [UUID: any Page] = [:]
     @ObservationIgnored private var unpresentedPageIDs: Set<UUID> = []
     @ObservationIgnored private lazy var window = PictureInPictureWindow(
-        sourceWindow: { [weak self] in
-            guard let self, let shownPageID else { return nil }
-            return store.windows.first { $0.page(id: shownPageID) != nil }?.window
-        },
         onBackToTab: { [weak self] in self?.backToTab() }, onMinimize: { [weak self] in self?.minimize() },
         onClose: { [weak self] in self?.close() })
 
