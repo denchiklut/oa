@@ -3420,13 +3420,6 @@ final class WindowModel {
 
     private var allowsShiftClickToPeek: Bool { store.peekOnShiftClick && !isLittle }
 
-    func canShiftClickToPeek(_ url: URL, from pageID: UUID) -> Bool {
-        guard allowsShiftClickToPeek, let tabID = tabID(of: pageID),
-            ["http", "https", "file"].contains(url.scheme)
-        else { return false }
-        return otherProfileSpace(for: url, from: tabID) == nil
-    }
-
     private func otherProfileSpace(for url: URL, from openerID: UUID) -> UUID? {
         let spaceID = store.routedSpace(for: url, recent: selectedSpaceID)
         return state.space(spaceID)?.profileID == profile(containing: openerID)?.id ? nil : spaceID

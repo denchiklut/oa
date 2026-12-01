@@ -34,6 +34,7 @@ struct CrashedPageView: View {
 struct PageContentView: View {
     let model: WindowModel
     let page: any Page
+    var treatment = StatusTextTreatment.regular
     var movedToWindow: () -> Void = {}
 
     var body: some View {
@@ -44,9 +45,7 @@ struct PageContentView: View {
                 PageHostView(view: page.view, movedToWindow: movedToWindow)
                     .overlay(alignment: .bottomLeading) {
                         if let link = page.statusText.flatMap(URL.init(string:)) {
-                            LinkPreview(
-                                url: link, allowsPeek: model.canShiftClickToPeek(link, from: page.id),
-                                allowsFocusedTab: !page.keepsAddress && ["http", "https", "file"].contains(link.scheme))
+                            LinkPreview(url: link, treatment: model.isLittle ? .little : treatment)
                         }
                     }
             }

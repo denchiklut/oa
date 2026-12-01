@@ -52,7 +52,7 @@ struct PeekView: View {
                     .id(page.id)
                     .transition(.identity)
             }
-            PageContentView(model: model, page: page)
+            PageContentView(model: model, page: page, treatment: .peek)
         }
         .findInPage(of: model, on: page, hasTopBar: showsToolbar)
         .pageRootBackground(page)
