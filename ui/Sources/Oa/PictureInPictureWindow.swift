@@ -103,13 +103,30 @@ final class PictureInPictureWindow {
 /// arc-picture-in-picture-controls-live.md): Back to Tab top left, Minimize and Close top right, 28 pt tall and
 /// 16 pt in, 12 pt under 280 pt of width, where Minimize and Close lose their labels; from 400 pt Back to Tab has
 /// one. With the playback controls they show over a video dimmed by a third while the pointer is over the window and
-/// moved 3 pt or more in the last 3 s. A double click goes back to the tab. By the author's choice the site's name
-/// Arc 1.175 draws at the top isn't here, nor the keys Arc's window takes.
+/// moved 3 pt or more in the last 3 s. The button under the pointer brightens, and Back to Tab's arrow grows. A
+/// double click goes back to the tab. By the author's choice the site's name Arc 1.175 draws at the top isn't here,
+/// nor the keys Arc's window takes.
 private final class PictureInPictureContentView: NSView {
     private let backToTab = PictureInPictureContentView.button(
         symbol: "arrow.up.left", label: "Back to Tab")
     private let minimize = PictureInPictureContentView.button(symbol: "minus", label: "Minimize")
     private let close = PictureInPictureContentView.button(symbol: "xmark", label: "Close")
+    private let arrow: GrowingGlyphView
+    private var hoveredButton: NSButton? {
+        didSet {
+            guard hoveredButton !== oldValue else { return }
+            for button in [backToTab, minimize, close] {
+                guard let layer = button.layer else { continue }
+                let fill = NSColor.white.withAlphaComponent(button === hoveredButton ? 0.3 : 0.2).cgColor
+                let animation = CABasicAnimation(keyPath: "backgroundColor")
+                animation.fromValue = layer.presentation()?.backgroundColor ?? layer.backgroundColor
+                animation.duration = 0.15
+                layer.backgroundColor = fill
+                layer.add(animation, forKey: "fill")
+            }
+            arrow.isGrown = hoveredButton === backToTab
+        }
+    }
     private let sourceWindow: () -> NSWindow?
     private var toolTipController: OaToolTipController?
     private let toolTipIDs = [UUID(), UUID()]
@@ -132,6 +149,11 @@ private final class PictureInPictureContentView: NSView {
         self.onBackToTab = onBackToTab
         self.onMinimize = onMinimize
         self.onClose = onClose
+        // The button keeps the arrow's place and the view above it draws it, so it can grow.
+        let image = backToTab.image ?? NSImage()
+        arrow = GrowingGlyphView(image: image)
+        backToTab.image = NSImage(size: image.size)
+        backToTab.addSubview(arrow)
         super.init(frame: .zero)
         wantsLayer = true
         layer?.cornerRadius = 6
@@ -230,6 +252,7 @@ private final class PictureInPictureContentView: NSView {
         close.frame = NSRect(x: bounds.maxX - inset - closeWidth, y: y, width: closeWidth, height: 28)
         let minimizeMaxX = closeEnabled ? close.frame.minX - 8 : bounds.maxX - inset
         minimize.frame = NSRect(x: minimizeMaxX - minimizeWidth, y: y, width: minimizeWidth, height: 28)
+        arrow.frame = backToTab.cell?.imageRect(forBounds: backToTab.bounds) ?? .zero
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -247,7 +270,7 @@ private final class PictureInPictureContentView: NSView {
     override func mouseEntered(with event: NSEvent) {
         isHovered = true
         revealControls()
-        updateToolTip(event)
+        updateHover(event)
     }
     override func mouseExited(with event: NSEvent) {
         isHovered = false
@@ -257,13 +280,14 @@ private final class PictureInPictureContentView: NSView {
     override func mouseMoved(with event: NSEvent) {
         isHovered = true
         if hypot(event.deltaX, event.deltaY) >= 3 { revealControls() }
-        updateToolTip(event)
+        updateHover(event)
     }
 
-    private func updateToolTip(_ event: NSEvent) {
+    private func updateHover(_ event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
+        hoveredButton = [backToTab, minimize, close].first { !$0.isHidden && $0.frame.contains(point) }
         let buttons = [(backToTab, "Back to Tab"), (minimize, "Minimize")]
-        guard let window, !backToTab.isHidden, let index = buttons.firstIndex(where: { $0.0.frame.contains(point) })
+        guard let window, let index = buttons.firstIndex(where: { $0.0 === hoveredButton })
         else { return dismissToolTip() }
         let host = OaToolTipController.host(for: window)
         toolTipController = host
@@ -291,6 +315,7 @@ private final class PictureInPictureContentView: NSView {
 
     private func hideControls() {
         dismissToolTip()
+        hoveredButton = nil
         showsControls = false
         updateControls(animated: true)
     }
@@ -339,4 +364,59 @@ private final class PictureInPictureContentView: NSView {
 
 private final class PlaybackHostingView: NSHostingView<PlaybackControls> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+/// Back to Tab's arrow as measured on a 120 fps recording of Arc 1.175.0: under the pointer it grows to 1.4 times
+/// toward the corner it points at, about a point near its tail, and settles within 0.15 s. The spring is the one
+/// Arc's other picture-in-picture buttons use.
+private final class GrowingGlyphView: NSView {
+    private let glyph = CALayer()
+    private let image: NSImage
+
+    var isGrown = false {
+        didSet {
+            guard isGrown != oldValue else { return }
+            let scale: CGFloat = isGrown ? 1.4 : 1
+            let spring = CASpringAnimation(keyPath: "transform.scale")
+            spring.stiffness = pow(2 * .pi / 0.25, 2)
+            spring.damping = 4 * .pi * 0.7 / 0.25
+            spring.fromValue = glyph.presentation()?.value(forKeyPath: "transform.scale")
+            spring.toValue = scale
+            spring.duration = spring.settlingDuration
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            glyph.setValue(scale, forKeyPath: "transform.scale")
+            CATransaction.commit()
+            glyph.add(spring, forKey: "grow")
+        }
+    }
+
+    init(image: NSImage) {
+        self.image = NSImage(size: image.size, flipped: false) { rect in
+            image.draw(in: rect)
+            NSColor.white.set()
+            rect.fill(using: .sourceIn)
+            return true
+        }
+        super.init(frame: .zero)
+        wantsLayer = true
+        glyph.anchorPoint = CGPoint(x: 0.85, y: 0.15)
+        layer?.addSublayer(glyph)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var isFlipped: Bool { false }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        glyph.bounds = bounds
+        glyph.position = CGPoint(x: bounds.width * 0.85, y: bounds.height * 0.15)
+        glyph.contents = image.layerContents(forContentsScale: window?.backingScaleFactor ?? 2)
+        CATransaction.commit()
+    }
 }
