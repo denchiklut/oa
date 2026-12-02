@@ -27,6 +27,11 @@ struct WindowSurface: View {
 
     var body: some View {
         ZStack {
+            // Once every behind-window material in a window has gone inactive, those that come back don't draw while
+            // a screen share filters windows, and the page shows through the floating sidebar. One point held active
+            // under them prevents it.
+            WindowMaterial(material: background.material, blendingMode: .behindWindow, state: .active)
+                .frame(width: 1, height: 1)
             WindowMaterial(material: background.material, blendingMode: .behindWindow)
             if let next, next.background.material != background.material {
                 WindowMaterial(material: next.background.material, blendingMode: .behindWindow)
