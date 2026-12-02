@@ -44,6 +44,7 @@ that every online integration still works.
 - [Recent-tab switcher](tab-switcher/README.md)
 - [Ad blocker](ad-blocker/README.md)
 - [Split View](split-view/README.md)
+- [Protected media and codecs](protected-media/README.md)
 
 ## Browse the checklist
 
@@ -411,6 +412,7 @@ Sources: Arc native General → Previews and Profiles settings;
 | Picture-in-Picture / automatic video mini-player | ✅ | ✅ |
 | Sidebar audio player and media controls | ✅ | ✅ |
 | Mute a tab from the browser UI | ✅ | ✅ |
+| [Play AAC, H.264 and Widevine-protected media](protected-media/README.md) | ✅ | Without Arc's Widevine host verification |
 | Cast a browser tab | ✅ | ☐ |
 | Automatically show Google Meet Picture-in-Picture † | ✅ | ☐ |
 | Open a notification's existing sender tab † | ✅ | ☐ |
