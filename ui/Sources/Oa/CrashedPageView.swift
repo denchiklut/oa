@@ -44,6 +44,7 @@ struct PageContentView: View {
                 CrashedPageView(page: page)
             } else {
                 PageHostView(view: page.view, movedToWindow: movedToWindow)
+                    .overlay { WebContentPlaceholderView(page: page) }
                     .overlay { StatusTextView(controller: statusText) }
             }
         }

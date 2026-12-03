@@ -202,10 +202,11 @@ struct BrowserWindowView: View {
     /// corners, no border and a soft shadow.
     private var card: some View {
         // As Arc: under a page the card is opaque white or black by the window's appearance, and with none it is
-        // `emptyWindowContentBackgroundColor`, white at 0.666 or 0.1 over the Space's theme.
+        // `emptyWindowContentBackgroundColor`, white at 0.666 or 0.1 over the Space's theme. A page on its way
+        // counts as one: Arc swaps pages in one call, so its card is never see-through under a selected tab.
         let dark = colorScheme == .dark
         let fill =
-            model.placeholder == nil && model.page == nil && !model.awaitsRestoredPage
+            model.placeholder == nil && model.page == nil && !model.awaitsPage
             ? Color.white.opacity(dark ? 0.1 : 0.666) : dark ? Color.black : .white
         let developer = model.placeholder == nil && model.developerMode.isEnabled(for: model.page?.url)
         let regularToolbar = showsToolbar && !developer
