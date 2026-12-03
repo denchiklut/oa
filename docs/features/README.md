@@ -261,6 +261,7 @@ Sources: Arc native Settings → Links and [2023 release notes][arc23].
 | Tidy titles for known sites (bundled rules) | ✅ | ✅ |
 | Show a link's destination on hover | ✅ | ✅ |
 | Say where a link opens while a modifier is held | ✅ | ✅ |
+| “New Tab Created” toast for a background tab while the sidebar is hidden | ✅ | ✅ |
 | Find in page | ✅ | ✅ |
 | Page zoom | ✅ | ✅ |
 | Print and Save as PDF | ✅ | Print preview verified |
