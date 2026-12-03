@@ -172,6 +172,19 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         return true
     }
 
+    /// As Arc's, whose two Little rows wait on a flag it turns on remotely.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        menu.addItem(withTitle: "New Window", action: #selector(createNewWindow), keyEquivalent: "")
+        if !engine.incognitoDisabled {
+            menu.addItem(
+                withTitle: "New Incognito Window", action: #selector(createNewIncognitoWindow), keyEquivalent: "")
+        }
+        menu.addItem(withTitle: "Show Little Oa Windows", action: #selector(showAllLittleWindows), keyEquivalent: "")
+        menu.addItem(withTitle: "Close Little Oa Windows", action: #selector(closeAllLittleWindows), keyEquivalent: "")
+        return menu
+    }
+
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
 
     /// As Arc: running downloads are asked about first, then the pages; a page whose `beforeunload` handler stays
@@ -217,6 +230,27 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
     /// the command bar opens, as for any new window.
     @objc func blankWindow(_ sender: Any?) {
         openWindow(style: .standard(sidebarContext: .standalone), profileID: lastFocusedProfileID)
+    }
+
+    /// Oa's own: the app comes forward, which the Dock doesn't do for a row of its menu.
+    @objc func createNewWindow() {
+        openWindow()
+        NSApplication.shared.activate(ignoringOtherApps: true)
+    }
+
+    @objc func createNewIncognitoWindow() {
+        newIncognitoWindow(nil)
+        NSApplication.shared.activate(ignoringOtherApps: true)
+    }
+
+    /// As Arc's `onShowAllLittleArcWindows`: on the main screen.
+    @objc func showAllLittleWindows() {
+        for case let little as LittleBrowserWindow in windows.map(\.window) { little.show(on: nil, isNew: false) }
+    }
+
+    /// Oa's own: as by each one's close button. What Arc's `onCloseAllLittleArcWindows` does to a window is unknown.
+    @objc func closeAllLittleWindows() {
+        for window in windows where window.model.isLittle { window.window?.performClose(nil) }
     }
 
     /// Arc's `newLittleBrowserWindow:`.
@@ -337,6 +371,9 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
             guard !(NSApplication.shared.keyWindow?.windowController is SettingsWindowController) else { return false }
             return item.action == #selector(blankWindow(_:))
                 || !engine.incognitoDisabled
+        }
+        if item.action == #selector(showAllLittleWindows) || item.action == #selector(closeAllLittleWindows) {
+            return windows.contains { $0.model.isLittle }
         }
         if item.action == #selector(toggleToolbar(_:)) {
             item.title = PageToolbar.isShown ? "Hide Toolbar" : "Show Toolbar"
