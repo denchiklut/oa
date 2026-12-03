@@ -30,10 +30,14 @@ right kind, and no archived tab is also in the tree.
 `sidebarWidth`, and `lastActiveDates` and `createdDates` by tab ID, which
 order the window's [empty command bar](../command-bar/README.md#ranking). At
 its top, as in Arc's file, `sidebarViewPreferences` holds the mode and width a
-new window takes: what the user last set in any window. A saved Space that no
+new window takes: what the user last set in any window, and
+`lastFocusedSpaceID` the Space of the last key window with the shared sidebar,
+where a window opens when there is none to follow. A saved Space that no
 longer exists falls back to the first, a file without the dates reads as none,
 and one without the sidebar's fields reads as docked at 241 pt. Window frames
-are not saved.
+are not in the file: AppKit brings a returning window's frame back, and the
+frame the last standard window closed at is kept in the defaults under Arc's
+name, `mainWindowAutosaveFrame`, for the next window opened with none open.
 
 The last favicon each tab's page showed is a PNG at `favicons/<id>.png` beside
 the files, written when the page shows a new one, read when a row, tile or

@@ -321,10 +321,15 @@ command bar, where Arc anchors a narrow one over the field.
 
 ## Page presentation and recovery
 
-Only the only window selects a tab when it opens: the first unpinned, else the
-first pinned. A further window opens on the key window's Space with nothing
-selected and the address field focused. A restored window comes back the same
-way, on its saved Space with nothing selected and no page, as Arc does. A
+A new window opens with nothing selected and the command bar open, so no page
+is made until a tab is picked: on the key window's Space, a step down and right
+of it. With no window open, from the Dock icon or New Window, it opens on the
+last focused Space, a step on from the frame the last window closed at, as
+Arc's does; a link from another app opens its window the same way with the
+link's tab selected and no command bar. Only the window a launch opens with
+none to restore selects a tab, the first unpinned, else the first pinned,
+which is Oa's own. A restored window comes back on its saved Space with
+nothing selected and no page, as Arc does. A
 selected tab without a page shows the window background and its saved URL in
 the address field; Arc shows Chromium's blank view and `about:blank` there,
 which isn't worth copying. A sidebar row looks the same whether its page exists
