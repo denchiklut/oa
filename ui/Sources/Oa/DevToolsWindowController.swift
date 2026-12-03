@@ -93,7 +93,7 @@ final class DevToolsWindowController: NSWindowController, NSWindowDelegate {
 }
 
 /// Read back on the main actor only.
-private final class FollowedPage: @unchecked Sendable {
+final class FollowedPage: @unchecked Sendable {
     weak var page: (any Page)?
 
     init(_ page: any Page) { self.page = page }

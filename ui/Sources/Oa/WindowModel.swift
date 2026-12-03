@@ -519,9 +519,10 @@ final class WindowModel {
         }
     }
 
-    var awaitsRestoredPage: Bool {
+    /// The selected tab's page is on its way: being made, or a restored one.
+    var awaitsPage: Bool {
         guard let tabID = selectedTabID, pages[tabID] == nil else { return false }
-        return awaitedRestoration?.tabID == tabID
+        return creating[tabID] != nil || awaitedRestoration?.tabID == tabID
     }
 
     /// A pinned tab whose page has left its address reads "/ live title", as in Arc; a Favorite, whose tile has no
@@ -3251,6 +3252,7 @@ final class WindowModel {
         let pictureInPicture = pictureInPicture
         let pageID = page.id
         DevToolsWindowController.follow(page)
+        WebContentReadiness.follow(page)
         Task {
             for await event in page.events {
                 // The app's one window for it, whichever window holds the page, or none any more.
@@ -3266,6 +3268,7 @@ final class WindowModel {
                 }
             }
             DevToolsWindowController.pageClosed(pageID)
+            WebContentReadiness.pageClosed(pageID)
             pictureInPicture.pageClosed(pageID)
         }
     }
