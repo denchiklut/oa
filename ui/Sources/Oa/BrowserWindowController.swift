@@ -4,6 +4,10 @@ import SwiftUI
 
 @MainActor
 final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMenuItemValidation {
+    /// Arc's name, less the `Optional(…)` its key has around the bundle ID: the frame the last window closed at,
+    /// which a window opened with none open cascades from.
+    private static let frameName = "\(Bundle.main.bundleIdentifier ?? "Oa").mainWindowAutosaveFrame"
+
     let model: WindowModel
     /// None in a Little window, which has no sidebar to lay out.
     private let layout: WindowLayoutController?
@@ -108,9 +112,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
                 placeLittleWindow(at: littleFrame)
             }
             observeLittlePresentation()
-        } else if let previous {
-            window.setFrameTopLeftPoint(
-                window.cascadeTopLeft(from: NSPoint(x: previous.frame.minX, y: previous.frame.maxY)))
+        } else if let from = previous?.frame ?? (window.setFrameUsingName(Self.frameName) ? window.frame : nil) {
+            // As seen in Arc: a step on from the saved frame too.
+            window.setFrameTopLeftPoint(window.cascadeTopLeft(from: NSPoint(x: from.minX, y: from.maxY)))
         } else {
             window.center()
         }
@@ -370,6 +374,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         littleMoveMenu.close()
         extensionPopup.close()
         webDialog?.end()
+        if let window, !model.isLittle, !window.styleMask.contains(.fullScreen) {
+            window.saveFrame(usingName: Self.frameName)
+        }
         model.dropAll()
         store.removeWindow(model)
         engine.closeWindow(id: model.id)
