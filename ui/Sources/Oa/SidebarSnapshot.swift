@@ -333,4 +333,5 @@ struct WindowsSnapshot: Codable {
     var version = WindowsSnapshot.version
     var sidebarViewPreferences: SidebarViewPreferences?
     var windows: [WindowRecord]
+    var lastFocusedSpaceID: UUID?
 }

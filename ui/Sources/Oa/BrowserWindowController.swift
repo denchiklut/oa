@@ -330,6 +330,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
     func windowDidExitFullScreen(_ notification: Notification) { window?.invalidateRestorableState() }
 
     func windowDidBecomeKey(_ notification: Notification) {
+        model.noteFocusedSpace()
         model.refreshLiveFolders()
         model.updateLittleDestination()
         model.showSelected()
