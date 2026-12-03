@@ -54,7 +54,7 @@ struct MailPreviewView: View {
             case .loaded(let messages) where !messages.isEmpty: listHeight
             default: 62
             }
-        let height = min(contentHeight, 350, max(0, layout.size.height - 8))
+        let height = min(contentHeight, WindowLayoutController.tabPreviewMaxHeight, max(0, layout.size.height - 8))
         let frame = layout.tabPreviewFrame(
             anchor: anchor, width: width, height: height,
             favorite: model.state.isFavorite(tabID), centered: true)

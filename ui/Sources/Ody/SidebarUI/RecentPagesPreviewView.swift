@@ -13,9 +13,11 @@ struct RecentPagesPreviewView: View {
     private var rowHeight: CGFloat { isLinear ? 52 : 36 }
 
     var body: some View {
-        let width = min(isLinear ? 240 : 260, max(0, layout.size.width - 8))
+        let width = min(240, max(0, layout.size.width - 8))
         let chrome: CGFloat = isLinear ? 0 : 46
-        let listHeight = min(CGFloat(max(pages?.count ?? 0, 1)) * rowHeight, max(0, layout.size.height - chrome - 8))
+        let listHeight = min(
+            CGFloat(max(pages?.count ?? 0, 1)) * rowHeight, WindowLayoutController.tabPreviewMaxHeight - chrome,
+            max(0, layout.size.height - chrome - 8))
         let height = listHeight + chrome
         let frame = layout.tabPreviewFrame(
             anchor: anchor, width: width, height: height,
