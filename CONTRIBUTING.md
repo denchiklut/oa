@@ -51,6 +51,18 @@ Chromium build, so your existing `~/chromium` setup is unaffected.
 `scripts/build.sh --check` checks prerequisites without downloading or building.
 The Chromium version and build flags are in `chromium/`.
 
+## Package a build
+
+```sh
+scripts/package.sh 0.1.0
+```
+
+This builds the Swift app for release, assembles it around the Chromium build
+and writes `.build/dist/Ody-0.1.0.dmg` for Apple silicon Macs on macOS 14 or
+newer. The image is ad-hoc signed and not notarized, so macOS blocks its first
+launch on another Mac. After trying to open Ody once, choose **Open Anyway**
+under System Settings ▸ Privacy & Security.
+
 ## Upgrading from Oa
 
 Quit Oa before opening Ody with the same data directory. A fresh install uses
