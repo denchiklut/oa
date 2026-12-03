@@ -221,6 +221,7 @@ import AppKit
     var fullscreenOrigin: String? { get }
     func exitFullscreen()
     var rootBackgroundColor: NSColor? { get }
+    var isReadyToDisplay: Bool { get }
     var navigationResult: Int { get }
     var isCameraOn: Bool { get }
     var isMicrophoneOn: Bool { get }
