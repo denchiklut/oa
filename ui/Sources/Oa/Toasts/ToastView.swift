@@ -104,6 +104,9 @@ struct ToastView: View {
         case .zoomChanged(let text), .capture(let text):
             label(text)
                 .padding(.horizontal, 12)
+        case .backgroundTabCreated:
+            label("New Tab Created")
+                .padding(.horizontal, 12)
         }
     }
 
@@ -163,27 +166,27 @@ extension NSColor {
 extension View {
     /// As Arc's toast on a page: 8 pt in from the card's top and right, coming and going on one spring, growing
     /// from a point a tenth of the way down its middle.
-    func toast(of model: WindowModel, on page: (any Page)?) -> some View {
-        overlay(alignment: .topTrailing) {
-            if let page { ToastSlot(model: model, location: .windowContent(page.id), inset: 8) }
-        }
+    func toast(of model: WindowModel, on page: (any Page)?, isContentCard: Bool = false) -> some View {
+        let pageLocation = page.map { WindowToast.Location.windowContent($0.id) }
+        let locations = [pageLocation, isContentCard ? .contentCard : nil].compactMap(\.self)
+        return overlay(alignment: .topTrailing) { ToastSlot(model: model, locations: locations, inset: 8) }
     }
 
     /// As Arc's toast on the window: 4 pt in from its top and right.
     func windowToast(of model: WindowModel) -> some View {
-        overlay(alignment: .topTrailing) { ToastSlot(model: model, location: .window, inset: 4) }
+        overlay(alignment: .topTrailing) { ToastSlot(model: model, locations: [.window], inset: 4) }
     }
 }
 
 private struct ToastSlot: View {
     let model: WindowModel
-    let location: WindowToast.Location
+    let locations: [WindowToast.Location]
     let inset: CGFloat
     @Environment(\.windowColorScheme) private var scheme
 
     var body: some View {
         ZStack {
-            if let toast = model.toast, toast.location == location {
+            if let toast = model.toast, locations.contains(toast.location) {
                 ToastView(toast: toast, background: (model.space.map(model.theme(of:)) ?? .default).background[scheme])
                 {
                     model.editShortcut(of: toast)
@@ -191,9 +194,11 @@ private struct ToastSlot: View {
                 .onTapGesture {
                     switch toast.type {
                     case .tabUnarchived(let id, _), .itemsMoved(let id): model.viewRestored(id)
+                    case .backgroundTabCreated(let id): model.select(id)
                     default: break
                     }
                 }
+                .onHover { model.hoversToast = $0 }
                 .id(toast.id)
                 .transition(.scale(scale: 0.001, anchor: UnitPoint(x: 0.5, y: 0.1)).combined(with: .opacity))
             }

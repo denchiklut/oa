@@ -13,6 +13,7 @@ enum ToastType: Equatable {
     case itemsMoved(UUID)
     case zoomChanged(String)
     case capture(String)
+    case backgroundTabCreated(UUID)
 }
 
 /// Arc's `WindowToast`: on a page, or on the window.
@@ -20,6 +21,8 @@ struct WindowToast: Identifiable, Equatable {
     enum Location: Equatable {
         case windowContent(UUID)
         case window
+        /// Oa's own: the window's content card, whatever page it shows, as Arc's toast window stays over the frame.
+        case contentCard
     }
 
     let id = UUID()

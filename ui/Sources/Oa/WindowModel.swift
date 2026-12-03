@@ -135,6 +135,7 @@ final class WindowModel {
     /// Arc's `WindowState.queuedHotkey`: the menu item a consumed shortcut asked about, while its toast is up.
     @ObservationIgnored private weak var queuedHotkey: NSMenuItem?
     @ObservationIgnored private var toastRemoval: Task<Void, Never>?
+    @ObservationIgnored var hoversToast = false
     @ObservationIgnored private var commandBarSelection: (spaceID: UUID, tabID: UUID?)?
     @ObservationIgnored var bringToFront: () -> Void = {}
     @ObservationIgnored weak var window: NSWindow?
@@ -973,6 +974,7 @@ final class WindowModel {
             store.edit { $0.insertTab(tab, atTopOf: selectedSpaceID) }
             createdDates[tab.id] = .now
             ensurePage(tab.id)
+            announceBackgroundTab(tab.id, from: frontPage)
         case .runCommand(let command):
             execute(command)
         case .open(let url, _):
@@ -1707,10 +1709,30 @@ final class WindowModel {
         dismissToast()
         let toast = WindowToast(type: type, location: location)
         self.toast = toast
+        hoversToast = false
         toastRemoval = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(ToastConstants.toastVisibilityDuration), tolerance: .zero)
+            repeat {
+                try? await Task.sleep(for: .seconds(ToastConstants.toastVisibilityDuration), tolerance: .zero)
+            } while !Task.isCancelled && self?.holds(toast) == true
             if !Task.isCancelled, self?.toast?.id == toast.id { self?.dismissToast() }
         }
+    }
+
+    /// As seen in Arc: a background tab's toast stays while the pointer is on it, looked at again every five seconds.
+    /// Whether Arc's other toasts do is unchecked.
+    private func holds(_ toast: WindowToast) -> Bool {
+        guard case .backgroundTabCreated = toast.type else { return false }
+        return hoversToast
+    }
+
+    /// As Arc's background tab affordance: only with the sidebar hidden.
+    private func announceBackgroundTab(_ tabID: UUID, from page: (any Page)?) {
+        guard sidebarMode == .noChrome else { return }
+        let location: WindowToast.Location =
+            if let page, page.id != self.page?.id || splitViewPanes.count > 1 { .windowContent(page.id) } else {
+                .contentCard
+            }
+        present(.backgroundTabCreated(tabID), at: location)
     }
 
     /// The wait ends with the toast, as Arc's does.
@@ -3503,6 +3525,7 @@ final class WindowModel {
         install(page, for: tab.id)
         listen(to: page)
         guard state.isSelectable(tab.id, in: selectedSpaceID) else { return }
+        if background { announceBackgroundTab(tab.id, from: insidePeek ? peeks[openerID] : pages[openerID]) }
         if inWindow { openWindow(tab.id) } else if !background { select(tab.id) }
     }
 

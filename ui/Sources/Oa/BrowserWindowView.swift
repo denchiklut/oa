@@ -242,7 +242,7 @@ struct BrowserWindowView: View {
             )
         }
         .findInPage(of: model, on: model.placeholder == nil ? model.page : nil, hasTopBar: developer || showsToolbar)
-        .toast(of: model, on: model.page)
+        .toast(of: model, on: model.page, isContentCard: true)
         .onChange(of: regularToolbar ? model.page?.id : nil, initial: true) { _, _ in
             model.trackToolbarPage(regularToolbar)
         }
