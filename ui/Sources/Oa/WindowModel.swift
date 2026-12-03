@@ -31,6 +31,7 @@ final class WindowModel {
             loadExtensions()
             presentationChanged()
             dismissModalItemSwitcher()
+            noteFocusedSpace()
         }
     }
     private(set) var selectedTabIDs: [UUID: UUID] = [:] {
@@ -566,6 +567,10 @@ final class WindowModel {
     func isRecording(_ tab: SidebarTab) -> Bool {
         guard let page = livePage(for: tab.id) else { return false }
         return page.isCameraOn || page.isMicrophoneOn
+    }
+
+    func noteFocusedSpace() {
+        if sidebarContext == .global, window?.isKeyWindow == true { store.lastFocusedSpaceID = selectedSpaceID }
     }
 
     /// Oa's own, for the window a launch opens with none to restore: first unpinned, else first pinned. Any other

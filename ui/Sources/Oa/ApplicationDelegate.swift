@@ -265,6 +265,10 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
             ?? store.state.spaces.first { $0.profileID == profileID }?.id
     }
 
+    private var lastFocusedSpaceID: UUID {
+        (store.state.spaces.first { $0.id == store.lastFocusedSpaceID } ?? store.state.spaces[0]).id
+    }
+
     /// As Arc's `WindowsData.lastFocusedProfile`: the Space's profile of the frontmost window that isn't incognito,
     /// else the default one.
     private var lastFocusedProfileID: UUID {
@@ -450,10 +454,11 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         NSApplication.shared.terminate(nil)
     }
 
-    /// A new window opens on the key window's Space, or on the one asked for. A restored one brings its own
-    /// selection. One opened for a tab of `source` opens beside it on its Space and selects the tab, as Arc's Open
-    /// Link in New Window does. A window with a sidebar of its own opens on its container's Space, made here unless a
-    /// restored record finds it; one whose container is gone comes back global.
+    /// A new window opens on the key window's Space, or on the one asked for, else on the last focused one, as
+    /// Arc's. A restored one brings its own selection. One opened for a tab of `source` opens beside it on its Space
+    /// and selects the tab, as Arc's Open Link in New Window does. A window with a sidebar of its own opens on its
+    /// container's Space, made here unless a restored record finds it; one whose container is gone comes back
+    /// global.
     @discardableResult
     private func openWindow(
         restoring record: WindowRecord? = nil, selecting tabID: UUID? = nil, from source: WindowModel? = nil,
@@ -481,7 +486,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         let controller = BrowserWindowController(
             id: id, style: style, engine: engine, store: store, downloads: downloads,
             pictureInPicture: pictureInPicture, softwareUpdate: softwareUpdate,
-            spaceID: spaceID ?? openerSpaceID ?? store.state.spaces[0].id, restoring: record
+            spaceID: spaceID ?? openerSpaceID ?? lastFocusedSpaceID, restoring: record
         ) { [weak self] closed in
             self?.windows.removeAll { $0 === closed }
         }

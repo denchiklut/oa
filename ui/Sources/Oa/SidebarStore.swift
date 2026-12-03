@@ -25,6 +25,10 @@ final class SidebarStore {
     @ObservationIgnored var sidebarViewPreferences: SidebarViewPreferences {
         didSet { scheduleSave() }
     }
+    /// As Arc's: the Space of the last key global window, kept with none open for the next window to open on.
+    @ObservationIgnored var lastFocusedSpaceID: UUID? {
+        didSet { if lastFocusedSpaceID != oldValue { scheduleSave() } }
+    }
     @ObservationIgnored private let persistence: SidebarPersistence
     @ObservationIgnored private let favicons: FaviconCache
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
@@ -107,6 +111,7 @@ final class SidebarStore {
         let windows = persistence.loadWindows()
         savedWindows = windows?.windows ?? []
         sidebarViewPreferences = windows?.sidebarViewPreferences ?? SidebarViewPreferences()
+        lastFocusedSpaceID = windows?.lastFocusedSpaceID
         commandBarPicks.prune(keeping: state.profiles.map(\.id))
     }
 
@@ -347,7 +352,8 @@ final class SidebarStore {
             state,
             windows: WindowsSnapshot(
                 sidebarViewPreferences: sidebarViewPreferences,
-                windows: windows.filter { $0.sidebarContext != .incognito }.map(\.record)))
+                windows: windows.filter { $0.sidebarContext != .incognito }.map(\.record),
+                lastFocusedSpaceID: lastFocusedSpaceID))
         sessionRestoration.save(sessionRestorationMapping)
         favicons.prune(keeping: Set(state.tree.items.values.compactMap { $0.tab?.id } + state.archive.map(\.id)))
     }
