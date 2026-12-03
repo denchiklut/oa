@@ -759,6 +759,10 @@ OAPageDialogKind ToDialogKind(oa::Dialog::Kind kind) {
                              alpha:color->alpha];
 }
 
+- (BOOL)isReadyToDisplay {
+  return _page && _page->IsReadyToDisplay();
+}
+
 - (BOOL)isCameraOn {
   return _page && _page->IsCameraOn();
 }

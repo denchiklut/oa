@@ -266,6 +266,7 @@ typedef NS_ENUM(NSInteger, OAStyleSheetResult) {
 - (void)exitFullscreen;
 // In sRGB; nil until the page's first frame.
 @property(nonatomic, readonly, nullable) NSColor* rootBackgroundColor;
+@property(nonatomic, readonly, getter=isReadyToDisplay) BOOL readyToDisplay;
 @property(nonatomic, readonly) OAPageNavigationResult navigationResult;
 @property(nonatomic, readonly, getter=isCameraOn) BOOL cameraOn;
 @property(nonatomic, readonly, getter=isMicrophoneOn) BOOL microphoneOn;
