@@ -60,6 +60,9 @@ extension View {
 }
 
 extension WindowLayoutController {
+    // Arc's StandardPreviewConfiguration.contentHeight: the list grows to it, then scrolls.
+    static let tabPreviewMaxHeight: CGFloat = 272
+
     func tabPreviewFrame(anchor: CGRect, width: CGFloat, height: CGFloat, favorite: Bool, centered: Bool) -> CGRect {
         let origin =
             favorite
