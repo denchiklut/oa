@@ -313,9 +313,10 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         } onChange: { [weak self] in
             Task { @MainActor in self?.observeTitle() }
         }
-        if model.isLittle {
-            // As seen in Arc's Window menu.
-            window?.title = title.isEmpty ? "Little Oa" : "Little Oa — \(title)"
+        if let window, model.isLittle {
+            // As Arc's: the Window menu item alone has the prefix.
+            window.title = title.isEmpty ? "Little Oa" : title
+            if !title.isEmpty { NSApp.changeWindowsItem(window, title: "Little Oa — \(title)", filename: false) }
         } else {
             window?.title = model.peek != nil ? model.space?.name ?? "Oa" : title.isEmpty ? "Oa" : title
         }
