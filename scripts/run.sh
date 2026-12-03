@@ -7,6 +7,8 @@
 set -euo pipefail
 # shellcheck source=lib/chromium.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/chromium.sh"
+# shellcheck source=lib/bundle.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/bundle.sh"
 
 mode=live
 case "${1:-}" in
@@ -25,7 +27,6 @@ HELP
 esac
 
 [[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || die "this setup currently supports Apple silicon Macs"
-chromium_app="$chromium_src/$chromium_out/Chromium.app"
 
 if [[ "$mode" == chromium ]]; then
   [[ -x "$chromium_app/Contents/MacOS/Chromium" ]] || die "Chromium has not been built here. Run scripts/build.sh first"
@@ -39,35 +40,11 @@ if pgrep -f "^$bundle/Contents/MacOS/Ody" >/dev/null; then
   die "Ody is already running from $bundle; quit it first"
 fi
 log "building the app"
-# Without an explicit Darwin sysroot the linker records the deployment target as the SDK, selecting legacy AppKit controls.
-sdk_path="$(xcrun --sdk macosx --show-sdk-path)"
-swift build --package-path "$repo_root/ui" --scratch-path "$repo_root/.build/swift" \
-  -Xswiftc -Xclang-linker -Xswiftc "-isysroot$sdk_path"
-executable="$repo_root/.build/swift/debug/Ody"
-[[ -x "$executable" ]] || executable="$(find "$repo_root/.build/swift" -type f -perm -u+x -name Ody -path '*Debug*' | head -1)"
-[[ -x "$executable" ]] || die "swift build produced no Ody executable"
+executable="$(build_app debug)"
 
 rm -rf "$bundle"
 if [[ "$mode" == live ]]; then
-  [[ -d "$chromium_app" ]] || die "no $chromium_app; run scripts/build.sh"
-  framework="$chromium_app/Contents/Frameworks/Chromium Framework.framework/Chromium Framework"
-  nm -gU "$framework" | grep -q " _ODYCoreMain$" || die "the Chromium framework has no ODYCoreMain; run scripts/build.sh"
-  log "assembling $bundle around $chromium_app"
-  ditto "$chromium_app" "$bundle"
-  rm -f "$bundle/Contents/MacOS/Chromium"
-  cp "$executable" "$bundle/Contents/MacOS/Ody"
-  plist="$bundle/Contents/Info.plist"
-  plutil -replace CFBundleExecutable -string Ody "$plist"
-  plutil -replace CFBundleIdentifier -string org.odybrowser.Ody "$plist"
-  plutil -replace CFBundleName -string Ody "$plist"
-  plutil -replace CFBundleDisplayName -string Ody "$plist"
-  for key in NSLocationUsageDescription NSLocationWhenInUseUsageDescription NSLocationAlwaysUsageDescription \
-    NSLocationAlwaysAndWhenInUseUsageDescription; do
-    plutil -replace "$key" -string "Websites may use your location for features on their site." "$plist"
-  done
-  plutil -replace NSCameraUsageDescription -string "Websites may use your camera for features on their site." "$plist"
-  plutil -replace NSMicrophoneUsageDescription -string "Websites may use your microphone for features on their site." \
-    "$plist"
+  assemble_live_bundle "$executable" "$bundle"
 else
   log "assembling $bundle on the stub engine"
   mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
@@ -94,8 +71,7 @@ else
 </plist>
 PLIST
 fi
-plutil -replace OdyOutlookClientID -string "${ODY_OUTLOOK_CLIENT_ID-${OA_OUTLOOK_CLIENT_ID-c5787d3e-5f9c-49af-aace-4f653aed9a5b}}" "$bundle/Contents/Info.plist"
-ditto "$(dirname "$executable")/Ody_Ody.bundle" "$bundle/Contents/Resources/Ody_Ody.bundle"
+finish_bundle "$executable" "$bundle"
 codesign --force --sign - "$bundle"
 
 [[ "${ODY_ASSEMBLE_ONLY-${OA_ASSEMBLE_ONLY:-0}}" == "1" ]] && exit 0
