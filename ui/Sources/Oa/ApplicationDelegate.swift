@@ -104,7 +104,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         if windows.isEmpty {
             let standard = saved.filter { $0.style.sidebarContext != nil }
             if defaults.bool(forKey: Self.restoresWindowsThroughAppKitKey) || standard.isEmpty {
-                openWindow()
+                openWindow(empty: true).showFirst()
             } else {
                 standard.forEach { openWindow(restoring: $0) }
             }
@@ -146,9 +146,9 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         if isLaunching { pendingLinks.append(contentsOf: links) } else { openExternalLinks(links) }
     }
 
-    /// As seen in Arc: in the last key window, switched to the routed Space, Most Recent being the one it shows. A
-    /// link routed to Little Arc, or with no route while its switch is on, opens in a Little window, on the profile
-    /// its host was last switched to there.
+    /// As seen in Arc: in the last key window, switched to the routed Space, Most Recent being the one it shows; with
+    /// none open, in a new one with no command bar. A link routed to Little Arc, or with no route while its switch
+    /// is on, opens in a Little window, on the profile its host was last switched to there.
     private func openExternalLinks(_ links: [URL]) {
         let (little, routed) = (
             links.filter(store.routesToLittleWindow), links.filter { !store.routesToLittleWindow($0) }
@@ -159,13 +159,14 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         }
         guard !routed.isEmpty else { return }
         // As seen in Arc: never a Blank or incognito window, even a key one.
-        let front = frontWindows.first { $0.sidebarContext == .global } ?? openWindow()
+        let front = frontWindows.first { $0.sidebarContext == .global } ?? openWindow(empty: true)
         for url in routed {
             front.openRoutedLink(url, in: store.routedSpace(for: url, recent: front.selectedSpaceID))
         }
         front.bringToFront()
     }
 
+    /// As Arc's `handleReopen`: with no window open, a new one with nothing selected and the command bar open.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         if !isLaunching && !hasVisibleWindows && windows.isEmpty { openWindow() }
         return true
@@ -510,12 +511,10 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSMenuItemVali
         controller.model.updateLittleDestination()
         if record == nil {
             if let opener = source ?? key?.model { controller.model.inheritCollapsedPinnedSpaces(from: opener) }
-            if style.sidebarContext != .global {
-                if !empty { controller.model.openCommandBar(.newTab) }
-            } else if let tabID {
+            if let tabID {
                 controller.model.select(tabID)
             } else if !empty {
-                controller.model.showFirst(isOnlyWindow: windows.count == 1)
+                controller.model.openCommandBar(.newTab)
             }
         }
         return controller.model

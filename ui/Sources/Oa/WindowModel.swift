@@ -568,13 +568,10 @@ final class WindowModel {
         return page.isCameraOn || page.isMicrophoneOn
     }
 
-    /// Only the only window picks a tab: first unpinned, else first pinned. Another window starts empty.
-    func showFirst(isOnlyWindow: Bool) {
-        if isOnlyWindow, let first = state.firstTabID(in: selectedSpaceID) {
-            select(first)
-        } else {
-            openCommandBar(.newTab)
-        }
+    /// Oa's own, for the window a launch opens with none to restore: first unpinned, else first pinned. Any other
+    /// new window starts with nothing selected, as Arc's.
+    func showFirst() {
+        if let first = state.firstTabID(in: selectedSpaceID) { select(first) } else { openCommandBar(.newTab) }
     }
 
     /// As Arc's Site Controls: read when it opens and after each change, for the page's site in its tab's profile;
