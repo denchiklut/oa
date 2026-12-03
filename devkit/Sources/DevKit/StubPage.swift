@@ -20,6 +20,7 @@ final class StubPage: Page, MediaSession {
     let fullscreenOrigin: String? = nil
     func exitFullscreen() {}
     private(set) var rootBackgroundColor: NSColor?
+    let isReadyToDisplay = true
     private(set) var navigationResult: NavigationResult?
     var securityLevel: SecurityLevel {
         switch url?.scheme {

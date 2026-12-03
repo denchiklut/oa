@@ -691,6 +691,8 @@ public protocol Page: AnyObject, Observable {
     /// The page's root background colour from its compositor frames, as ADK's `rootBackgroundColor`: nil until the
     /// first frame, then kept across navigations and crashes.
     var rootBackgroundColor: NSColor? { get }
+    /// As ADK's `isReadyToDisplay`: the page has a frame to show, from its renderer's first one on.
+    var isReadyToDisplay: Bool { get }
     /// Nil from a navigation's start until its document loads or fails, as Arc's ADK reports it.
     var navigationResult: NavigationResult? { get }
     /// While the page captures from them, as ADK's media session state reports.

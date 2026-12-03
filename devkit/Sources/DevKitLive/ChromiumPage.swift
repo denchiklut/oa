@@ -18,6 +18,7 @@ final class ChromiumPage: Page, MediaSession {
     private(set) var securityLevel = SecurityLevel.neutral
     private(set) var fullscreenOrigin: String?
     private(set) var rootBackgroundColor: NSColor?
+    private(set) var isReadyToDisplay = false
     private(set) var navigationResult: NavigationResult?
     private(set) var isCameraOn = false
     private(set) var isMicrophoneOn = false
@@ -172,6 +173,7 @@ final class ChromiumPage: Page, MediaSession {
         if fullscreenOrigin != origin { fullscreenOrigin = origin }
         let background = page.rootBackgroundColor
         if background != rootBackgroundColor { rootBackgroundColor = background }
+        if page.isReadyToDisplay != isReadyToDisplay { isReadyToDisplay = page.isReadyToDisplay }
         let result = NavigationResult(core: page.navigationResult)
         if result != navigationResult { navigationResult = result }
         if page.isCameraOn != isCameraOn { isCameraOn = page.isCameraOn }
