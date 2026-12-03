@@ -1,12 +1,12 @@
 # Downloads
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 Chromium downloads the files, as it does in Arc: its own delegate picks the
 name and folder, writes the `.crdownload` file and renames it, quarantines the
 result, keeps the history per profile, asks before a site downloads several
-files at once through the permission prompt, and badges the Dock icon. Oa adds
+files at once through the permission prompt, and badges the Dock icon. Ody adds
 nothing to that path and replaces none of it. What it adds is the list.
 
 Core has one downloads object per profile, as ArcCore has per browser context:
@@ -38,7 +38,7 @@ which run for fifteen seconds and leave a small text file in a temporary folder.
 
 The sidebar's bottom row starts with the Library button, left of the Spaces.
 While downloads run it carries a white disc with a blue arrow and one ring for
-all of them, as Arc's does; its symbol is Oa's own. Hovering it shows Arc's
+all of them, as Arc's does; its symbol is Ody's own. Hovering it shows Arc's
 flyout with the four most recent items from the enabled sources. The newest is
 at the bottom. Finished downloads show a Quick Look thumbnail or file icon,
 name and age. A running download shows its own progress ring, "32.6/94.4 MB ·
@@ -47,8 +47,8 @@ name and age. A running download shows its own progress ring, "32.6/94.4 MB ·
 finished row drags out as a file.
 
 Right-click or Control-click the Library button to choose which sources appear in
-the flyout. Oa only includes captures saved to its Library and downloads started
-in Oa, wherever the download is saved. Both sources start enabled. The selection
+the flyout. Ody only includes captures saved to its Library and downloads started
+in Ody, wherever the download is saved. Both sources start enabled. The selection
 applies across windows and persists across launches.
 Right-click a saved capture to copy the image, send it via iMessage or AirDrop,
 or delete it. Captures saved with a full source URL also offer Open Source URL
@@ -83,16 +83,16 @@ compact view, 16 pt in, over Arc's body: the file at a fifth of the panel,
 blurred and scaled up seven times over black, so it takes the file's colours
 in light and dark alike. Its 46 pt strip has close, previous and next, the name
 and age, a menu with Send via iMessage, AirDrop and Show in Finder, and
-"Open in ‹App›", on a system material, Oa's own: Arc's is unknown. A click on a running row makes
+"Open in ‹App›", on a system material, Ody's own: Arc's is unknown. A click on a running row makes
 it open in its app when it finishes, as in Arc. A row's "…" button and its
 context menu have Arc's items: Open ‹Kind›, Copy ‹Kind›, Show in Finder, Cancel
-Download while it runs, Hide from Oa, and Move to Trash once it is finished;
+Download while it runs, Hide from Ody, and Move to Trash once it is finished;
 ‹Kind› falls back to the file's extension. A cancelled or failed row keeps the
 first three disabled. Hide removes the row and Chromium's record and leaves the
 file; Move to Trash removes all three. Copy puts the file on the pasteboard as
 Finder does; what else Arc puts there is unknown. The flyout's rows have Arc's
 shorter menus: Cancel Download for a running one; Copy, Send via iMessage,
-AirDrop, Open in ‹App›, Show in Finder, Hide from Oa and Move to Trash for a
+AirDrop, Open in ‹App›, Show in Finder, Hide from Ody and Move to Trash for a
 finished one; none for a cancelled or failed one. No pause, resume or retry
 anywhere, as in Arc, though the engine can.
 
@@ -100,11 +100,11 @@ anywhere, as in Arc, though the engine can.
 
 Quitting with downloads running asks first, with Arc's words: "Downloads in
 progress", "There are downloads in progress. Closing the application will
-cancel them.", Close Oa on Return and Keep browsing on Esc. It comes after the
-"Quit Oa?" warning when that is on and alone when it is off, and before any
-page's "Leave site?". Arc draws its own panel over the key window; Oa's is a
+cancel them.", Close Ody on Return and Keep browsing on Esc. It comes after the
+"Quit Ody?" warning when that is on and alone when it is off, and before any
+page's "Leave site?". Arc draws its own panel over the key window; Ody's is a
 sheet there. Closing a window never asks, and its downloads keep running. On
-Close Oa, Chromium cancels the downloads and deletes their partial files, Oa's
+Close Ody, Chromium cancels the downloads and deletes their partial files, Ody's
 own: Arc leaves the `.crdownload` file behind.
 
 ## Where files go

@@ -1,10 +1,10 @@
-#ifndef OA_PUBLIC_DEVTOOLS_H_
-#define OA_PUBLIC_DEVTOOLS_H_
+#ifndef ODY_PUBLIC_DEVTOOLS_H_
+#define ODY_PUBLIC_DEVTOOLS_H_
 
 #include <functional>
 #include <string>
 
-namespace oa {
+namespace ody {
 
 // A page's DevTools, as ArcCore's ArcWebContentsDevTools: Chrome's own
 // frontend, which the app shows beside the page or in a window of its own.
@@ -50,6 +50,6 @@ class DevTools {
   virtual void CurrentPanel(PanelCallback callback) = 0;
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_DEVTOOLS_H_
+#endif  // ODY_PUBLIC_DEVTOOLS_H_

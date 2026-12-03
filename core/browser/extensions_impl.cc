@@ -1,4 +1,4 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
 #include <utility>
@@ -23,10 +23,10 @@
 #include "extensions/common/extension.h"
 #include "extensions/common/extension_set.h"
 #include "extensions/common/manifest_handlers/description_info.h"
-#include "oa/browser/profile_services.h"
-#include "oa/public/extensions.h"
+#include "ody/browser/profile_services.h"
+#include "ody/public/extensions.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 constexpr char kJsonFormatterId[] = "bcjindcccaagfpapjjmafapmmgkkhgoa";
@@ -58,7 +58,7 @@ class JsonFormatterInstaller : public extensions::WebstoreInstallWithPrompt {
   }
 };
 
-// Oa's own: what chrome://extensions lists. Arc's filter isn't traced; its
+// Ody's own: what chrome://extensions lists. Arc's filter isn't traced; its
 // menu leaves out the component extensions, as this does.
 bool IsListed(const extensions::Extension* extension) {
   return extensions::ui_util::ShouldDisplayInExtensionSettings(*extension);
@@ -234,4 +234,4 @@ std::unique_ptr<Extensions> ObserveExtensions(const std::string& profile_id,
   return std::make_unique<ExtensionsImpl>(profile_id, observer);
 }
 
-}  // namespace oa
+}  // namespace ody

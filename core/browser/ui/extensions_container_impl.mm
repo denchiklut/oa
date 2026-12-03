@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/extensions_container_impl.h"
+#include "ody/browser/ui/extensions_container_impl.h"
 
 #import <AppKit/AppKit.h>
 
@@ -25,9 +25,9 @@
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
-#include "oa/browser/image_handle.h"
-#include "oa/browser/window_browser.h"
-#include "oa/public/browser.h"
+#include "ody/browser/image_handle.h"
+#include "ody/browser/window_browser.h"
+#include "ody/public/browser.h"
 #include "ui/base/cocoa/menu_utils.h"
 #include "ui/base/models/image_model.h"
 #include "ui/gfx/geometry/size.h"
@@ -37,7 +37,7 @@
 #include "ui/menus/cocoa/menu_controller.h"
 #include "ui/menus/simple_menu_model.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 // As ArcCore: 32 pt matching ExtensionAction::ActionIconSize() so there is no
@@ -159,7 +159,7 @@ class ExtensionsContainerImpl::Popup : public extensions::ExtensionView,
   void SizeFromPage(content::RenderFrameHost* frame_host) {
     if (frame_host == host_->host_contents()->GetPrimaryMainFrame() &&
         frame_host->IsRenderFrameLive() && frame_host->GetView()) {
-      // Oa's own: Chrome's limits. Arc's are unknown.
+      // Ody's own: Chrome's limits. Arc's are unknown.
       frame_host->GetView()->EnableAutoResize(
           extensions::kExtensionPopupMinSize,
           extensions::kExtensionPopupMaxSize);
@@ -265,7 +265,7 @@ void ExtensionsContainerImpl::ShowContextMenu(const std::string& id) {
   const std::optional<size_t> uninstall =
       items->GetIndexOfCommandId(Menu::UNINSTALL);
   if (uninstall) {
-    items->SetLabel(*uninstall, u"Remove from Oa");
+    items->SetLabel(*uninstall, u"Remove from Ody");
   }
   if (pin) {
     items->InsertItemAt(uninstall ? *uninstall + 1 : *pin,
@@ -332,7 +332,7 @@ void ExtensionsContainerImpl::SendActions() {
     named.emplace_back(base::i18n::ToLower(action->GetActionName()),
                        std::move(item));
   }
-  // Oa's own: by name, as Chrome's extensions menu lists them. Arc's order
+  // Ody's own: by name, as Chrome's extensions menu lists them. Arc's order
   // isn't known.
   std::ranges::stable_sort(named, {},
                            [](const auto& entry) { return entry.first; });
@@ -449,4 +449,4 @@ void ExtensionsContainerImpl::ShowPopup(
   popup_->Load();
 }
 
-}  // namespace oa
+}  // namespace ody

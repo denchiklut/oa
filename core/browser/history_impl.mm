@@ -1,4 +1,4 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
 #import <AppKit/AppKit.h>
@@ -17,12 +17,12 @@
 #include "components/history/core/browser/history_service.h"
 #include "components/history/core/browser/history_types.h"
 #include "components/keyed_service/core/service_access_type.h"
-#include "oa/browser/profile_services.h"
-#include "oa/public/history.h"
+#include "ody/browser/profile_services.h"
+#include "ody/public/history.h"
 #include "ui/gfx/image/image.h"
 #include "url/gurl.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 // Never destroyed: a query whose profile went away is dropped by its service.
@@ -106,4 +106,4 @@ void GetFaviconForPage(const std::string& profile_id,
           GURL(page_url), std::move(completion)));
 }
 
-}  // namespace oa
+}  // namespace ody

@@ -1,6 +1,6 @@
 # Command bar and history
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 One bar types every address and search, as in Arc. ⌘T, ⌘L, a click on the
@@ -16,7 +16,7 @@ the theme behind tints it. Titles are black or white at 80%, "Switch to Tab" at
 33% and the prompt at about half. Only the chosen row takes the theme: it is
 filled with the palette's `focus` under white text, its favicon on a white
 tile and its arrow in `focus` on another. Whether Arc blurs what lies behind
-the card isn't known; Oa doesn't.
+the card isn't known; Ody doesn't.
 
 - **⌘T** opens it empty and makes no tab: Return makes one, at the top of the
   Space's unpinned tabs, and selects it. The sidebar's New Tab row is
@@ -28,7 +28,7 @@ the card isn't known; Oa doesn't.
 A JavaScript dialog that arrives while the bar is open is drawn over it and
 takes the keys, as Arc's bar opens behind a dialog; the bar has them back when
 the dialog is answered. ⌘T itself waits while a dialog is up, as the window's
-other commands do in Oa. Oa's own: the bar closes when the window's selected
+other commands do in Ody. Ody's own: the bar closes when the window's selected
 tab or Space changes under it, as with ⌘W or ⌘Y, so it never acts on a tab it
 wasn't opened for.
 
@@ -52,7 +52,7 @@ DevKit keeps the kinds ADK keeps: typed URL and search, history, past searches,
 search and navigation suggestions and other engines. Chromium's open-tab,
 bookmark and calculator matches are dropped; Arc never shows them.
 
-Open tabs come from Oa's sidebar instead, as Arc's sidebar gives them, only
+Open tabs come from Ody's sidebar instead, as Arc's sidebar gives them, only
 when the bar makes a new tab, and never the selected tab. A tab needs an
 address, its live page's or else its saved one; its title doesn't matter.
 
@@ -63,7 +63,7 @@ address, its live page's or else its saved one; its title doesn't matter.
 - **With nothing typed**, as Arc's null state: the profile's Favorites and the
   tabs of all its Spaces, at most four rows and one for an address. They are
   the only rows; Arc fills up to five with most visited sites and its
-  onboarding links, which Oa doesn't have.
+  onboarding links, which Ody doesn't have.
 
 Each row is one line: the icon, the title, then "— host/path" for a page,
 "Switch to Tab ➜" for a tab, or the shortcut chip on the right for a command. A
@@ -108,12 +108,12 @@ window stamps a tab it shows by a selection, a Space switch included, and each
 minute the one it is showing unless the window is fully hidden; the tab itself
 is stamped with it. A pinned tab that is closed loses when it was made.
 
-Oa's own here, because Arc's isn't known or its sources are missing:
+Ody's own here, because Arc's isn't known or its sources are missing:
 
 - the tab that takes a closed tab's place isn't stamped until the minute
   passes: Arc's code reads as if it were, and Arc's bar showed it wasn't;
 - a tab moved or dropped into a window isn't dated as made there, and a tab
-  never selected comes last: Oa's tabs have no creation date;
+  never selected comes last: Ody's tabs have no creation date;
 - the dates are restored with the window and dropped when their tab is gone;
 - the arrow beside a Space's name.
 
@@ -143,23 +143,23 @@ After the sort, as Arc does:
 
 The list ends at 15 rows, the limit Arc's bar gives ASE2.
 
-Oa's own, because Arc's isn't known:
+Ody's own, because Arc's isn't known:
 
 - the text matcher (prefix, word start, inside a word);
 - two boosts are narrower than ASE2's code reads, to match the orders Arc
   showed: the typed search gets no search boost, and a navigation suggestion
   none for its bare host;
 - the place a picked row is promoted to, the top;
-- the features Oa has no source for, such as most-visited rank, site engagement
+- the features Ody has no source for, such as most-visited rank, site engagement
   and global site rank, keep ASE2's defaults, which is how Arc ranks a query
   without them.
 
-ASE2 can also keep the current page off the top; in Arc it stayed first, so Oa
+ASE2 can also keep the current page off the top; in Arc it stayed first, so Ody
 leaves that out. A tab's recency is when it was last selected, as Arc's.
 Chromium records a page's last visit only to the hour.
 
 The picks are kept per profile in `command-bar.json` in the data directory, as
-Arc keeps them. Oa's own: picks older than 24 hours no longer count and are
+Arc keeps them. Ody's own: picks older than 24 hours no longer count and are
 dropped, and so are the picks of a profile that is gone.
 
 ## Typing and Return
@@ -170,14 +170,14 @@ dropped, and so are the picks of a profile that is gone.
   uses the visible text. A later completion can refresh the field only if the
   selection reaches its end.
 - **Arrows** move the selection and fill the field: a search with its untyped
-  rest selected, a page with its URL, a tab with what was typed. Oa's own: the
+  rest selected, a page with its URL, a tab with what was typed. Ody's own: the
   highlight stays on its row when a later answer re-ranks the list.
 - **Return** opens the selected row once Chromium has answered what is typed.
   A tab is switched to, with no new tab and no reload. ⌘Return opens a new tab
   in the background, ⇧Return is plain Return. From ⌘L, ⌘Return doing the same
-  is Oa's own; Arc's wasn't tested. ⌥Return from ⌘T opens the row in a
+  is Ody's own; Arc's wasn't tested. ⌥Return from ⌘T opens the row in a
   [split](../split-view/README.md) beside the current tab, as Arc's does; from
-  ⌘L it is plain Return, Oa's own.
+  ⌘L it is plain Return, Ody's own.
 - **⇧⌦** deletes a past search; a page from history stays, as in Arc.
 
 ## Search and history
@@ -195,9 +195,9 @@ removes it from the bar too.
 
 ## Site Search
 
-As Arc, Oa adds Arc's 19 popular site searches (YouTube, Wikipedia, GitHub,
+As Arc, Ody adds Arc's 19 popular site searches (YouTube, Wikipedia, GitHub,
 Google Drive and the rest) to Chromium's search engines with their colours:
-once for every profile the first time Oa runs, and to each profile made after.
+once for every profile the first time Ody runs, and to each profile made after.
 A removed one stays gone. They are edited on Chromium's search engines page.
 
 When what is typed starts an engine's keyword ("you", "YouTube",

@@ -1,4 +1,4 @@
-#include "oa/browser/ui/javascript_dialog_impl.h"
+#include "ody/browser/ui/javascript_dialog_impl.h"
 
 #include <utility>
 
@@ -10,9 +10,9 @@
 #include "components/javascript_dialogs/app_modal_dialog_manager.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_delegate.h"
-#include "oa/browser/page_impl.h"
+#include "ody/browser/page_impl.h"
 
-namespace oa {
+namespace ody {
 
 namespace {
 
@@ -204,4 +204,4 @@ bool AppModalDialogImpl::IsShowing() const {
   return showing_;
 }
 
-}  // namespace oa
+}  // namespace ody

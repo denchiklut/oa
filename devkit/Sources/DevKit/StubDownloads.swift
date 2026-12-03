@@ -16,7 +16,7 @@ final class StubDownloads: Downloads {
 
     func start(from page: any Page, failing: Bool) {
         Self.count += 1
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("OaStubDownloads")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("OdyStubDownloads")
         let id = UUID().uuidString
         let download = Download(
             id: id, status: .inProgress, totalBytes: Self.size,

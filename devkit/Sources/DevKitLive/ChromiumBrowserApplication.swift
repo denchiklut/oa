@@ -3,7 +3,7 @@ import Darwin
 import DevKit
 import Foundation
 
-/// The live engine: Chromium through OaCore inside the app bundle's framework. Chromium's run loop drives AppKit.
+/// The live engine: Chromium through OdyCore inside the app bundle's framework. Chromium's run loop drives AppKit.
 @MainActor
 public final class ChromiumBrowserApplication: BrowserApplication {
     private let main: CoreMain
@@ -34,11 +34,11 @@ public final class ChromiumBrowserApplication: BrowserApplication {
             FileManager.default.fileExists(atPath: path)
         else { return nil }
         guard let library = dlopen(path, RTLD_LAZY | RTLD_LOCAL | RTLD_FIRST) else {
-            FileHandle.standardError.write(Data("oa: dlopen \(path): \(String(cString: dlerror()))\n".utf8))
+            FileHandle.standardError.write(Data("ody: dlopen \(path): \(String(cString: dlerror()))\n".utf8))
             return nil
         }
-        guard let symbol = dlsym(library, "OACoreMain") else {
-            FileHandle.standardError.write(Data("oa: the framework has no OACoreMain\n".utf8))
+        guard let symbol = dlsym(library, "ODYCoreMain") else {
+            FileHandle.standardError.write(Data("ody: the framework has no ODYCoreMain\n".utf8))
             return nil
         }
         return ChromiumBrowserApplication(

@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/web_dialog_impl.h"
+#include "ody/browser/ui/web_dialog_impl.h"
 
 #import <AppKit/AppKit.h>
 
@@ -21,7 +21,7 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_delegate.h"
 #include "content/public/common/referrer.h"
-#include "oa/browser/page_impl.h"
+#include "ody/browser/page_impl.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "third_party/blink/public/common/renderer_preferences/renderer_preferences.h"
 #include "ui/base/page_transition_types.h"
@@ -29,7 +29,7 @@
 #include "ui/gfx/geometry/size.h"
 #include "ui/web_dialogs/web_dialog_delegate.h"
 
-namespace oa {
+namespace ody {
 
 namespace {
 
@@ -177,7 +177,7 @@ bool WebDialogImpl::HandleKeyboardEvent(
   return initiator->GetDelegate()->HandleKeyboardEvent(initiator, event);
 }
 
-// Oa's own: ArcCore's observer does nothing here, and Arc, as seen, leaves
+// Ody's own: ArcCore's observer does nothing here, and Arc, as seen, leaves
 // an empty sheet over the window of a tab closed under its dialog, which only
 // the window's close button gets past. A page that navigates away closes its
 // print preview in Chrome's own code, as seen in Arc too.
@@ -185,7 +185,7 @@ void WebDialogImpl::WebContentsDestroyed() {
   Close();
 }
 
-}  // namespace oa
+}  // namespace ody
 
 // As ArcCore's arc/browser/ui/constrained_web_dialog_ui.cc, in place of
 // Chrome's Views dialog.
@@ -193,8 +193,8 @@ ConstrainedWebDialogDelegate* ShowConstrainedWebDialog(
     content::BrowserContext* browser_context,
     std::unique_ptr<ui::WebDialogDelegate> delegate,
     content::WebContents* overshadowed) {
-  auto* dialog =
-      new oa::WebDialogImpl(browser_context, std::move(delegate), overshadowed);
+  auto* dialog = new ody::WebDialogImpl(browser_context, std::move(delegate),
+                                        overshadowed);
   dialog->Show();
   return dialog;
 }

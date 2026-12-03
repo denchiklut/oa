@@ -1,5 +1,5 @@
-#ifndef OA_BROWSER_WINDOW_BROWSER_H_
-#define OA_BROWSER_WINDOW_BROWSER_H_
+#ifndef ODY_BROWSER_WINDOW_BROWSER_H_
+#define ODY_BROWSER_WINDOW_BROWSER_H_
 
 #include <functional>
 #include <memory>
@@ -9,7 +9,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
-#include "oa/public/browser.h"
+#include "ody/public/browser.h"
 #include "ui/gfx/native_ui_types.h"
 
 class BrowserWindowInterface;
@@ -23,12 +23,12 @@ namespace tabs {
 class TabModel;
 }
 
-namespace oa {
+namespace ody {
 
 class ExtensionsContainerImpl;
 class PageImpl;
 
-// One Oa window's //chrome Browser in one profile. Owned by its
+// One Ody window's //chrome Browser in one profile. Owned by its
 // BrowserWindowImpl, so it lives exactly as long as the Browser.
 class WindowBrowser : public TabStripModelObserver {
  public:
@@ -110,6 +110,6 @@ class WindowBrowser : public TabStripModelObserver {
   base::WeakPtrFactory<WindowBrowser> weak_factory_{this};
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_WINDOW_BROWSER_H_
+#endif  // ODY_BROWSER_WINDOW_BROWSER_H_

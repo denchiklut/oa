@@ -157,7 +157,7 @@ public final class TopBarColorClient {
         }
     }
 
-    /// Oa's own, as Arc's triggers aren't decoded: a tracked page is sampled 200 ms after a document finishes
+    /// Ody's own, as Arc's triggers aren't decoded: a tracked page is sampled 200 ms after a document finishes
     /// loading and 1 s after a navigation within one, near the delays measured in Arc. A document's load is known by
     /// the page loading when the navigation starts.
     private func watch(_ page: any Page, loadsDocument: Bool) {
@@ -191,7 +191,7 @@ public final class TopBarColorClient {
         return String(hash)
     }
 
-    /// Oa's own moment, as Arc's isn't known: once, 2 s after a colour is cached.
+    /// Ody's own moment, as Arc's isn't known: once, 2 s after a colour is cached.
     private func scheduleSave() {
         guard pendingSave == nil else { return }
         pendingSave = Task { [weak self] in

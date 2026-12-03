@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_PUBLIC_HISTORY_H_
-#define OA_PUBLIC_HISTORY_H_
+#ifndef ODY_PUBLIC_HISTORY_H_
+#define ODY_PUBLIC_HISTORY_H_
 
 #include <functional>
 #include <string>
@@ -11,7 +11,7 @@
 // A profile's history and stored favicons, as ADK reaches them through
 // ArcCore's history service and favicon provider. No Chromium headers here.
 
-namespace oa {
+namespace ody {
 
 struct HistoryEntry {
   std::string url;
@@ -35,6 +35,6 @@ void GetFaviconForPage(const std::string& profile_id,
                        const std::string& page_url,
                        std::function<void(void* ns_image)> completion);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_HISTORY_H_
+#endif  // ODY_PUBLIC_HISTORY_H_

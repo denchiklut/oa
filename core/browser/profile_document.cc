@@ -1,5 +1,5 @@
-// Copyright 2026 The Oa Authors
-#include "oa/public/profile_document.h"
+// Copyright 2026 The Ody Authors
+#include "ody/public/profile_document.h"
 
 #include <memory>
 #include <utility>
@@ -11,14 +11,14 @@
 #include "net/cookies/site_for_cookies.h"
 #include "net/http/http_response_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
-#include "oa/browser/profile_services.h"
+#include "ody/browser/profile_services.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "services/network/public/cpp/simple_url_loader.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "url/gurl.h"
 
-namespace oa {
+namespace ody {
 
 void LoadProfileDocument(
     const std::string& profile_id,
@@ -34,9 +34,9 @@ void LoadProfileDocument(
               return;
             }
             constexpr auto annotation =
-                net::DefineNetworkTrafficAnnotation("oa_sidebar_document", R"(
+                net::DefineNetworkTrafficAnnotation("ody_sidebar_document", R"(
             semantics {
-              sender: "Oa Sidebar"
+              sender: "Ody Sidebar"
               description: "Reads GitHub pull requests for Live Folders or Gmail unread feeds for sidebar previews."
               trigger: "Showing or refreshing an enabled Live Folder or Gmail preview or Favorite."
               data: "The requested dashboard or inbox URL and the profile's session cookies for the destination."
@@ -82,4 +82,4 @@ void LoadProfileDocument(
           GURL(url), std::move(done)));
 }
 
-}  // namespace oa
+}  // namespace ody

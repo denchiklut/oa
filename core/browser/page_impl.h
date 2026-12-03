@@ -1,5 +1,5 @@
-#ifndef OA_BROWSER_PAGE_IMPL_H_
-#define OA_BROWSER_PAGE_IMPL_H_
+#ifndef ODY_BROWSER_PAGE_IMPL_H_
+#define ODY_BROWSER_PAGE_IMPL_H_
 
 #include <functional>
 #include <memory>
@@ -23,8 +23,8 @@
 #include "content/public/browser/render_widget_host_observer.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "mojo/public/cpp/bindings/receiver.h"
-#include "oa/browser/forwarding_web_contents_delegate.h"
-#include "oa/public/page.h"
+#include "ody/browser/forwarding_web_contents_delegate.h"
+#include "ody/public/page.h"
 #include "services/media_session/public/mojom/media_session.mojom.h"
 #include "third_party/skia/include/core/SkColor.h"
 
@@ -38,7 +38,7 @@ namespace content {
 class WebContents;
 }  // namespace content
 
-namespace oa {
+namespace ody {
 
 class DevToolsImpl;
 class WindowBrowser;
@@ -348,6 +348,6 @@ class PageImpl : public Page,
   base::WeakPtrFactory<PageImpl> weak_factory_{this};
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_PAGE_IMPL_H_
+#endif  // ODY_BROWSER_PAGE_IMPL_H_

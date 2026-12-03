@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_BROWSER_UI_SIDE_PANEL_UI_IMPL_H_
-#define OA_BROWSER_UI_SIDE_PANEL_UI_IMPL_H_
+#ifndef ODY_BROWSER_UI_SIDE_PANEL_UI_IMPL_H_
+#define ODY_BROWSER_UI_SIDE_PANEL_UI_IMPL_H_
 
 #include <optional>
 
@@ -12,7 +12,7 @@
 
 class BrowserWindowInterface;
 
-namespace oa {
+namespace ody {
 
 // The side panel Chrome's tab features expect every Browser to have. Chrome's
 // own comes with its views, and some tab features CHECK for one, for example
@@ -60,6 +60,6 @@ class SidePanelUIImpl : public SidePanelUI {
   ui::ScopedUnownedUserData<SidePanelUI> scoped_unowned_user_data_;
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_UI_SIDE_PANEL_UI_IMPL_H_
+#endif  // ODY_BROWSER_UI_SIDE_PANEL_UI_IMPL_H_

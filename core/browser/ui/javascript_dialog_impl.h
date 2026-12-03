@@ -1,5 +1,5 @@
-#ifndef OA_BROWSER_UI_JAVASCRIPT_DIALOG_IMPL_H_
-#define OA_BROWSER_UI_JAVASCRIPT_DIALOG_IMPL_H_
+#ifndef ODY_BROWSER_UI_JAVASCRIPT_DIALOG_IMPL_H_
+#define ODY_BROWSER_UI_JAVASCRIPT_DIALOG_IMPL_H_
 
 #include <memory>
 #include <string>
@@ -10,13 +10,13 @@
 #include "components/javascript_dialogs/app_modal_dialog_view.h"
 #include "components/javascript_dialogs/tab_modal_dialog_view.h"
 #include "content/public/browser/javascript_dialog_manager.h"
-#include "oa/public/page.h"
+#include "ody/public/page.h"
 
 namespace content {
 class WebContents;
 }
 
-namespace oa {
+namespace ody {
 
 class PageImpl;
 
@@ -92,6 +92,6 @@ class AppModalDialogImpl : public javascript_dialogs::AppModalDialogView {
   base::WeakPtrFactory<AppModalDialogImpl> weak_factory_{this};
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_UI_JAVASCRIPT_DIALOG_IMPL_H_
+#endif  // ODY_BROWSER_UI_JAVASCRIPT_DIALOG_IMPL_H_

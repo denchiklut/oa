@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_BROWSER_UI_SAD_TAB_IMPL_H_
-#define OA_BROWSER_UI_SAD_TAB_IMPL_H_
+#ifndef ODY_BROWSER_UI_SAD_TAB_IMPL_H_
+#define ODY_BROWSER_UI_SAD_TAB_IMPL_H_
 
 #include <memory>
 
@@ -12,7 +12,7 @@ namespace content {
 class WebContents;
 }
 
-namespace oa {
+namespace ody {
 
 // The sad tab of a page whose renderer is gone, in place of Chrome's, which
 // needs a BrowserView. It draws nothing: the app shows its own crashed page
@@ -33,6 +33,6 @@ class SadTabImpl : public SadTab {
                                         SadTabKind kind);
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_UI_SAD_TAB_IMPL_H_
+#endif  // ODY_BROWSER_UI_SAD_TAB_IMPL_H_

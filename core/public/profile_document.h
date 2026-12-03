@@ -1,14 +1,14 @@
-// Copyright 2026 The Oa Authors
-#ifndef OA_PUBLIC_PROFILE_DOCUMENT_H_
-#define OA_PUBLIC_PROFILE_DOCUMENT_H_
+// Copyright 2026 The Ody Authors
+#ifndef ODY_PUBLIC_PROFILE_DOCUMENT_H_
+#define ODY_PUBLIC_PROFILE_DOCUMENT_H_
 
 #include <functional>
 #include <optional>
 #include <string>
 
-#include "oa/public/profiles.h"
+#include "ody/public/profiles.h"
 
-namespace oa {
+namespace ody {
 
 void LoadProfileDocument(
     const std::string& profile_id,
@@ -16,6 +16,6 @@ void LoadProfileDocument(
     const std::string& url,
     std::function<void(std::string, int, std::optional<std::string>)> done);
 
-}  // namespace oa
+}  // namespace ody
 
 #endif

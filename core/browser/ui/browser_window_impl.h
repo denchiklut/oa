@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_BROWSER_UI_BROWSER_WINDOW_IMPL_H_
-#define OA_BROWSER_UI_BROWSER_WINDOW_IMPL_H_
+#ifndef ODY_BROWSER_UI_BROWSER_WINDOW_IMPL_H_
+#define ODY_BROWSER_UI_BROWSER_WINDOW_IMPL_H_
 
 #include <memory>
 #include <optional>
@@ -15,7 +15,7 @@
 
 class BrowserWindowInterface;
 
-namespace oa {
+namespace ody {
 
 class SidePanelUIImpl;
 class WindowBrowser;
@@ -41,7 +41,7 @@ class BrowserWindowImpl : public BrowserWindow, public ExclusiveAccessContext {
   BrowserWindowImpl& operator=(const BrowserWindowImpl&) = delete;
 
   BrowserWindowInterface* browser() const { return browser_; }
-  // The Oa window's Browser and strip logic. Never null.
+  // The Ody window's Browser and strip logic. Never null.
   WindowBrowser* window_browser() const { return window_browser_.get(); }
 
   void WindowFullscreenDidChange();
@@ -215,6 +215,6 @@ class BrowserWindowImpl : public BrowserWindow, public ExclusiveAccessContext {
   std::unique_ptr<ModalDialogHost> modal_dialog_host_;
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_UI_BROWSER_WINDOW_IMPL_H_
+#endif  // ODY_BROWSER_UI_BROWSER_WINDOW_IMPL_H_

@@ -1,16 +1,16 @@
-# Arc and Oa feature inventory
+# Arc and Ody feature inventory
 
-The Arc desktop inventory began on **November 7, 2026**. Oa's feature status
+The Arc desktop inventory began on **November 7, 2026**. Ody's feature status
 was reviewed on **November 26, 2026** against the implementation on
-[`main` at `056ecce`](https://github.com/denchiklut/oa/tree/056ecce586ad8021d3657e626e01e449583bac66)
+[`main` at `056ecce`](https://github.com/odybrowser/ody/tree/056ecce586ad8021d3657e626e01e449583bac66)
 and the verification recorded in merged pull requests.
 
 ## How to read this
 
 - **Arc ✅** marks a documented or observed macOS desktop capability.
-- **Oa ✅** marks a feature implemented in Oa and verified on the live Chromium engine.
-- **Text in the Oa column** describes partial support or the extent of the recorded checks.
-- **Oa ☐** means the review found no confirmed implementation for that row.
+- **Ody ✅** marks a feature implemented in Ody and verified on the live Chromium engine.
+- **Text in the Ody column** describes partial support or the extent of the recorded checks.
+- **Ody ☐** means the review found no confirmed implementation for that row.
 - **†** marks a capability described in dated Arc release notes whose continued
   availability is uncertain. The retired table lists explicit removals.
 
@@ -23,12 +23,12 @@ The table records its documented feature set, including older official release
 notes where dedicated help pages are no longer available; it does not certify
 that every online integration still works.
 
-## Oa implementation notes
+## Ody implementation notes
 
 - [Sidebar state](sidebar/README.md)
 - [Sidebar motion](sidebar-motion/README.md)
 - [Peek](peek/README.md)
-- [Little Oa](little-oa/README.md)
+- [Little Ody](little-ody/README.md)
 - [Favorites](favorites/README.md)
 - [Profiles](profiles/README.md)
 - [Saved state and recovery](saved-state/README.md)
@@ -69,7 +69,7 @@ that every online integration still works.
 
 ## Sidebar, tabs and folders
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Vertical sidebar | ✅ | ✅ |
 | Hide/reveal and resize the sidebar | ✅ | ✅ |
@@ -103,17 +103,17 @@ that every online integration still works.
 | Copy folder links as Markdown | ✅ | ☐ |
 
 Restore Last Closed Tab brings back a closed tab or Peek with its history. Reselecting
-a pinned tab after ⌘W leaves the window empty is still open. [Restore verification](https://github.com/denchiklut/oa/pull/89) · [Pinned-tab issue](https://github.com/denchiklut/oa/issues/88)
+a pinned tab after ⌘W leaves the window empty is still open. [Restore verification](https://github.com/odybrowser/ody/pull/89) · [Pinned-tab issue](https://github.com/odybrowser/ody/issues/88)
 
 The tab menu supports rename, duplicate, custom icons and actions on multiple rows.
 A folder can be renamed or dragged to a new position. Its Duplicate command is
-disabled. [Tab menu](https://github.com/denchiklut/oa/pull/153) · [Multi-selection](https://github.com/denchiklut/oa/pull/155) · [Folders](sidebar/README.md#folders)
+disabled. [Tab menu](https://github.com/odybrowser/ody/pull/153) · [Multi-selection](https://github.com/odybrowser/ody/pull/155) · [Folders](sidebar/README.md#folders)
 
 Sources: Arc [2022][arc22], [2023][arc23], [2024–2026][arc24].
 
 ## Spaces, profiles and windows
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Create, rename, reorder and delete Spaces | ✅ | ✅ |
 | Space names and icons | ✅ | ✅ |
@@ -132,16 +132,16 @@ Sources: Arc [2022][arc22], [2023][arc23], [2024–2026][arc24].
 
 With session restoration enabled, a standard window returns to its selected tab
 with its history and session storage. With it disabled, the window returns with
-its command bar open. Incognito and Little Oa windows are excluded from a normal
+its command bar open. Incognito and Little Ody windows are excluded from a normal
 relaunch. A window that returns is on its Space with its tab selected from its
 first frame, and plays Arc's shimmer once, unless it was minimized or full
-screen. [Session restoration](https://github.com/denchiklut/oa/pull/151) · [Blank and incognito windows](https://github.com/denchiklut/oa/pull/164) · [Little Oa](little-oa/README.md#saved-state) · [Window shimmer](https://github.com/denchiklut/oa/pull/216) · [First frame](https://github.com/denchiklut/oa/pull/219)
+screen. [Session restoration](https://github.com/odybrowser/ody/pull/151) · [Blank and incognito windows](https://github.com/odybrowser/ody/pull/164) · [Little Ody](little-ody/README.md#saved-state) · [Window shimmer](https://github.com/odybrowser/ody/pull/216) · [First frame](https://github.com/odybrowser/ody/pull/219)
 
 Sources: Arc [2022][arc22], [2023][arc23], [profile migration guide][arc-migration].
 
 ## Split View
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Multiple pages in a Split View | ✅ | ✅ |
 | Horizontal and vertical splits | ✅ | ✅ |
@@ -156,7 +156,7 @@ Sources: Arc [2022][arc22], [2023][arc23].
 
 ## Command bar, search and shortcuts
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Command bar for addresses and web searches | ✅ | ✅ |
 | Search and switch to open tabs | ✅ | ✅ |
@@ -185,7 +185,7 @@ Air Traffic Control decides **where a link opens**. It is not Peek or an AI
 preview. These rows describe the observed routing controls, not unverified
 matching edge cases or rule-priority semantics.
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Open links from other apps as the default browser | ✅ | ✅ |
 | Air Traffic Control / URL-routing rules | ✅ | ✅ |
@@ -207,7 +207,7 @@ Settings → Links → Air Traffic Control (including operator/destination menus
 
 Little Arc is a separate small browser window, not an overlay or summary card.
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Little Arc / quick browsing window | ✅ | ✅ |
 | Enable/disable opening external links in Little Arc | ✅ | ✅ |
@@ -218,14 +218,14 @@ Little Arc is a separate small browser window, not an overlay or summary card.
 | Multiple simultaneous Little Arc windows † | ✅ | ✅ |
 | Reuse an identical external-link Little Arc window † | ✅ | ✅ |
 | Remember domain-specific profile selection † | ✅ | Host preference checked on the stub |
-| Filter Archive to Little Arc † | ✅ | Little Arc source filter in the Library |
+| Filter Archive to Little Arc † | ✅ | Little Ody source filter in the Library |
 | Show/hide all Little Arc windows from the Dock † | ✅ | Show and Close rows in the Dock menu |
 | Use extensions in Little Arc † | ✅ | ☐ |
 | Optional menu-bar launcher † | ✅ | ☐ |
 
-The Little Oa checks cover external-link reuse, profile switching and moving
-a live page into a Space. The Library gained its Little Arc filter afterwards.
-[Little Oa verification](https://github.com/denchiklut/oa/pull/168) · [Archive search and filters](https://github.com/denchiklut/oa/pull/176)
+The Little Ody checks cover external-link reuse, profile switching and moving
+a live page into a Space. The Library gained its Little Ody filter afterwards.
+[Little Ody verification](https://github.com/odybrowser/ody/pull/168) · [Archive search and filters](https://github.com/odybrowser/ody/pull/176)
 
 Sources: Arc native Settings → Links; [2021][arc21], [2022][arc22],
 [2023][arc23].
@@ -236,7 +236,7 @@ Peek loads an **interactive webpage over the source tab**. For AI hover-link
 summaries, see [5-Second Previews](#arc-max-and-ai); for sidebar hover cards,
 see [sidebar previews](#sidebar-previews-and-integrations).
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Peek interactive webpage overlay | ✅ | ✅ |
 | Cross-site links from Favorites/Pinned tabs open Peek | ✅ | ✅ |
@@ -251,7 +251,7 @@ Sources: Arc native Settings → Links and [2023 release notes][arc23].
 
 ## Page controls and developer tools
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Webpage loading, back/forward, reload and stop | ✅ | ✅ |
 | Force Refresh | ✅ | ✅ |
@@ -285,14 +285,14 @@ Sources: Arc native Settings → Links and [2023 release notes][arc23].
 
 The live checks cover cache-bypassing refresh, find results, zoom levels, print
 preview, the Save Page As dialog and the DevTools element picker. Later checks
-cover video fullscreen and link destinations on hover. [Page commands](https://github.com/denchiklut/oa/pull/163) · [DevTools](https://github.com/denchiklut/oa/pull/164) · [Video fullscreen](https://github.com/denchiklut/oa/pull/183) · [Link hover](https://github.com/denchiklut/oa/pull/184) · [Status text](https://github.com/denchiklut/oa/pull/222)
+cover video fullscreen and link destinations on hover. [Page commands](https://github.com/odybrowser/ody/pull/163) · [DevTools](https://github.com/odybrowser/ody/pull/164) · [Video fullscreen](https://github.com/odybrowser/ody/pull/183) · [Link hover](https://github.com/odybrowser/ody/pull/184) · [Status text](https://github.com/odybrowser/ody/pull/222)
 
 Sources: Arc [2021][arc21], [2022][arc22], [2023][arc23],
 [troubleshooting][arc-troubleshoot].
 
 ## Privacy, security, extensions and browser data
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Ad blocker | ✅ | ✅ |
 | Install and manage Chrome extensions | ✅ | ✅ |
@@ -311,7 +311,7 @@ Sources: Arc [2022][arc22], [2023][arc23], [2024–2026][arc24],
 
 ## Accounts, sync and migration
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Sign in with an existing Arc account / sign out | ✅ | ☐ |
 | Change account name or email | ✅ | ☐ |
@@ -328,7 +328,7 @@ Sources: Arc [account management][arc-account], [account deletion][arc-delete],
 
 ## Downloads and Library
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Downloads manager | ✅ | ✅ |
 | Configure download location per profile | ✅ | ✅ |
@@ -345,7 +345,7 @@ Sources: Arc native Settings → Profiles; [2022][arc22], [2023][arc23],
 
 ## Library, captures, customization and sharing
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Library | ✅ | ✅ |
 | Screenshot of the visible page | ✅ | ☐ |
@@ -386,7 +386,7 @@ Sources: Arc [2021][arc21], [2022][arc22], [2023][arc23], [2024–2026][arc24], 
 These are **hover previews for sidebar items**, separate from Peek and Max.
 The Settings → General → Previews switches below were observed individually.
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | [Folder hover previews (Arc Folders)](sidebar/README.md#folders) | ✅ | ✅ |
 | [Google Calendar hover previews](sidebar/README.md#google-calendar-previews) | ✅ | With a configured Google desktop client |
@@ -409,7 +409,7 @@ Sources: Arc native General → Previews and Profiles settings;
 
 ## Media
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Picture-in-Picture / automatic video mini-player | ✅ | ✅ |
 | Sidebar audio player and media controls | ✅ | ✅ |
@@ -424,7 +424,7 @@ and Arc's native View → Cast menu.
 
 ## Arc Max and AI
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Enable/turn off Max as a whole | ✅ | ☐ |
 | Separate switches for the six Max features | ✅ | ☐ |
@@ -444,7 +444,7 @@ Sources: Arc [2023][arc23], [2024–2026][arc24], [feature FAQ][arc-faq].
 
 ## General and Advanced settings
 
-| Feature | Arc | Oa |
+| Feature | Arc | Ody |
 | --- | :---: | :---: |
 | Manually check for browser updates | ✅ | ☐ |
 | Automatic browser updates | ✅ | ☐ |
@@ -465,11 +465,11 @@ Sources: Arc [2023][arc23], [2024–2026][arc24], [feature FAQ][arc-faq].
 
 The live settings check covered switch persistence, dragging a window from a page
 and opening Chromium settings. Physical trackpad feedback remains unverified.
-[Advanced settings verification](https://github.com/denchiklut/oa/pull/150)
+[Advanced settings verification](https://github.com/odybrowser/ody/pull/150)
 
 The new version banner opens on hover into a card with Automatic Updates and
 Restart and Update. Until there is an updater it appears only from View ▸ Developer ▸
-Simulate Software Update, and its restart relaunches the app. [Update banner](https://github.com/denchiklut/oa/pull/216)
+Simulate Software Update, and its restart relaunches the app. [Update banner](https://github.com/odybrowser/ody/pull/216)
 
 Sources: native Arc General/Advanced settings, [updates][arc-updates],
 [2022][arc22], [2023][arc23], [2024–2026][arc24].
@@ -477,10 +477,10 @@ Sources: native Arc General/Advanced settings, [updates][arc-updates],
 ## Retired Arc features — historical inventory only
 
 These checkmarks mean **Arc had the feature**, not that it still offers it.
-They are not automatically Oa requirements. Easels are not Arc Notes and
+They are not automatically Ody requirements. Easels are not Arc Notes and
 remain in the documented-feature inventory above.
 
-| Historical feature | Arc | Oa | Arc status |
+| Historical feature | Arc | Ody | Arc status |
 | --- | :---: | :---: | --- |
 | Arc Notes | ✅ | ☐ | Deprecated April 18, 2024. |
 | Beta Reader Mode | ✅ | ☐ | Removed June 6, 2024. |
@@ -509,12 +509,12 @@ inspected without changing preferences or routes:
   choice inventory. Account-data pages and Chromium's More Settings were not audited.
 
 Native observation proves a control/menu is present, not that its service works
-or that an Oa counterpart has been assessed. Sources for historical-only additions
+or that an Ody counterpart has been assessed. Sources for historical-only additions
 are marked **†**. Older broad feature-family rows remain documentation-based;
 an unchecked removal search is not proof that they still run.
 
 **The checklist is expanded, not proven exhaustive.** Keep these gaps visible
-rather than inventing Arc checkmarks or treating uncertainty as Oa parity:
+rather than inventing Arc checkmarks or treating uncertainty as Ody parity:
 
 | Candidate / area | What remains to establish |
 | --- | --- |

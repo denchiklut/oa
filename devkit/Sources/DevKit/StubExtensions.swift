@@ -129,7 +129,7 @@ final class StubBrowser: Browser {
         menu.addItem(StubMenuItem(item.name, enabled: false) {})
         menu.addItem(.separator())
         menu.addItem(
-            StubMenuItem("Remove from Oa") { [weak self] in
+            StubMenuItem("Remove from Ody") { [weak self] in
                 guard let self else { return }
                 StubPage.active(in: windowID)?.askToRemove(item)
             })

@@ -2,7 +2,7 @@ import DevKit
 import Foundation
 import Observation
 
-/// A profile's preferences, kept current by OaCore's reports as ADK's are by ArcCore's preferences observer.
+/// A profile's preferences, kept current by OdyCore's reports as ADK's are by ArcCore's preferences observer.
 @MainActor
 @Observable
 final class ChromiumPreferences: BrowserContextPreferences {

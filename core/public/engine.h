@@ -1,5 +1,5 @@
-#ifndef OA_PUBLIC_ENGINE_H_
-#define OA_PUBLIC_ENGINE_H_
+#ifndef ODY_PUBLIC_ENGINE_H_
+#define ODY_PUBLIC_ENGINE_H_
 
 #include <cstdint>
 #include <functional>
@@ -7,10 +7,10 @@
 #include <optional>
 #include <string>
 
-#include "oa/public/page.h"
-#include "oa/public/profiles.h"
+#include "ody/public/page.h"
+#include "ody/public/profiles.h"
 
-namespace oa {
+namespace ody {
 
 using ReadyCallback = void (*)(void* context);
 
@@ -58,6 +58,6 @@ void SaveSessionsForQuit();
 // its windows.
 void ShutDownForQuit(std::function<void()> completion);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_ENGINE_H_
+#endif  // ODY_PUBLIC_ENGINE_H_

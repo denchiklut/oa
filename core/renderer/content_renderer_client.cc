@@ -1,4 +1,4 @@
-#include "oa/renderer/content_renderer_client.h"
+#include "ody/renderer/content_renderer_client.h"
 
 #include <map>
 #include <utility>
@@ -13,9 +13,9 @@
 #include "content/public/renderer/render_thread_observer.h"
 #include "mojo/public/cpp/bindings/associated_receiver.h"
 #include "mojo/public/cpp/bindings/associated_receiver_set.h"
-#include "oa/common/ad_block_rules.h"
-#include "oa/common/ad_blocker.mojom.h"
-#include "oa/common/page_operations.mojom.h"
+#include "ody/common/ad_block_rules.h"
+#include "ody/common/ad_blocker.mojom.h"
+#include "ody/common/page_operations.mojom.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_registry.h"
 #include "third_party/blink/public/platform/url_loader_throttle_provider.h"
@@ -25,11 +25,11 @@
 #include "third_party/blink/public/web/web_local_frame.h"
 #include "third_party/blink/public/web/web_script_source.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 // As Arc's internal extension: hide Chrome promotion dialogs/banners on the
-// Chrome Web Store and replace "Chrome" with "Oa" in store action buttons.
+// Chrome Web Store and replace "Chrome" with "Ody" in store action buttons.
 constexpr char kWebstoreHost[] = "chromewebstore.google.com";
 constexpr char kWebstoreCSS[] =
     "div[role=\"dialog\"]:has(a[href*=\"google.com/chrome\"]),\n"
@@ -38,7 +38,7 @@ constexpr char kWebstoreCSS[] =
     "  display: none !important;\n"
     "}";
 constexpr char kWebstoreScript[] = R"JS((() => {
-  const brand = 'Oa';
+  const brand = 'Ody';
   const selector = 'div > button > span';
   const rename = (span, observe) => {
     if (span.textContent.includes('Chrome')) {
@@ -76,8 +76,8 @@ constexpr char kWebstoreScript[] = R"JS((() => {
   };
   clean();
   for (const span of document.querySelectorAll(selector)) rename(span, false);
-  if (window.oaWebstoreInjected) return;
-  window.oaWebstoreInjected = true;
+  if (window.odyWebstoreInjected) return;
+  window.odyWebstoreInjected = true;
   const start = () => {
     if (!document.body) return;
     clean();
@@ -305,4 +305,4 @@ class ContentRendererClient : public ChromeContentRendererClient {
 std::unique_ptr<content::ContentRendererClient> CreateRendererClient() {
   return std::make_unique<ContentRendererClient>();
 }
-}  // namespace oa
+}  // namespace ody

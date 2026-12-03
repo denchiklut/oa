@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_BROWSER_SESSION_RESTORATION_H_
-#define OA_BROWSER_SESSION_RESTORATION_H_
+#ifndef ODY_BROWSER_SESSION_RESTORATION_H_
+#define ODY_BROWSER_SESSION_RESTORATION_H_
 
 #include <cstdint>
 #include <optional>
@@ -14,7 +14,7 @@ namespace content {
 class WebContents;
 }
 
-namespace oa {
+namespace ody {
 
 // ADK's SessionRestorationState: while a profile the app asked a Browser of is
 // still to restore its last session, or restoring it, every Browser parks the
@@ -38,6 +38,6 @@ class SessionRestoration {
   static void FinishedRestoringWindows();
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_SESSION_RESTORATION_H_
+#endif  // ODY_BROWSER_SESSION_RESTORATION_H_

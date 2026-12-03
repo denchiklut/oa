@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "Oa",
+    name: "Ody",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "Oa", targets: ["Oa"])],
+    products: [.executable(name: "Ody", targets: ["Ody"])],
     dependencies: [.package(path: "../devkit")],
     targets: [
         .executableTarget(
-            name: "Oa",
+            name: "Ody",
             dependencies: [
                 .product(name: "DevKit", package: "devkit"),
                 .product(name: "DevKitLive", package: "devkit"),

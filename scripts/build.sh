@@ -11,7 +11,7 @@ case "${1:-}" in
     cat <<'HELP'
 Usage: scripts/build.sh [--check]
 
-Download Chromium and its tools on the first run, link core/ as src/oa, apply chromium/patches,
+Download Chromium and its tools on the first run, link core/ as src/ody, apply chromium/patches,
 then build incrementally. --check checks prerequisites without downloading, building or changing files.
 The checkout and build output are stored in .local/chromium inside this repository.
 HELP
@@ -33,14 +33,21 @@ xcodebuild -version >/dev/null 2>&1 ||
 xcrun --sdk macosx --show-sdk-path >/dev/null || die "Xcode's macOS SDK is missing"
 git --version >/dev/null || die "Git is missing"
 
+checkout_marker=.ody-checkout
+checkout_label='Ody Chromium developer checkout'
+synced_revision=.ody-synced-revision
+if [[ -f "$chromium_root/.oa-checkout" ]]; then
+  # Older scripts can still use this checkout. Both versions must take the same lock and record the same upstream pin.
+  checkout_marker=.oa-checkout
+  checkout_label='Oa Chromium developer checkout'
+  synced_revision=.oa-synced-revision
+fi
 if [[ -e "$chromium_root" ]]; then
   [[ -d "$chromium_root" ]] || die "$chromium_root is not a directory"
-  if [[ ! -f "$chromium_root/.oa-checkout" && -n "$(ls -A "$chromium_root")" ]]; then
+  if [[ -f "$chromium_root/$checkout_marker" ]]; then
+    [[ "$(cat "$chromium_root/$checkout_marker")" == "$checkout_label" ]] || die "$chromium_root has an unrecognized checkout marker"
+  elif [[ -n "$(ls -A "$chromium_root")" ]]; then
     die "$chromium_root already contains files from another setup. Move that checkout aside before building with these scripts"
-  fi
-  if [[ -f "$chromium_root/.oa-checkout" ]]; then
-    [[ "$(cat "$chromium_root/.oa-checkout")" == 'Oa Chromium developer checkout' ]] ||
-      die "$chromium_root has an unrecognized checkout marker"
   fi
 fi
 
@@ -53,10 +60,8 @@ fi
 
 mkdir -p "$chromium_root"
 chromium_root="$(cd "$chromium_root" && pwd -P)"
-mkdir "$chromium_root/.oa-build-lock" 2>/dev/null ||
-  die "a build is already running, or an interrupted build left $chromium_root/.oa-build-lock"
-trap 'rmdir "$chromium_root/.oa-build-lock"' EXIT
-printf '%s\n' 'Oa Chromium developer checkout' > "$chromium_root/.oa-checkout"
+lock_checkout
+printf '%s\n' "$checkout_label" > "$chromium_root/$checkout_marker"
 
 if ! xcrun metal --version >/dev/null 2>&1; then
   log "Downloading Xcode's Metal tools"
@@ -72,8 +77,8 @@ cd "$chromium_root"
 
 saved_version=''
 saved_commit=''
-if [[ -f .oa-synced-revision ]]; then
-  read -r saved_version saved_commit < .oa-synced-revision
+if [[ -f "$synced_revision" ]]; then
+  read -r saved_version saved_commit < "$synced_revision"
 fi
 if [[ "$saved_version" != "$version" || ! -d src/.git ]]; then
   if [[ -d src/.git ]]; then
@@ -88,7 +93,7 @@ if [[ "$saved_version" != "$version" || ! -d src/.git ]]; then
   gclient config --managed --name=src https://chromium.googlesource.com/chromium/src.git
   caffeinate -i gclient sync --no-history --revision "src@refs/tags/$version"
   saved_commit="$(git -C src rev-parse HEAD)"
-  printf '%s %s\n' "$version" "$saved_commit" > .oa-synced-revision
+  printf '%s %s\n' "$version" "$saved_commit" > "$synced_revision"
 fi
 
 git -C src merge-base --is-ancestor "$saved_commit" HEAD ||

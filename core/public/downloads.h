@@ -1,21 +1,21 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_PUBLIC_DOWNLOADS_H_
-#define OA_PUBLIC_DOWNLOADS_H_
+#ifndef ODY_PUBLIC_DOWNLOADS_H_
+#define ODY_PUBLIC_DOWNLOADS_H_
 
 #include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "oa/public/profiles.h"
+#include "ody/public/profiles.h"
 
 // A profile's downloads as Chromium runs and remembers them, in the shape of
 // ArcCore's browser context downloads and its download item. No Chromium
 // headers here.
 
-namespace oa {
+namespace ody {
 
 class Page;
 
@@ -93,6 +93,6 @@ std::unique_ptr<Downloads> ObserveDownloads(const std::string& profile_id,
                                             BrowserContextType type,
                                             Downloads::Observer* observer);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_DOWNLOADS_H_
+#endif  // ODY_PUBLIC_DOWNLOADS_H_

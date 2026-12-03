@@ -1,4 +1,4 @@
-#include "oa/browser/page_impl.h"
+#include "ody/browser/page_impl.h"
 
 #import <AppKit/AppKit.h>
 
@@ -55,9 +55,9 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/referrer.h"
 #include "content/public/common/url_constants.h"
-#include "oa/browser/devtools_impl.h"
-#include "oa/browser/profile_services.h"
-#include "oa/browser/window_browser.h"
+#include "ody/browser/devtools_impl.h"
+#include "ody/browser/profile_services.h"
+#include "ody/browser/window_browser.h"
 #include "services/media_session/public/mojom/media_session.mojom.h"
 #include "skia/ext/skia_utils_mac.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
@@ -77,7 +77,7 @@
 #include "ui/gfx/range/range.h"
 #include "url/gurl.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 const void* const kPageMarkerKey = &kPageMarkerKey;
@@ -181,7 +181,7 @@ std::unique_ptr<PageImpl> PageImpl::Restore(WindowBrowser* window_browser,
   content::WebContents* contents =
       &static_cast<sessions::ContentLiveTab*>(tabs->front())->GetWebContents();
   // Chrome hides the view of a tab restored in the background until a
-  // BrowserView shows it; Oa has none.
+  // BrowserView shows it; Ody has none.
   contents->GetNativeView().GetNativeNSView().hidden = NO;
   std::unique_ptr<PageImpl> page(new PageImpl(window_browser, observer));
   page->Adopt(contents);
@@ -1189,7 +1189,7 @@ bool PageImpl::CanEnterFullscreenModeForTab(
 void PageImpl::EnterFullscreenModeForTab(
     content::RenderFrameHost* requesting_frame,
     const blink::mojom::FullscreenOptions& options) {
-  // Oa keeps the window on its current display so AppKit restores its Space on
+  // Ody keeps the window on its current display so AppKit restores its Space on
   // exit.
   auto local_options = options.Clone();
   local_options->display_id = display::kInvalidDisplayId;
@@ -1424,7 +1424,7 @@ void PageImpl::InstallFrameObservers() {
 
 // As ArcCore: the colour arrives with each new metadata, before the frame
 // activates, and is kept until another differs. Only the primary main frame's
-// counts, Oa's own guard: Arc takes every RenderViewHost's.
+// counts, Ody's own guard: Arc takes every RenderViewHost's.
 // static
 void PageImpl::OnFrameMetadata(content::RenderWidgetHost* widget_host,
                                content::WebContents* web_contents,
@@ -1456,7 +1456,7 @@ void PageImpl::RenderFrameHostChanged(content::RenderFrameHost* old_host,
 }
 
 // The acks of the primary main frame's widget are watched for the keys the
-// page consumes. Chromium's own observer, Oa's choice: where ArcCore takes
+// page consumes. Chromium's own observer, Ody's choice: where ArcCore takes
 // its report from isn't known, and Arc too hears nothing from a frame in
 // another process, which has a widget of its own.
 void PageImpl::ObserveMainWidget() {
@@ -1539,4 +1539,4 @@ void PageImpl::NotifyClosed(std::optional<SessionID> session_id) {
   }
 }
 
-}  // namespace oa
+}  // namespace ody

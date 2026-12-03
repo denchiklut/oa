@@ -1,20 +1,20 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_PUBLIC_SITE_SETTINGS_H_
-#define OA_PUBLIC_SITE_SETTINGS_H_
+#ifndef ODY_PUBLIC_SITE_SETTINGS_H_
+#define ODY_PUBLIC_SITE_SETTINGS_H_
 
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
 
-#include "oa/public/profiles.h"
+#include "ody/public/profiles.h"
 
 // A profile's settings for a site, by origin, as Chrome's page info reads them
 // (components/page_info/page_info.cc). No Chromium headers here.
 
-namespace oa {
+namespace ody {
 
 // The settings page info lists on macOS (its kPermissionType[]), in its order.
 // Each is one of Chromium's ContentSettingsType values. The values are this
@@ -104,6 +104,6 @@ void SetSiteSetting(const std::string& profile_id,
                     SiteSettingType type,
                     SiteSettingValue value);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_SITE_SETTINGS_H_
+#endif  // ODY_PUBLIC_SITE_SETTINGS_H_

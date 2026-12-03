@@ -3,7 +3,7 @@ import DevKit
 import Foundation
 import Observation
 
-/// Chromium's extensions for a profile, kept current by OaCore's events as ADK's life cycle manager is by ArcCore's.
+/// Chromium's extensions for a profile, kept current by OdyCore's events as ADK's life cycle manager is by ArcCore's.
 @MainActor
 @Observable
 final class ChromiumExtensions: Extensions {

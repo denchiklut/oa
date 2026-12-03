@@ -1,6 +1,6 @@
 # Picture-in-picture
 
-Oa implementation notes. The [Chromium chapter](../../architecture/chromium/README.md)
+Ody implementation notes. The [Chromium chapter](../../architecture/chromium/README.md)
 describes the broader intended responsibilities.
 
 A video keeps playing in a small floating window when its tab stops being
@@ -18,10 +18,10 @@ The app decides, with Arc's rule in Arc's order, each time the page a window
 shows changes: another tab is selected, a new tab opens over it, the Space is
 switched. A page that moves between windows counts once the move has settled.
 
-Oa's own, by the author's choice: a window that is minimized, or whose app is
+Ody's own, by the author's choice: a window that is minimized, or whose app is
 hidden, shows nothing, so its playing page goes to picture-in-picture, and
-comes back when the window is restored or Oa unhidden. The picture-in-picture
-window stays up while Oa is hidden. Arc opens none in either case, and its
+comes back when the window is restored or Ody unhidden. The picture-in-picture
+window stays up while Ody is hidden. Arc opens none in either case, and its
 window hides with the app.
 
 The app leaves a page's picture-in-picture alone when any of these holds:
@@ -46,7 +46,7 @@ asks the engine to enter or to leave. The window is up within a tenth of a
 second of leaving the tab and gone as fast on return.
 
 The engine can still refuse, and nothing shows then. It refuses a page with no
-media session, and a video that carries `disablepictureinpicture`: Oa
+media session, and a video that carries `disablepictureinpicture`: Ody
 overrides no restriction a page sets. So a clip that has ended, a paused
 video, a muted one and one that opts out all stay in their tabs.
 
@@ -68,7 +68,7 @@ One window for the app. It is Arc's as read from Arc 1.172.2 and 1.175.0:
   JSON Arc writes.
 
 With nothing saved it opens at the main screen's top right, 10 pt in. Arc's
-place for that case is unknown, so this one is Oa's own.
+place for that case is unknown, so this one is Ody's own.
 
 The controls show over a video dimmed by a third while the pointer is over
 the window and has moved 3 pt or more in the last 3 s. Three sit in the
@@ -76,7 +76,7 @@ corners:
 
 | Control | Place | What it does |
 | --- | --- | --- |
-| Back to Tab | top left | Selects the video's tab in its window, which comes to the front with Oa, restored if it was minimized; the video plays on there |
+| Back to Tab | top left | Selects the video's tab in its window, which comes to the front with Ody, restored if it was minimized; the video plays on there |
 | Minimize | top right, first | Ends picture-in-picture and leaves the video playing in its tab, with a mini player in the sidebar. The window opens again only after the page was shown and left |
 | Close | top right, last | Ends picture-in-picture and pauses the video; the selection stays |
 
@@ -117,7 +117,7 @@ button, which a stream and a live video without the page's play and pause
 handlers don't get. Arc's site attributes take controls away for the window's
 life: Twitch has no play button, skips or scrubber; Spotify and Netflix no
 skips or scrubber; Google Meet no Close. Whether Arc hides Close or disables
-it is unknown; Oa hides it.
+it is unknown; Ody hides it.
 
 Left out by the author's choice: the site's name Arc 1.175 draws at the top
 of the controls, and the keys Arc's window takes (←, →, Space).
@@ -145,7 +145,7 @@ handler (`togglemicrophone`, `togglecamera`) and leaves the device alone, and
 it shows what the page declares through its media session: struck through
 once the page says the device is off, dimmed and inert where the page handles
 no toggle. A page that captures only one of the two gets no such card, as in
-Arc. Arc switches this card with a remote flag, on at the time of writing; Oa
+Arc. Arc switches this card with a remote flag, on at the time of writing; Ody
 reads the user default `mediaTrayForRecordingTabsEnabled`, on unless set.
 
 At rest the newest card shows one 33 pt row with the others' edges behind it,
@@ -169,15 +169,15 @@ While a music site plays, notes rise from behind its favicon on the card at
 rest and fade above the card's edge, as Arc's: Bandcamp, Apple Music, YouTube
 Music, NTS, Pandora, SoundCloud, Spotify, Tidal and their subdomains. They
 stop under the pointer, on a pause and with Reduce Motion. The emitter's
-values are Arc's; the two note drawings are Oa's own.
+values are Arc's; the two note drawings are Ody's own.
 
 A title too long for its card can scroll: still for 3 s after the card opens,
 then leftward without a stop, round again after a 32 pt gap, 20 s a round,
 its ends faded. Arc keeps this behind a remote flag that was off at the time
-of writing, so it was read from Arc's binary and not seen in Arc. Oa reads
+of writing, so it was read from Arc's binary and not seen in Arc. Ody reads
 the user default `miniPlayerMarqueeTitleEnabled`, off unless set; the title
 is cut short with an ellipsis otherwise. Starting the 3 s again at each
-opening is Oa's reading of Arc's code.
+opening is Ody's reading of Arc's code.
 
 ## Layers
 

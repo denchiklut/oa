@@ -1,4 +1,4 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
 #include <memory>
@@ -23,11 +23,11 @@
 #include "components/search_engines/template_url_data.h"
 #include "components/search_engines/template_url_service.h"
 #include "components/search_engines/template_url_service_observer.h"
-#include "oa/browser/profile_services.h"
-#include "oa/public/preferences.h"
+#include "ody/browser/profile_services.h"
+#include "ody/public/preferences.h"
 #include "url/gurl.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 SearchEngine ToSearchEngine(const TemplateURL& engine) {
@@ -266,4 +266,4 @@ std::unique_ptr<Preferences> ObservePreferences(
   return std::make_unique<PreferencesImpl>(profile_id, observer);
 }
 
-}  // namespace oa
+}  // namespace ody

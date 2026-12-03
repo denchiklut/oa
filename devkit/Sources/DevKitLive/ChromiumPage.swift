@@ -432,7 +432,7 @@ final class PageDelegate: NSObject, CorePageDelegate {
 }
 
 extension SecurityLevel {
-    /// `OAPageSecurityLevel` in `core/objc/OACore.h`.
+    /// `ODYPageSecurityLevel` in `core/objc/ODYCore.h`.
     init(core: Int) {
         switch core {
         case 1: self = .secure
@@ -444,7 +444,7 @@ extension SecurityLevel {
 }
 
 extension NavigationResult {
-    /// `OAPageNavigationResult` in `core/objc/OACore.h`.
+    /// `ODYPageNavigationResult` in `core/objc/ODYCore.h`.
     init?(core: Int) {
         switch core {
         case 1: self = .loaded
@@ -455,7 +455,7 @@ extension NavigationResult {
 }
 
 extension MediaSessionState.Status {
-    /// `OAPageMediaSessionStatus` in `core/objc/OACore.h`; nil for no media session.
+    /// `ODYPageMediaSessionStatus` in `core/objc/ODYCore.h`; nil for no media session.
     init?(core: Int) {
         switch core {
         case 1: self = .active
@@ -468,7 +468,7 @@ extension MediaSessionState.Status {
 }
 
 extension MediaSessionState.ContentType {
-    /// `OAPageMediaContentType` in `core/objc/OACore.h`.
+    /// `ODYPageMediaContentType` in `core/objc/ODYCore.h`.
     init?(core: Int) {
         switch core {
         case 1: self = .audioOnly
@@ -480,7 +480,7 @@ extension MediaSessionState.ContentType {
 }
 
 extension PictureInPictureEvent {
-    /// `OAPagePictureInPictureEvent` in `core/objc/OACore.h`.
+    /// `ODYPagePictureInPictureEvent` in `core/objc/ODYCore.h`.
     @MainActor init?(core: Int, view: NSView?, rect: NSRect, value: Int) {
         switch core {
         case 0:
@@ -499,8 +499,8 @@ extension PictureInPictureEvent {
 }
 
 extension PageCrash {
-    /// `OAPageRendererExit` in `core/objc/OACore.h`. Nil for the exits Arc shows no crashed page for: normal, still
-    /// running, launch failed. Evicted for memory reads as out of memory, Oa's own choice.
+    /// `ODYPageRendererExit` in `core/objc/ODYCore.h`. Nil for the exits Arc shows no crashed page for: normal, still
+    /// running, launch failed. Evicted for memory reads as out of memory, Ody's own choice.
     init?(rendererExit: Int) {
         switch rendererExit {
         case 1, 3: self = .crashed
@@ -512,7 +512,7 @@ extension PageCrash {
 }
 
 extension PageDialog.Kind {
-    /// `OAPageDialogKind` in `core/objc/OACore.h`.
+    /// `ODYPageDialogKind` in `core/objc/ODYCore.h`.
     @MainActor init(core: CorePageDialog) {
         switch core.kind {
         case 1: self = .confirm
@@ -524,7 +524,7 @@ extension PageDialog.Kind {
 }
 
 extension PermissionKind {
-    /// `oa::PermissionKind` in `core/public/page.h`.
+    /// `ody::PermissionKind` in `core/public/page.h`.
     init?(core: Int) {
         let kinds: [PermissionKind] = [
             .ambientLogin, .ar, .cameraPanTiltZoom, .camera, .capturedSurfaceControl, .clipboard,
@@ -539,7 +539,7 @@ extension PermissionKind {
 }
 
 extension PermissionResponse {
-    /// `OAPagePermissionResponse` in `core/objc/OACore.h`.
+    /// `ODYPagePermissionResponse` in `core/objc/ODYCore.h`.
     var core: Int {
         switch self {
         case .allow: 0
@@ -551,7 +551,7 @@ extension PermissionResponse {
 }
 
 extension OpenDisposition {
-    /// `OAPageOpenDisposition` in `core/objc/OACore.h`.
+    /// `ODYPageOpenDisposition` in `core/objc/ODYCore.h`.
     init(core: Int) {
         switch core {
         case 1: self = .backgroundTab

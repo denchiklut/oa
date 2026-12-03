@@ -1,5 +1,5 @@
-#ifndef OA_PUBLIC_PAGE_H_
-#define OA_PUBLIC_PAGE_H_
+#ifndef ODY_PUBLIC_PAGE_H_
+#define ODY_PUBLIC_PAGE_H_
 
 #include <cstdint>
 #include <functional>
@@ -8,9 +8,9 @@
 #include <string>
 #include <vector>
 
-#include "oa/public/devtools.h"
+#include "ody/public/devtools.h"
 
-namespace oa {
+namespace ody {
 
 enum class OpenDisposition {
   kForegroundTab,
@@ -267,7 +267,7 @@ class Page {
     // The page menu's Open Link in Incognito Window, as ArcCore's: only the
     // address, which the app opens in its profile's incognito window.
     virtual void OnPageOpenLinkInIncognitoWindow(const std::string& url) = 0;
-    // The page menu's Open Link in Little Oa, as ArcCore's little window
+    // The page menu's Open Link in Little Ody, as ArcCore's little window
     // disposition, which the app answers by opening its own window: only the
     // address.
     virtual void OnPageOpenLinkInLittleWindow(const std::string& url) = 0;
@@ -351,7 +351,7 @@ class Page {
   virtual std::optional<Color> GetRootBackgroundColor() const = 0;
   // From the first frame of the page's renderer that activates, as ArcCore's
   // shows on Arc's screen. ArcCore also takes it back from a view hidden
-  // outside a window; Arc never covers a page that has painted, so Oa doesn't.
+  // outside a window; Arc never covers a page that has painted, so Ody doesn't.
   virtual bool IsReadyToDisplay() const = 0;
   virtual NavigationResult GetNavigationResult() const = 0;
   // While the page captures from them, as ArcCore's media session reports.
@@ -463,6 +463,6 @@ class Page {
   virtual DevTools* GetDevTools() = 0;
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_PAGE_H_
+#endif  // ODY_PUBLIC_PAGE_H_

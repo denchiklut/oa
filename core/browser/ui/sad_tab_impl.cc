@@ -1,9 +1,9 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/sad_tab_impl.h"
+#include "ody/browser/ui/sad_tab_impl.h"
 
-namespace oa {
+namespace ody {
 
 // static
 void SadTabImpl::InstallFactory() {
@@ -21,4 +21,4 @@ SadTabImpl::SadTabImpl(content::WebContents* web_contents, SadTabKind kind)
 
 SadTabImpl::~SadTabImpl() = default;
 
-}  // namespace oa
+}  // namespace ody

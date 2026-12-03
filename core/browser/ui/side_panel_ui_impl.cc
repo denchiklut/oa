@@ -1,11 +1,11 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/side_panel_ui_impl.h"
+#include "ody/browser/ui/side_panel_ui_impl.h"
 
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 
-namespace oa {
+namespace ody {
 
 SidePanelUIImpl::SidePanelUIImpl(BrowserWindowInterface* browser)
     : scoped_unowned_user_data_(browser->GetUnownedUserDataHost(), *this) {}
@@ -71,4 +71,4 @@ void SidePanelUIImpl::DisableAnimationsForTesting() {}
 
 void SidePanelUIImpl::SetNoDelaysForTesting(bool no_delays_for_testing) {}
 
-}  // namespace oa
+}  // namespace ody

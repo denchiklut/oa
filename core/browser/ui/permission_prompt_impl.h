@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_BROWSER_UI_PERMISSION_PROMPT_IMPL_H_
-#define OA_BROWSER_UI_PERMISSION_PROMPT_IMPL_H_
+#ifndef ODY_BROWSER_UI_PERMISSION_PROMPT_IMPL_H_
+#define ODY_BROWSER_UI_PERMISSION_PROMPT_IMPL_H_
 
 #include <memory>
 #include <optional>
@@ -10,13 +10,13 @@
 
 #include "base/memory/weak_ptr.h"
 #include "components/permissions/permission_prompt.h"
-#include "oa/public/page.h"
+#include "ody/public/page.h"
 
 namespace content {
 class WebContents;
 }
 
-namespace oa {
+namespace ody {
 
 class PageImpl;
 
@@ -62,6 +62,6 @@ class PermissionPromptImpl : public permissions::PermissionPrompt {
   base::WeakPtrFactory<PermissionPromptImpl> weak_factory_{this};
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_UI_PERMISSION_PROMPT_IMPL_H_
+#endif  // ODY_BROWSER_UI_PERMISSION_PROMPT_IMPL_H_

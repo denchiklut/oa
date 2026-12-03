@@ -1,6 +1,6 @@
 # Saved state and recovery
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 ## Files
@@ -43,7 +43,7 @@ The last favicon each tab's page showed is a PNG at `favicons/<id>.png` beside
 the files, written when the page shows a new one, read when a row, tile or
 Archive entry has no page, and removed at a save once the tab is in neither the
 tree nor the Archive. Arc keeps such caches apart from its sidebar store too,
-one for sidebar items and one for archived ones, under hashed names; Oa keeps
+one for sidebar items and one for archived ones, under hashed names; Ody keeps
 one directory named by tab ID, its own choice. A restored copy of the sidebar
 shares the IDs, so its tabs find their icons.
 

@@ -1,4 +1,4 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
 #include <algorithm>
@@ -28,12 +28,12 @@
 #include "components/omnibox/browser/autocomplete_provider.h"
 #include "components/omnibox/browser/autocomplete_result.h"
 #include "components/omnibox/common/omnibox_features.h"
-#include "oa/browser/profile_services.h"
-#include "oa/public/autocomplete.h"
+#include "ody/browser/profile_services.h"
+#include "ody/public/autocomplete.h"
 #include "third_party/metrics_proto/omnibox_event.pb.h"
 #include "url/gurl.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 AutocompleteMatch ToMatch(const ::AutocompleteMatch& match) {
@@ -209,4 +209,4 @@ std::unique_ptr<Autocomplete> CreateAutocomplete(const std::string& profile_id,
   return std::make_unique<AutocompleteImpl>(profile_id, type);
 }
 
-}  // namespace oa
+}  // namespace ody

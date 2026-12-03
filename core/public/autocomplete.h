@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_PUBLIC_AUTOCOMPLETE_H_
-#define OA_PUBLIC_AUTOCOMPLETE_H_
+#ifndef ODY_PUBLIC_AUTOCOMPLETE_H_
+#define ODY_PUBLIC_AUTOCOMPLETE_H_
 
 #include <cstddef>
 #include <functional>
@@ -11,12 +11,12 @@
 #include <string>
 #include <vector>
 
-#include "oa/public/profiles.h"
+#include "ody/public/profiles.h"
 
 // Chromium's omnibox for the app's command bar, in the shape of ArcCore's
 // autocomplete result and match. No Chromium headers here.
 
-namespace oa {
+namespace ody {
 
 struct AutocompleteMatch {
   // Chromium's AutocompleteMatchTypeToString, such as "history-url".
@@ -89,6 +89,6 @@ class Autocomplete {
 std::unique_ptr<Autocomplete> CreateAutocomplete(const std::string& profile_id,
                                                  BrowserContextType type);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_AUTOCOMPLETE_H_
+#endif  // ODY_PUBLIC_AUTOCOMPLETE_H_

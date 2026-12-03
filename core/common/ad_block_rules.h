@@ -1,5 +1,5 @@
-#ifndef OA_COMMON_AD_BLOCK_RULES_H_
-#define OA_COMMON_AD_BLOCK_RULES_H_
+#ifndef ODY_COMMON_AD_BLOCK_RULES_H_
+#define ODY_COMMON_AD_BLOCK_RULES_H_
 
 #include <memory>
 #include <string>
@@ -16,7 +16,7 @@ namespace network {
 struct ResourceRequest;
 }
 
-namespace oa {
+namespace ody {
 
 class AdBlockRules : public base::RefCountedThreadSafe<AdBlockRules> {
  public:
@@ -71,5 +71,5 @@ class AdBlockThrottle : public blink::URLLoaderThrottle {
 base::ReadOnlySharedMemoryRegion CompileBlockLists(
     const std::vector<std::string>& lists);
 
-}  // namespace oa
+}  // namespace ody
 #endif

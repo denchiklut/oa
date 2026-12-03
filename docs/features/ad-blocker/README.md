@@ -1,6 +1,6 @@
 # Ad blocker
 
-Oa's built-in blocker is opt-in in **Settings → General**. Block Ads selects
+Ody's built-in blocker is opt-in in **Settings → General**. Block Ads selects
 EasyList; Block Trackers selects EasyPrivacy. The switches and site exclusions
 apply to every profile, following Arc's native blocker. Site Controls can turn
 blocking off for the current host and offers **Reload Page** to retry resources
@@ -23,7 +23,7 @@ list has ordered URL components. `BlockList.json` stores their original text,
 URL, ETag and last-update date; components are joined with LF. The current
 catalogue has one component per list. `AdBlockSettings.json` stores the global
 master switch, selected list IDs and excluded hosts beside the list cache in
-Oa's data directory.
+Ody's data directory.
 
 Cached rules are applied before restored pages open. While enabled, updates run at startup and hourly, with a three-hour
 minimum age per URL. Conditional requests send the saved ETag. A 304 retains
@@ -43,7 +43,7 @@ sent to existing renderer processes and replayed to new ones.
 The browser throttle exempts main documents and first-party requests. The
 renderer throttle also checks first-party subresources, as Arc's does.
 Request destinations select the filter resource type; fetch/XHR use OTHER.
-Requests blocked by Oa return Chromium's `ERR_BLOCKED_BY_CLIENT`. Redirects
+Requests blocked by Ody return Chromium's `ERR_BLOCKED_BY_CLIENT`. Redirects
 are not rechecked by these throttles.
 
 At document start, each frame receives a stylesheet built from matching domain
@@ -57,17 +57,17 @@ frame in their isolation info. Blink already knows the top frame for frames
 and dedicated workers; a Chromium patch copies it onto the network request,
 where Arc added the same field. It is not sent over Mojo.
 
-Two small Chromium patches support this. One installs Oa's renderer client in
-macOS helpers; those helpers enter `ChromeMainDelegate` rather than Oa's
+Two small Chromium patches support this. One installs Ody's renderer client in
+macOS helpers; those helpers enter `ChromeMainDelegate` rather than Ody's
 browser delegate. The client preserves Chrome's renderer hooks and throttle
 provider. The other adds the top frame's origin to renderer requests.
 
-## Oa choices and limits
+## Ody choices and limits
 
 Arc research confirms General as the settings location and global native
 rules/exclusions. Opt-in startup, the two-list catalogue, exact-host matching,
 the explicit Reload button, and Chromium's standard blocked-request error are
-Oa's choices. So is downloading the lists on first use: Arc ships EasyList and
+Ody's choices. So is downloading the lists on first use: Arc ships EasyList and
 EasyPrivacy in its app. Excluding `example.com` does not automatically exclude
 `www.example.com`. A frame is exempt when its own host or its top-level host
 is excluded.

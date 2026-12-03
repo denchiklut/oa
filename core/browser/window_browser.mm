@@ -1,4 +1,4 @@
-#include "oa/browser/window_browser.h"
+#include "ody/browser/window_browser.h"
 
 #import <AppKit/AppKit.h>
 
@@ -32,14 +32,14 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
-#include "oa/browser/browser_impl.h"
-#include "oa/browser/page_impl.h"
-#include "oa/browser/session_restoration.h"
-#include "oa/browser/ui/browser_window_impl.h"
-#include "oa/browser/ui/extensions_container_impl.h"
+#include "ody/browser/browser_impl.h"
+#include "ody/browser/page_impl.h"
+#include "ody/browser/session_restoration.h"
+#include "ody/browser/ui/browser_window_impl.h"
+#include "ody/browser/ui/extensions_container_impl.h"
 #include "ui/base/window_open_disposition.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 std::vector<WindowBrowser*>& AllWindowBrowsers() {
@@ -160,7 +160,7 @@ WindowBrowser* WindowBrowser::GetOrCreate(const std::string& window_id,
   }
   if (GetBrowserWindowCreationStatusForProfile(*profile) !=
       BrowserWindowInterface::CreationStatus::kOk) {
-    LOG(ERROR) << "oa: can't create a Browser for this profile now";
+    LOG(ERROR) << "ody: can't create a Browser for this profile now";
     return nullptr;
   }
   BrowserWindowCreateParams params(type == BrowserType::kPopup
@@ -431,7 +431,7 @@ std::vector<RestoredPage> WindowBrowser::AdoptParked(
     }
     std::optional<int32_t> last_session_id =
         SessionRestoration::LastSessionID(contents.get());
-    // Oa's own: ADK hands every parked tab over as restored.
+    // Ody's own: ADK hands every parked tab over as restored.
     if (!last_session_id) {
       observer->OnBrowserOpenedPage(
           PageImpl::AdoptInserted(this, contents.get()),
@@ -497,4 +497,4 @@ void WindowBrowser::OnTabStripModelChanged(
   }
 }
 
-}  // namespace oa
+}  // namespace ody

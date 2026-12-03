@@ -1,13 +1,13 @@
-// Copyright 2026 The Oa Authors
-#ifndef OA_BROWSER_PROFILE_SERVICES_H_
-#define OA_BROWSER_PROFILE_SERVICES_H_
+// Copyright 2026 The Ody Authors
+#ifndef ODY_BROWSER_PROFILE_SERVICES_H_
+#define ODY_BROWSER_PROFILE_SERVICES_H_
 
 #include <string>
 
 #include "base/functional/callback.h"
-#include "oa/public/profiles.h"
+#include "ody/public/profiles.h"
 class Profile;
-namespace oa {
+namespace ody {
 // Loads an app profile asynchronously, without exposing Profile across the
 // public bridge.
 void LoadBrowserProfile(const std::string& identifier,
@@ -28,5 +28,5 @@ std::string GetBrowserProfileIdentifier(Profile* context);
 // Before the browser process tears down: a raw_ptr still pointing at a profile
 // ProfileManager destroyed aborts the exit.
 void UnloadBrowserProfiles();
-}  // namespace oa
+}  // namespace ody
 #endif

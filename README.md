@@ -1,6 +1,6 @@
-# Oa
+# Ody
 
-Oa is an independent native macOS browser project built around Chromium.
+Ody is an independent native macOS browser project built around Chromium.
 This repository contains the architecture and feature documentation, the Chromium
 build setup, and the first vertical slices through all four layers: native windows
 over a saved sidebar of Spaces with pinned and unpinned tabs, each a Chromium page
@@ -42,9 +42,9 @@ to `main`. The `Deploy docs` workflow can also be run manually.
 ```
 ui/        The app: a SwiftPM package, SwiftUI and AppKit. Talks to the engine through DevKit only
 devkit/    DevKit: the Swift engine protocols, a stub engine, and the live Chromium adapter
-core/      Core and the Chromium-side engine code, built inside the Chromium tree as //oa
+core/      Core and the Chromium-side engine code, built inside the Chromium tree as //ody
 chromium/  Pinned Chromium version, build flags and the patch series
-scripts/   build.sh (Chromium with //oa), run.sh (the app), patches.sh
+scripts/   build.sh (Chromium with //ody), run.sh (the app), patches.sh
 ```
 
 ## Build and run
@@ -52,7 +52,7 @@ scripts/   build.sh (Chromium with //oa), run.sh (the app), patches.sh
 On an Apple silicon Mac with Xcode installed:
 
 ```sh
-scripts/build.sh          # Chromium with //oa linked in; the first build takes hours and ~100 GB
+scripts/build.sh          # Chromium with //ody linked in; the first build takes hours and ~100 GB
 scripts/run.sh            # the app on Chromium
 scripts/run.sh --stub     # the app on the stub engine; needs no Chromium build
 ```

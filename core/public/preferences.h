@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_PUBLIC_PREFERENCES_H_
-#define OA_PUBLIC_PREFERENCES_H_
+#ifndef ODY_PUBLIC_PREFERENCES_H_
+#define ODY_PUBLIC_PREFERENCES_H_
 
 #include <memory>
 #include <optional>
@@ -12,7 +12,7 @@
 // A profile's preferences the app reads and sets, as ArcCore's browser context
 // preferences does. No Chromium headers here.
 
-namespace oa {
+namespace ody {
 
 struct DownloadLocation {
   // Where downloads go and where a Save panel starts.
@@ -64,7 +64,7 @@ class Preferences {
   virtual std::optional<SearchEngine> GetDefaultSearchEngine() const = 0;
   // By keyword, as the user's choice, as Chrome's settings page sets it.
   virtual void SetDefaultSearchEngine(const std::string& keyword) = 0;
-  // Active and never replaced by Chromium, as ArcCore's addSearchEngine:. Oa's
+  // Active and never replaced by Chromium, as ArcCore's addSearchEngine:. Ody's
   // own: an engine with the same keyword stays as it is.
   virtual void AddSearchEngine(const SearchEngine& engine) = 0;
   // Chrome's search.suggest_enabled; nullopt until the profile has loaded.
@@ -78,6 +78,6 @@ std::unique_ptr<Preferences> ObservePreferences(
     const std::string& profile_id,
     Preferences::Observer* observer);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_PREFERENCES_H_
+#endif  // ODY_PUBLIC_PREFERENCES_H_
