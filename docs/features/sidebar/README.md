@@ -232,9 +232,14 @@ window's surface, which also frames the page: a card flush with the sidebar and
 10 pt in from the other edges, with 6 pt corners, no border and a soft shadow.
 Under a page the card is opaque white, or black in a dark window, and over
 that is the page's root background colour from Chromium's compositor frames,
-none until the page's first frame, as Arc's engine reports it. With no tab
-selected it is Arc's `emptyWindowContentBackgroundColor`, white at 66.6% over
-the Space's theme, or 10% in a dark window, with the same shadow.
+none until the page's first frame, as Arc's engine reports it. A page that has
+not painted yet is covered by Arc's placeholder, the same white or black,
+until its first frame or for 3 s at most, so a new page never shows the frame
+its recycled compositor last drew for another; a page that has painted is
+never covered again. The card is already opaque while a selected tab's page
+is being made. With no tab selected it is Arc's
+`emptyWindowContentBackgroundColor`, white at 66.6% over the Space's theme, or
+10% in a dark window, with the same shadow.
 The header row and that frame drag the window, and a double-click there does
 what System Settings asks of a title bar. Hiding, floating, resizing and
 swiping the sidebar are in [Sidebar motion](../sidebar-motion/README.md).
