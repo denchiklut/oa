@@ -69,7 +69,7 @@ class PageImpl : public Page,
       content::WebContents* contents);
   static void CloseAll();
   // Before the browser starts.
-  static void InstallFrameMetadataObserver();
+  static void InstallFrameObservers();
 
   PageImpl(const PageImpl&) = delete;
   PageImpl& operator=(const PageImpl&) = delete;
@@ -116,6 +116,7 @@ class PageImpl : public Page,
   std::optional<std::string> GetFullscreenOrigin() const override;
   void ExitFullscreen() override;
   std::optional<Color> GetRootBackgroundColor() const override;
+  bool IsReadyToDisplay() const override;
   NavigationResult GetNavigationResult() const override;
   bool IsCameraOn() const override;
   bool IsMicrophoneOn() const override;
@@ -298,6 +299,7 @@ class PageImpl : public Page,
   static void OnFrameMetadata(content::RenderWidgetHost* widget_host,
                               content::WebContents* web_contents,
                               const cc::RenderFrameMetadata& metadata);
+  static void OnFirstFrame(content::WebContents* web_contents);
   void ObserveMainWidget();
   void StopObservingMainWidget();
   ThumbnailTabHelper* ThumbnailHelper() const;
@@ -316,6 +318,7 @@ class PageImpl : public Page,
   double load_progress_ = 0;
   NavigationResult navigation_result_ = NavigationResult::kNone;
   std::optional<SkColor4f> root_background_color_;
+  bool ready_to_display_ = false;
   bool has_focus_ = false;
   std::u16string selected_text_;
   // As ArcCore drops its find completion on stopFind: results that come after

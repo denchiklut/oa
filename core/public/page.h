@@ -349,6 +349,10 @@ class Page {
   // keeps it: none until the first frame, then the last one, across
   // navigations and crashes.
   virtual std::optional<Color> GetRootBackgroundColor() const = 0;
+  // From the first frame of the page's renderer that activates, as ArcCore's
+  // shows on Arc's screen. ArcCore also takes it back from a view hidden
+  // outside a window; Arc never covers a page that has painted, so Oa doesn't.
+  virtual bool IsReadyToDisplay() const = 0;
   virtual NavigationResult GetNavigationResult() const = 0;
   // While the page captures from them, as ArcCore's media session reports.
   virtual bool IsCameraOn() const = 0;

@@ -417,6 +417,10 @@ std::optional<Color> PageImpl::GetRootBackgroundColor() const {
   return Color{color.fR, color.fG, color.fB, color.fA};
 }
 
+bool PageImpl::IsReadyToDisplay() const {
+  return ready_to_display_;
+}
+
 SecurityLevel PageImpl::GetSecurityLevel() const {
   if (!web_contents()) {
     return SecurityLevel::kNeutral;
@@ -1411,9 +1415,11 @@ void PageImpl::OnZoomChanged(
 }
 
 // static
-void PageImpl::InstallFrameMetadataObserver() {
+void PageImpl::InstallFrameObservers() {
   content::RenderFrameMetadataProvider::SetObserverForEmbedder(
       &PageImpl::OnFrameMetadata);
+  content::RenderWidgetHostView::SetFirstFrameObserverForEmbedder(
+      &PageImpl::OnFirstFrame);
 }
 
 // As ArcCore: the colour arrives with each new metadata, before the frame
@@ -1431,6 +1437,16 @@ void PageImpl::OnFrameMetadata(content::RenderWidgetHost* widget_host,
     return;
   }
   page->root_background_color_ = metadata.root_background_color;
+  page->NotifyStateChanged();
+}
+
+// static
+void PageImpl::OnFirstFrame(content::WebContents* web_contents) {
+  PageImpl* page = FromWebContents(web_contents);
+  if (!page || page->ready_to_display_) {
+    return;
+  }
+  page->ready_to_display_ = true;
   page->NotifyStateChanged();
 }
 
