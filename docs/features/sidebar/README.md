@@ -22,6 +22,13 @@ Favorite keeps its address and takes the title only while the page is at it.
 While the page is elsewhere a pinned row reads "/ live title", as in Arc, and
 goes back to the pinned title once the page is gone.
 
+A row and the window's title show the title tidied, as Arc's do, by the table
+Arc bundles for 52 sites: the host without its `www.` names the site, and its
+first rule whose path or fragment test passes gives a fixed title or removes
+patterns from the page's, so a GitHub pull request loses " by author · Pull
+Request #N · repo". A name the user gave the tab wins, a blank result leaves the
+title as it is, and the saved title stays the page's own.
+
 One `SidebarStore` holds the state and the open windows. Every change goes
 through `edit`, after which each window reconciles its selection and drops pages
 of tabs or Spaces that are gone, and a save follows 2.8 s later. Write-backs of
