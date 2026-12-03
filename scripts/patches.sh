@@ -8,15 +8,15 @@ usage() {
   cat <<'HELP'
 Usage: scripts/patches.sh <apply|export|status>
 
-apply    Link core/ as src/oa and rebuild the oa-patches branches from chromium/patches on the pinned tag, and from
+apply    Link core/ as src/ody and rebuild the ody-patches branches from chromium/patches on the pinned tag, and from
          chromium/patches/devtools-frontend on the DevTools frontend that tag's DEPS pins.
-export   Write one NNNN-subject.patch per commit on each oa-patches branch into its directory.
+export   Write one NNNN-subject.patch per commit on each ody-patches branch into its directory.
 status   Show whether the checkout matches chromium/patches.
 HELP
 }
 
 # export_series <repository> <patch directory> <pinned base>
-export_series() {
+export_series() (
   local repo="$1" dir="$2" pinned="$3" base staging
   cd "$repo"
   git rev-parse --verify --quiet "refs/heads/$patch_branch" > /dev/null ||
@@ -39,7 +39,7 @@ export_series() {
   ((${#new[@]})) && cp "${new[@]}" "$dir/"
   rm -rf "$staging"
   log "exported ${#new[@]} patch(es) to ${dir#"$repo_root"/}"
-}
+)
 
 # status_series <repository> <patch directory> <pinned base> <name>
 status_series() {
@@ -59,10 +59,12 @@ status_series() {
 require_checkout
 case "${1:-}" in
   apply)
+    lock_checkout
     link_core
     apply_patches
     ;;
   export)
+    lock_checkout
     export_series "$chromium_src" "$patches_dir" "$(pinned_commit)"
     export_series "$frontend_src" "$frontend_patches_dir" "$(frontend_pinned_commit)"
     git -C "$repo_root" status --short -- chromium/patches

@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/context_menu_impl.h"
+#include "ody/browser/ui/context_menu_impl.h"
 
 #include <optional>
 #include <string>
@@ -12,7 +12,7 @@
 #include "content/public/browser/context_menu_params.h"
 #include "ui/menus/simple_menu_model.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 constexpr auto kHiddenCommands = base::MakeFixedFlatSet<int>({
@@ -99,7 +99,7 @@ void EditModel(const content::ContextMenuParams& params,
   }
   if (before) {
     model->InsertItemAt(*before + 1, IDC_CONTENT_CONTEXT_OPENLINKLITTLEWINDOW,
-                        u"Open Link in Little Oa");
+                        u"Open Link in Little Ody");
   }
   if (const std::optional<size_t> incognito = model->GetIndexOfCommandId(
           IDC_CONTENT_CONTEXT_OPENLINKOFFTHERECORD)) {
@@ -127,4 +127,4 @@ void InstallContextMenuEditor() {
   RenderViewContextMenu::SetModelEditorForEmbedder(&EditModel);
 }
 
-}  // namespace oa
+}  // namespace ody

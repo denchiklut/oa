@@ -1,4 +1,4 @@
-#include "oa/public/engine.h"
+#include "ody/public/engine.h"
 
 #import <AppKit/AppKit.h>
 #import <objc/message.h>
@@ -55,26 +55,26 @@
 #include "content/public/browser/storage_partition.h"
 #include "content/public/common/content_features.h"
 #include "content/public/common/main_function_params.h"
-#include "oa/browser/ad_blocker_service.h"
-#include "oa/browser/page_impl.h"
-#include "oa/browser/profile_services.h"
-#include "oa/browser/session_restoration.h"
-#include "oa/browser/ui/browser_window_impl.h"
-#include "oa/browser/ui/context_menu_impl.h"
-#include "oa/browser/ui/extension_dialogs_impl.h"
-#include "oa/browser/ui/javascript_dialog_impl.h"
-#include "oa/browser/ui/permission_prompt_impl.h"
-#include "oa/browser/ui/sad_tab_impl.h"
-#include "oa/browser/ui/video_overlay_window_impl.h"
-#include "oa/browser/window_browser.h"
-#include "oa/public/ad_blocker.h"
+#include "ody/browser/ad_blocker_service.h"
+#include "ody/browser/page_impl.h"
+#include "ody/browser/profile_services.h"
+#include "ody/browser/session_restoration.h"
+#include "ody/browser/ui/browser_window_impl.h"
+#include "ody/browser/ui/context_menu_impl.h"
+#include "ody/browser/ui/extension_dialogs_impl.h"
+#include "ody/browser/ui/javascript_dialog_impl.h"
+#include "ody/browser/ui/permission_prompt_impl.h"
+#include "ody/browser/ui/sad_tab_impl.h"
+#include "ody/browser/ui/video_overlay_window_impl.h"
+#include "ody/browser/window_browser.h"
+#include "ody/public/ad_blocker.h"
 #include "services/network/public/mojom/cookie_manager.mojom.h"
 
 // The app's NSApplication: Chrome's event handling without its AppController.
-@interface OAApplication : BrowserCrApplication
+@interface ODYApplication : BrowserCrApplication
 @end
 
-@implementation OAApplication
+@implementation ODYApplication
 
 - (void)terminate:(id)sender {
   struct objc_super target = {self, [NSApplication class]};
@@ -87,7 +87,7 @@
 
 @end
 
-namespace oa {
+namespace ody {
 namespace {
 
 struct EngineState {
@@ -233,7 +233,7 @@ int RunEngine(int argc, const char** argv, ReadyCallback ready, void* context) {
   DisableFeature(command_line, lens::features::kLensStandalone);
   DisableFeature(command_line, lens::features::kLensOverlay);
   // Chromium's testing field trials turn this on. Its background mode holds a
-  // keep-alive that only Chrome's own quit path lets go, so Oa never exits.
+  // keep-alive that only Chrome's own quit path lets go, so Ody never exits.
   DisableFeature(command_line, omnibox::kOmniboxEverywhere);
   // ArcCore's Chromium has the history quick provider offer 10 matches where
   // upstream has every provider offer 3, which is where the command bar's ten
@@ -264,7 +264,7 @@ int RunEngine(int argc, const char** argv, ReadyCallback ready, void* context) {
   InstallContextMenuEditor();
   InstallExtensionDialogs();
 
-  [OAApplication sharedApplication];
+  [ODYApplication sharedApplication];
   SetUpBundleOverrides();
   base::PoissonAllocationSampler::Init();
 
@@ -382,4 +382,4 @@ void ShutDownForQuit(std::function<void()> completion) {
       FROM_HERE, finish, base::Seconds(10));
 }
 
-}  // namespace oa
+}  // namespace ody

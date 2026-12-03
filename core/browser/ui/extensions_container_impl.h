@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_BROWSER_UI_EXTENSIONS_CONTAINER_IMPL_H_
-#define OA_BROWSER_UI_EXTENSIONS_CONTAINER_IMPL_H_
+#ifndef ODY_BROWSER_UI_EXTENSIONS_CONTAINER_IMPL_H_
+#define ODY_BROWSER_UI_EXTENSIONS_CONTAINER_IMPL_H_
 
 #include <map>
 #include <memory>
@@ -23,7 +23,7 @@ namespace extensions {
 class ExtensionViewHost;
 }
 
-namespace oa {
+namespace ody {
 
 class WindowBrowser;
 
@@ -87,6 +87,6 @@ class ExtensionsContainerImpl : public ExtensionsContainer,
   base::WeakPtrFactory<ExtensionsContainerImpl> weak_factory_{this};
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_UI_EXTENSIONS_CONTAINER_IMPL_H_
+#endif  // ODY_BROWSER_UI_EXTENSIONS_CONTAINER_IMPL_H_

@@ -1,6 +1,6 @@
 # UI
 
-UI will own Oa's product model, native windows and presentation. It will
+UI will own Ody's product model, native windows and presentation. It will
 turn user input and engine events into product decisions, keep shared data
 consistent across windows, and save the application state needed at relaunch.
 It will use [DevKit](../devkit/README.md) for pages and engine services;

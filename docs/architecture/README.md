@@ -1,6 +1,6 @@
 # Architecture
 
-This documentation describes how Oa will work: what each layer owns, how the
+This documentation describes how Ody will work: what each layer owns, how the
 layers communicate, and which design decisions remain open. The UI, DevKit, Core and Chromium
 chapters cover product state and native presentation, the Swift engine interface,
 native integration and browser infrastructure.
@@ -23,7 +23,7 @@ in one framework does not combine their architectural responsibilities.
 
 ## How to read this documentation
 
-- **Intended architecture** describes the structure Oa will use. It does not
+- **Intended architecture** describes the structure Ody will use. It does not
   establish that a feature is implemented.
-- **Design decisions** explain the choices Oa has made and their consequences.
+- **Design decisions** explain the choices Ody has made and their consequences.
 - **Open questions** identify choices or contracts still to be defined.

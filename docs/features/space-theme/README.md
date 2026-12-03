@@ -1,6 +1,6 @@
 # Space theme editor
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 A Space's theme is made in Arc's theme editor. It opens from Spaces ▸ Edit
@@ -65,13 +65,13 @@ In Create a Space, the whole window shows the chosen theme before Create, and
 the Space is made with it. The Create Space button is drawn in the theme's
 darkest colour, as Arc's is.
 
-## Oa's own
+## Ody's own
 
 - Opening the editor from a Space's menu shows that Space first.
 - Changes made in Create a Space's editor file no undo steps; where Arc's go
   isn't traced.
-- The icons, knobs, dot grid and dial are drawn by Oa, after Arc's measures;
+- The icons, knobs, dot grid and dial are drawn by Ody, after Arc's measures;
   Arc's images and animations aren't used.
 - Arc's editor also moves the colour into a light or dark range when told to
-  force an appearance. Nothing in Arc was found to send that, so Oa leaves it out.
+  force an appearance. Nothing in Arc was found to send that, so Ody leaves it out.
 - The command bar's Edit Theme… row waits for the command bar's actions.

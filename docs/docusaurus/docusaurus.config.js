@@ -1,16 +1,16 @@
 // @ts-check
 const { themes: prismThemes } = require("prism-react-renderer");
 
-const repoUrl = "https://github.com/denchiklut/oa";
+const repoUrl = "https://github.com/odybrowser/ody";
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: "Oa",
+  title: "Ody",
   tagline: "Architecture of a native macOS browser over Chromium",
-  url: "https://denchiklut.github.io",
-  baseUrl: "/oa/",
-  organizationName: "denchiklut",
-  projectName: "oa",
+  url: "https://odybrowser.github.io",
+  baseUrl: "/ody/",
+  organizationName: "odybrowser",
+  projectName: "ody",
   trailingSlash: true,
 
   onBrokenLinks: "throw",
@@ -47,7 +47,7 @@ const config = {
     ({
       colorMode: { respectPrefersColorScheme: true },
       navbar: {
-        title: "Oa",
+        title: "Ody",
         items: [
           { to: "/architecture/", label: "Architecture", position: "left" },
           { to: "/features/", label: "Features", position: "left" },
@@ -56,7 +56,7 @@ const config = {
       },
       footer: {
         style: "dark",
-        copyright: `Oa architecture documentation`,
+        copyright: `Ody architecture documentation`,
       },
       prism: {
         theme: prismThemes.github,

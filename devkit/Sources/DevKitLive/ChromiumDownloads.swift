@@ -2,7 +2,7 @@ import DevKit
 import Foundation
 import Observation
 
-/// Chromium's downloads for a profile, kept current by OaCore's events as ADK's download manager is by ArcCore's.
+/// Chromium's downloads for a profile, kept current by OdyCore's events as ADK's download manager is by ArcCore's.
 @MainActor
 @Observable
 final class ChromiumDownloads: Downloads {
@@ -60,7 +60,7 @@ private final class DownloadsDelegate: NSObject, CoreDownloadsDelegate {
 }
 
 extension Download {
-    /// `OADownloadState` in `core/objc/OACore.h`.
+    /// `ODYDownloadState` in `core/objc/ODYCore.h`.
     @MainActor fileprivate init(core: CoreDownload) {
         let status: Status =
             switch core.state {

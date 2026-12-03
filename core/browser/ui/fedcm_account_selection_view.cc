@@ -1,4 +1,4 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
 #include "chrome/browser/ui/webid/account_selection_view.h"

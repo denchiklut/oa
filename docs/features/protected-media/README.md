@@ -1,9 +1,9 @@
 # Protected media and codecs
 
-Oa implementation notes. The [Chromium chapter](../../architecture/chromium/README.md)
+Ody implementation notes. The [Chromium chapter](../../architecture/chromium/README.md)
 describes the broader intended responsibilities.
 
-Oa's engine is built with the codecs Chrome has and with Widevine, as Arc's
+Ody's engine is built with the codecs Chrome has and with Widevine, as Arc's
 is, so pages that stream AAC or H.264, or that protect what they stream, play.
 Before this the engine had Chromium's open set only: a page asking for AAC,
 H.264 or Widevine was told no, which is what stopped Spotify's web player.
@@ -32,7 +32,7 @@ decryption module is not in the bundle or in this repository. Chromium's
 component updater downloads it from Google into `Chromium/WidevineCdm` in the
 data directory and keeps it up to date. `chrome://components` lists it.
 
-Arc downloads the module the same way and asks nothing of the user. Oa does
+Arc downloads the module the same way and asks nothing of the user. Ody does
 the same.
 
 ### The first launch
@@ -41,28 +41,28 @@ Upstream leaves a first install to the updater's first check, a minute after
 launch, and until the download ends a page asking for Widevine is told no;
 Spotify then says "Playback of protected content is not enabled." Arc does
 not wait: on a first run it registers the component with a callback that asks
-the updater for it at once. [Patch 0035](https://github.com/denchiklut/oa/blob/main/chromium/patches/0035-oa-ask-for-a-missing-widevine-cdm-at-once-as-ArcCore.patch)
+the updater for it at once. [Patch 0035](https://github.com/odybrowser/ody/blob/main/chromium/patches/0035-ody-ask-for-a-missing-widevine-cdm-at-once-as-ArcCor.patch)
 does the same in Chromium's registration, since only Chromium's own files may
 call the on-demand updater: when the registration finds no module installed
 it asks for one in the foreground. The module is there about seven seconds
 after the first launch, and from the start of every later one.
 
-Oa's own: Arc keeps a preference, `arc.widevine_component_installed`, to stop
-asking once the component is registered. Oa asks only while the registered
+Ody's own: Arc keeps a preference, `arc.widevine_component_installed`, to stop
+asking once the component is registered. Ody asks only while the registered
 component has no version, so there is nothing to store, and a first launch
 with no network asks again at the next.
 
-## What Arc has and Oa does not
+## What Arc has and Ody does not
 
 Arc's engine carries a signature of itself, `ArcCore.sig`, made with a
 certificate Google's Widevine authority issued to The Browser Company. The
 module reads it to tell a licence server that the browser around it is a
 verified one. Chromium builds this, host verification, only for Google
-Chrome, and the certificate comes with a Widevine agreement, so Oa has none.
+Chrome, and the certificate comes with a Widevine agreement, so Ody has none.
 
 A licence server may refuse a browser that is not verified. Which services do
 is not something this page can list. A public Widevine test stream plays in
-Oa, and so does Spotify's web player, signed in, as of December 2026.
+Ody, and so does Spotify's web player, signed in, as of December 2026.
 
 Neither browser has Widevine's hardware level on macOS.
 
@@ -75,7 +75,7 @@ technical one:
   ([AVC](https://www.via-la.com/licensing-programs/avc-h-264/),
   [AAC](https://www.via-la.com/licensing-programs/aac/)).
 - The Widevine module's licence, downloaded beside it, says it may not be
-  used or distributed without a separate agreement with Google. Oa does not
+  used or distributed without a separate agreement with Google. Ody does not
   distribute it; each copy downloads its own from Google.
 
 ## Checked on the live engine
@@ -94,4 +94,4 @@ On a renamed copy of the bundle with its own data directory:
   plays, also straight after a relaunch.
 - Spotify's page, logged out, asks for Widevine with AAC and is granted it.
 
-In the author's own Oa, signed in, Spotify plays.
+In the author's own Ody, signed in, Spotify plays.

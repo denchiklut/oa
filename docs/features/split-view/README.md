@@ -1,6 +1,6 @@
 # Split View
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 A split shows two to four tabs side by side or stacked in the page's place, as
@@ -197,7 +197,7 @@ order, and each pane is an ordinary tab with its own page.
   `SidebarSplitViewData` fields: `itemWidthFactors` as Arc's flat list of an ID
   and its factor, and `layoutOrientation`.
 
-Oa's own:
+Ody's own:
 
 - A tab dropped on the page of a Space it isn't in, with nothing or one tab
   shown there, moves to that Space and is selected, as the card over the page
@@ -227,19 +227,19 @@ Oa's own:
   only Edit ▸ Undo rebuilds the split. A pane's tab closed by its ✕ or ⌘W comes
   back into its split while the split is there, else as a plain tab. Arc's
   result for both wasn't seen.
-- Share Split View… is there but off: Oa has no sharing.
-- Change Icon… uses Oa's Space icon picker, SF Symbols and a short emoji list,
+- Share Split View… is there but off: Ody has no sharing.
+- Change Icon… uses Ody's Space icon picker, SF Symbols and a short emoji list,
   where Arc's has its Ionicons and every emoji with a search; the icon is kept
   as a Space's is, a symbol's name or the emoji, not Arc's `iconType` shape.
   The icon's grey is the theme's secondary glyph, near Arc's measured #94939C,
   and a Favorite split's tile with an icon, selected, is a plain selected tile.
 - Where New Space… puts the Space, after the window's, wasn't seen in Arc. When
-  its profile differs, Oa asks and reloads as for any other profile's Space;
+  its profile differs, Ody asks and reloads as for any other profile's Space;
   Arc moves the split there without asking and keeps its pages in the old
   profile, which looks like a bug. Where Arc keeps Don't ask again wasn't
-  found; Oa keeps it under Arc's setting name. A pinned split moved within a
+  found; Ody keeps it under Arc's setting name. A pinned split moved within a
   profile stays pinned, as Arc's does across profiles. The sheet's mascot is a
-  symbol, as on Oa's other dialogs.
+  symbol, as on Ody's other dialogs.
 - A link held on a plain row opens at the line. Arc's goes into that tab's
   item, out of sight, which looks like a bug. A link dropped on a pane isn't
   handled by the app; Arc's opens as a tab after the split.
@@ -259,4 +259,4 @@ Oa's own:
   of its own page a tab keeps the card, LIKELY as Arc's.
 
 A permission prompt shows once its pane is the focused one, as Arc's waits for
-that. Arc's then closes by itself, unanswered; Oa's stays until it is answered.
+that. Arc's then closes by itself, unanswered; Ody's stays until it is answered.

@@ -1,5 +1,5 @@
-# OaCore: the engine side of Oa, linked into Chromium's framework by
-# chromium/patches, which also exports OACoreMain.
+# OdyCore: the engine side of Ody, linked into Chromium's framework by
+# chromium/patches, which also exports ODYCoreMain.
 import("//mojo/public/tools/bindings/mojom.gni")
 
 mojom("ad_blocker_mojom") {
@@ -12,7 +12,7 @@ mojom("page_operations_mojom") {
   public_deps = [ "//mojo/public/mojom/base" ]
 }
 
-source_set("oa") {
+source_set("ody") {
   sources = [
     "app/engine.mm",
     "browser/ad_blocker_service.cc",
@@ -64,8 +64,8 @@ source_set("oa") {
     "browser/window_browser.mm",
     "common/ad_block_rules.cc",
     "common/ad_block_rules.h",
-    "objc/OACore.h",
-    "objc/OACore.mm",
+    "objc/ODYCore.h",
+    "objc/ODYCore.mm",
     "public/ad_blocker.h",
     "public/autocomplete.h",
     "public/browser.h",

@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/browser_impl.h"
+#include "ody/browser/browser_impl.h"
 
 #include <utility>
 #include <vector>
@@ -11,12 +11,12 @@
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "chrome/browser/profiles/profile.h"
-#include "oa/browser/profile_services.h"
-#include "oa/browser/session_restoration.h"
-#include "oa/browser/ui/extensions_container_impl.h"
-#include "oa/browser/window_browser.h"
+#include "ody/browser/profile_services.h"
+#include "ody/browser/session_restoration.h"
+#include "ody/browser/ui/extensions_container_impl.h"
+#include "ody/browser/window_browser.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 class BrowserImpl;
@@ -183,4 +183,4 @@ std::unique_ptr<Browser> ObserveBrowser(const std::string& window_id,
                                        browser_type, observer);
 }
 
-}  // namespace oa
+}  // namespace ody

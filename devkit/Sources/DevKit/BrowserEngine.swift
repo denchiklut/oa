@@ -787,7 +787,7 @@ public enum PageEvent {
     /// The page menu's Open Link in Incognito Window, as ADK's `onOpenLinkInIncognitoWindow`: only the address. The
     /// engine offers it only on a page of a profile's own context.
     case openLinkInIncognitoWindow(URL)
-    /// The page menu's Open Link in Little Oa, as ADK's `littleWindow` disposition, which the app answers by opening
+    /// The page menu's Open Link in Little Ody, as ADK's `littleWindow` disposition, which the app answers by opening
     /// its own window: only the address.
     case openLinkInLittleWindow(URL)
     /// The page asked for a dialog; the app shows it and answers it once.

@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/video_overlay_window_impl.h"
+#include "ody/browser/ui/video_overlay_window_impl.h"
 
 #import <AppKit/AppKit.h>
 #import <QuartzCore/QuartzCore.h>
@@ -13,7 +13,7 @@
 #include "content/public/browser/context_factory.h"
 #include "content/public/browser/video_picture_in_picture_window_controller.h"
 #include "content/public/browser/web_contents.h"
-#include "oa/browser/page_impl.h"
+#include "ody/browser/page_impl.h"
 #include "ui/accelerated_widget_mac/display_ca_layer_tree.h"
 #include "ui/compositor/compositor.h"
 #include "ui/compositor/layer_surface.h"
@@ -24,20 +24,20 @@
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/mac/coordinate_conversion.h"
 
-@interface OAVideoOverlayView : NSView
+@interface ODYVideoOverlayView : NSView
 - (instancetype)initWithFrame:(NSRect)frame
                         layer:(CALayer*)layer
-                        owner:(oa::VideoOverlayWindowImpl*)owner;
+                        owner:(ody::VideoOverlayWindowImpl*)owner;
 - (void)clearOwner;
 @end
 
-@implementation OAVideoOverlayView {
-  raw_ptr<oa::VideoOverlayWindowImpl> _owner;
+@implementation ODYVideoOverlayView {
+  raw_ptr<ody::VideoOverlayWindowImpl> _owner;
 }
 
 - (instancetype)initWithFrame:(NSRect)frame
                         layer:(CALayer*)layer
-                        owner:(oa::VideoOverlayWindowImpl*)owner {
+                        owner:(ody::VideoOverlayWindowImpl*)owner {
   if ((self = [super initWithFrame:frame])) {
     _owner = owner;
     self.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
@@ -60,7 +60,7 @@
 
 @end
 
-namespace oa {
+namespace ody {
 
 VideoOverlayWindowImpl::VideoOverlayWindowImpl(
     content::VideoPictureInPictureWindowController* controller) {
@@ -73,7 +73,7 @@ VideoOverlayWindowImpl::VideoOverlayWindowImpl(
   // built while the layer has none.
   CALayer* layer = [CALayer layer];
   display_ca_layer_tree_ = std::make_unique<ui::DisplayCALayerTree>(layer);
-  view_ = [[OAVideoOverlayView alloc]
+  view_ = [[ODYVideoOverlayView alloc]
       initWithFrame:NSMakeRect(0, 0, source.width(), source.height())
               layer:layer
               owner:this];
@@ -212,4 +212,4 @@ void VideoOverlayWindowImpl::AcceleratedWidgetCALayerParamsUpdated(
   display_ca_layer_tree_->UpdateCALayerTree(std::move(ca_layer_params));
 }
 
-}  // namespace oa
+}  // namespace ody

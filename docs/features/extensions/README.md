@@ -1,9 +1,9 @@
 # Extensions
 
-Oa implementation notes. The [Chromium chapter](../../architecture/chromium/README.md)
+Ody implementation notes. The [Chromium chapter](../../architecture/chromium/README.md)
 describes the broader intended responsibilities.
 
-Chrome extensions install from the Chrome Web Store and run in Oa as they do
+Chrome extensions install from the Chrome Web Store and run in Ody as they do
 in Arc: Chromium's extension system is untouched, and the app draws the parts
 Chrome would draw with its own views. Core gives each window's `Browser` an
 extensions container of its own, as ArcCore does, and patch 0010 lets Core
@@ -14,22 +14,22 @@ replaces.
 
 The store's own button starts the install. As Arc's internal extension does,
 Core's renderer hides Chrome promotion dialogs and the "Switch to Chrome"
-banner on `chromewebstore.google.com` and replaces "Chrome" with "Oa" in the
+banner on `chromewebstore.google.com` and replaces "Chrome" with "Ody" in the
 store's action buttons. Chrome then asks before it goes on,
 and the question reaches the app through the page that asked: a panel 450 pt
 wide over the window, dimmed with the grey Arc's sheets and dialogs share, with
-Oa's icon, the extension's, "Add the “‹name›” extension to Oa?" and Chrome's
+Ody's icon, the extension's, "Add the “‹name›” extension to Ody?" and Chrome's
 permission warnings under "It can:", or "This extension requires no special
 permissions." Return adds the extension and Esc cancels. Nothing is shown once
 the install ends, as in Arc.
 A new install is pinned, which is Chromium's own doing in this version.
 
-Removing asks the same way, "Remove “‹name›” extension from Oa?", whichever
+Removing asks the same way, "Remove “‹name›” extension from Ody?", whichever
 path started it: the extension's menu, the store's button or Chrome's
 extensions page. A request the app lets go of unanswered, as when its page
 closes, is declined.
 
-The panel is drawn in the window, as Oa's other dialogs are; Arc uses a child
+The panel is drawn in the window, as Ody's other dialogs are; Arc uses a child
 window. It stays with its page while another tab is shown. Chrome's prompts to
 re-enable an extension or grant it more permissions are declined for now.
 
@@ -58,7 +58,7 @@ re-enable an extension or grant it more permissions are declined for now.
   centred URL at 36 pt per slot.
 - **The extension's menu.** A right-click on a tile or pinned button shows
   Chrome's own menu for the action as a native menu, with Arc's wording and
-  order for the removal and the pin: Remove from Oa, then Pin or Unpin.
+  order for the removal and the pin: Remove from Ody, then Pin or Unpin.
 
 ## Popups
 
@@ -74,7 +74,7 @@ at a time.
 A tab Chromium puts in a window itself, as `chrome.tabs.create`, a link in a
 popup and the menu's Manage Extension do, becomes a tab at the top of the
 Space, selected when Chromium made it the active one. Arc adopts these the
-same way; where it puts them is unknown, so the place is Oa's own.
+same way; where it puts them is unknown, so the place is Ody's own.
 
 ## Layers
 

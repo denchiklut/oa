@@ -1,6 +1,6 @@
 # Page context menu
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 A right-click in a page shows Chrome's own menu as a native macOS menu, as it
@@ -16,7 +16,7 @@ Core no longer swallows the request, so it reaches the view delegate Chrome
 makes for every page. That delegate reads the clipboard first, which is why
 Paste and Paste and Match Style are enabled only with something to paste, then
 builds the menu and shows it. Chrome's Cocoa menu expects the page to sit in
-one of its own windows and showed nothing in Oa's. Patch 0009 lets it show
+one of its own windows and showed nothing in Ody's. Patch 0009 lets it show
 without one, as ArcCore's patched menu does, and adds a hook Core uses to edit
 the model before it is shown.
 
@@ -28,7 +28,7 @@ change:
 - **The search leads.** With text selected off a link, "Search ‹engine› for
   “…”" moves to the top, ahead of Copy and of spelling suggestions, with Look
   Up above it, as in Arc. On a link it stays where Chrome puts it.
-- **Items Oa can't back yet are removed**, not hidden, since Chrome's Cocoa menu
+- **Items Ody can't back yet are removed**, not hidden, since Chrome's Cocoa menu
   keeps the separators around a hidden item; the hook's caller collapses the
   separators left over.
 
@@ -49,20 +49,20 @@ reaches the app as an open with the split view disposition (patch 0019), and
 the link's page becomes a pane on the right of its page, focused, as in Arc;
 see [Split View](../split-view/README.md).
 
-Removed until Oa has the feature behind them: Open
+Removed until Ody has the feature behind them: Open
 Link in Incognito Window, Inspect, Print…, Cast…, Translate and Picture in
 Picture. Arc also has Capture Image…, its own addition to Chrome's model, which
-isn't added; its Open Link in Little Arc is Oa's
-[Open Link in Little Oa](../little-oa/README.md). Removed as Arc removes them:
+isn't added; its Open Link in Little Arc is Ody's
+[Open Link in Little Ody](../little-ody/README.md). Removed as Arc removes them:
 Create QR Code, Send to Your Devices and Open Link as ‹profile›, along with
 Chrome's Lens, reading mode, Glic and password items, and Dictation, which
-Arc's menus don't have. Use Enhanced Spell Check is removed too, Oa's own
-choice: Arc keeps it, and in Oa Chrome's confirmation opens as a window of its
+Arc's menus don't have. Use Enhanced Spell Check is removed too, Ody's own
+choice: Arc keeps it, and in Ody Chrome's confirmation opens as a window of its
 own with its heading cut off.
 
 Two labels differ from Arc's. Arc says "Search Google for Image", where this
 Chromium says "Search Image with Google". Copy Link to Highlight copies
-Chrome's text-fragment link (`#:~:text=`), Oa's own choice for now: Arc's app
+Chrome's text-fragment link (`#:~:text=`), Ody's own choice for now: Arc's app
 takes the link and copies a Shared Quote with a toast.
 
 ## Opened pages
@@ -89,7 +89,7 @@ Peek only for the page's own. In Arc the Shift-click never arrives as a
 new-window open; its app decides the Peek from the page's navigation.
 
 An incognito open is no longer mapped to a new window, which would have opened
-it in the same profile; it is refused until Oa has incognito, and its menu item
+it in the same profile; it is refused until Ody has incognito, and its menu item
 is removed.
 
 The stub engine's pages have a short menu of their own, Back, Forward, Reload,
@@ -98,7 +98,7 @@ tried without Chromium.
 
 Not checked in Arc, so not decided here: the menu on a Favorite, in an
 incognito window and on `chrome://` pages, and what a pinned tab's Search and
-View Page Source do. In Oa a pinned tab's foreground opens go to a Peek, these
+View Page Source do. In Ody a pinned tab's foreground opens go to a Peek, these
 included.
 
 Related: [Sidebar state](../sidebar/README.md) · [Peek](../peek/README.md) · [Downloads](../downloads/README.md).

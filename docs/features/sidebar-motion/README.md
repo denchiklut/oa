@@ -1,6 +1,6 @@
 # Sidebar motion
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 How the sidebar is shown and how it moves: docked or hidden, the floating panel
@@ -76,7 +76,7 @@ hidden one is `floating` while the pointer is in a region, while no tab is
 selected, and while a permission prompt needs the address field it hangs from;
 and a floating one stays while one of its menus is open, a row is dragged, or
 Site Controls hangs from its field. Arc's also makes a hidden sidebar `hidden`
-under the Library. Oa's doesn't, by the author's decision: see the Library.
+under the Library. Ody's doesn't, by the author's decision: see the Library.
 
 Hiding the sidebar measures the pointer again in the hidden sidebar's regions,
 so a sidebar hidden from under the pointer, by the toggle or ⌘S, stays hidden
@@ -90,11 +90,11 @@ dragged below 82 pt shows as hidden, and let go there it hides, keeping the
 width it had before the drag. A double-click resets it to 228 pt, and a slow
 drag within 14 pt of 228 snaps to it with a tap. The band, the 50 pt/s and the
 0.5 s between taps are Arc's constants; how Arc combines them was not decoded,
-so that reading is Oa's own. The width is the window's, saved with it, with the
+so that reading is Ody's own. The width is the window's, saved with it, with the
 same default for new windows, 241 pt to start as Arc's was measured. Favorites
 keep tiles at least 47 pt wide, so the narrowest sidebar has two to a row. Back,
 forward and reload end 6 pt from the sidebar's edge, as measured at 241 pt, and
-a sidebar under 215 pt, too narrow for them beside the toggle, drops them: Oa's
+a sidebar under 215 pt, too narrow for them beside the toggle, drops them: Ody's
 own, as what Arc's header drops is unknown.
 
 ## Swiping between Spaces
@@ -139,7 +139,7 @@ different profiles they slide with the page.
 
 The dock shows a dot for each Space, 8 pt and 26 pt apart, closer once they
 don't fit and 4 pt for the others below an 18 pt pitch (Arc's are 4 pt at ten
-Spaces; where exactly they shrink is Oa's own). The current Space's dot is
+Spaces; where exactly they shrink is Ody's own). The current Space's dot is
 darker and nothing else, and during a swipe the two Spaces' dots cross-fade
 with it. A dot's tooltip is the Space's name, and its menu has Rename, Set
 Profile and Delete. Arc's icons wait for Spaces to have them.
@@ -184,7 +184,7 @@ and held at 220 pt the card is where Arc's was (786 against 785). Its release
 follows the Space rules. The buttons (the dock's Library button, the rail's
 arrow, the menu items) run the same position on a critically damped spring of
 0.205 s; recorded, the close is Arc's curve. Arc's open stalls 180–250 ms
-before it draws. Oa's doesn't: the theme's bitmap is computed once for the
+before it draws. Ody's doesn't: the theme's bitmap is computed once for the
 cards.
 
 From any Space the Library opens straight in: the pager counts its Space pages
@@ -193,17 +193,17 @@ the first Space otherwise. So only a swipe from the first Space reaches the
 Library; from the others a swipe right goes to the Space before.
 
 The Library opens on the section it last showed, in any window and after a
-relaunch, as Arc's `lastSelectedHomePage` in `StorableHome.json` does: Oa keeps
+relaunch, as Arc's `lastSelectedHomePage` in `StorableHome.json` does: Ody keeps
 it in `home.json` under Arc's names. Until a section is chosen it opens on
-Downloads, Oa's own: Arc's first value wasn't traced.
+Downloads, Ody's own: Arc's first value wasn't traced.
 
 With the Library in view a swipe may start anywhere in the window. A tab's Peek
-is over its page, so it goes where the card goes, Oa's own: Arc's wasn't looked
+is over its page, so it goes where the card goes, Ody's own: Arc's wasn't looked
 at there. Moving between sections of different widths animates on the same
-spring, Oa's own: Arc's was not measured.
+spring, Ody's own: Arc's was not measured.
 
 Arc hides a hidden sidebar under the Library, so its panel is gone for the
-whole way out and returns only when the pointer next asks for it. Oa's own, by
+whole way out and returns only when the pointer next asks for it. Ody's own, by
 the author's decision, after open-arch: the panel stays `floating` under the
 Library while the pointer is still in its region, moved off the window by the
 progress. So it comes back with the fingers on a swipe out, from the first
@@ -220,7 +220,7 @@ theme's content: the label at 70% and full for the chosen page, the fill at
 10% for the chosen page and 5% under the pointer, with 12 pt corners. An icon
 is in the theme's own colours: its outline in the strongest at 70%, and for
 the chosen page at full with its inside in the cutout colour. Arc's icons are
-its own animations; Oa colours its symbols by the same rule and has no hover
+its own animations; Ody colours its symbols by the same rule and has no hover
 animation. Between the rail and the page lie a faint glow across the rail, a
 1 pt line and a shade 32 pt into the page, in fixed colours.
 
@@ -242,7 +242,7 @@ the name in the sidebar; the handle and ⋯ are black at 50% or white at 55%.
 
 A card shows the Space's name and its tabs, pinned over unpinned, with the
 window's selection in that Space marked. Arc's card holds the Space's live
-sidebar view. Oa's own until rows are shared with it: a click on a row goes to
+sidebar view. Ody's own until rows are shared with it: a click on a row goes to
 that Space and tab, and a row has no other actions there. The plus is a disc in
 the cutout colour of the window's Space with the plus in its strongest. Under
 the pointer the two swap in 0.05 s and the disc bounces once to 1.15, as
@@ -251,7 +251,7 @@ panel is here.
 
 At rest the row is cut at the page card's edge, as Arc's is, which can be
 mid-card. While the Library comes in or leaves, Arc cuts the row at the
-Library's own moving edge, mid-card and short of the page card. Oa's own, by
+Library's own moving edge, mid-card and short of the page card. Ody's own, by
 the author's decision, after open-arch: the cut follows the page card's edge,
 and the one card the settled edge will cut is moved in whole and slides under
 the edge as the Library settles. A settled edge in a gap moves nothing.

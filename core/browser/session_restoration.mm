@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/session_restoration.h"
+#include "ody/browser/session_restoration.h"
 
 #include <memory>
 #include <set>
@@ -15,10 +15,10 @@
 #include "chrome/browser/sessions/session_restore.h"
 #include "components/sessions/core/session_id.h"
 #include "content/public/browser/web_contents.h"
-#include "oa/browser/browser_impl.h"
-#include "oa/browser/window_browser.h"
+#include "ody/browser/browser_impl.h"
+#include "ody/browser/window_browser.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 const void* const kLastSessionIDKey = &kLastSessionIDKey;
@@ -140,4 +140,4 @@ void SessionRestoration::FinishedRestoringWindows() {
   }
 }
 
-}  // namespace oa
+}  // namespace ody

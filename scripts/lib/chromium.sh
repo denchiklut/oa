@@ -13,8 +13,8 @@ version="$(tr -d '[:space:]' < "$repo_root/chromium/VERSION")"
 frontend_src="$chromium_src/third_party/devtools-frontend/src"
 frontend_patches_dir="$patches_dir/devtools-frontend"
 
-patch_branch="oa-patches"
-patch_base_ref="refs/oa/base"
+patch_branch="ody-patches"
+patch_base_ref="refs/ody/base"
 
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 export PATH="$chromium_root/depot_tools:$PATH"
@@ -27,6 +27,14 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 require_checkout() {
   [[ -d "$chromium_src/.git" ]] || die "no Chromium checkout at $chromium_src; run scripts/build.sh"
+}
+
+lock_checkout() {
+  local name=.ody-build-lock
+  [[ ! -f "$chromium_root/.oa-checkout" ]] || name=.oa-build-lock
+  checkout_lock="$chromium_root/$name"
+  mkdir "$checkout_lock" 2>/dev/null || die "another checkout operation is running, or an interrupted one left $checkout_lock"
+  trap 'rmdir "$checkout_lock"' EXIT
 }
 
 pinned_commit() {
@@ -61,15 +69,15 @@ series_patch_ids() {
 }
 
 link_core() {
-  local link="$chromium_src/oa"
+  local link="$chromium_src/ody"
   if [[ -e "$link" && ! -L "$link" ]]; then
     die "$link exists and is not a symlink; move it away"
   fi
   ln -sfn "$repo_root/core" "$link"
   local exclude
-  exclude="$(git -C "$chromium_src" rev-parse --git-path info/exclude)"
+  exclude="$(git -C "$chromium_src" rev-parse --path-format=absolute --git-path info/exclude)"
   mkdir -p "$(dirname "$exclude")"
-  grep -qxF "/oa" "$exclude" 2>/dev/null || printf '/oa\n' >> "$exclude"
+  grep -qxF "/ody" "$exclude" 2>/dev/null || printf '/ody\n' >> "$exclude"
 }
 
 apply_patches() {

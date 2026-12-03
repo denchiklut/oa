@@ -1,6 +1,6 @@
 # Undo and redo
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 Edit ▸ Undo ⌘Z and Redo ⇧⌘Z take back what was done in the sidebar, as in Arc.
@@ -17,7 +17,7 @@ with the window.
 | A change in the [theme editor](../space-theme/README.md) | Update Theme | The Space's theme before it; an open editor starts over from it |
 
 The names are Arc's. Arc undoes more: a move (pin, unpin, a drag), a new,
-deleted or moved Space, a Space's icon and the app's appearance. Oa doesn't
+deleted or moved Space, a Space's icon and the app's appearance. Ody doesn't
 yet. Opening a tab is no step in Arc either.
 
 A step is a name and the action that takes it back, which the window replays.
@@ -35,7 +35,7 @@ makes Redo: AppKit files a step registered during an undo on the redo side.
 - **Typing in the command bar** has its own steps, as Arc's bar has, so ⌘Z
   there never reaches the sidebar's.
 
-Oa's own: a redone close, of tabs or of a Peek, is on the window's ten before
+Ody's own: a redone close, of tabs or of a Peek, is on the window's ten before
 its pages have closed, so its step is filed while the redo runs and the redos
 after it stay. Arc files it once they have, and a redone close of a loaded tab
 leaves a second step that does nothing.
@@ -57,7 +57,7 @@ While a page has the keyboard, ⌘Z is the page's first, as in Arc:
   from the menu still works;
 - ⇧⌘Z goes the same way: the page's redo first.
 
-The engine does this, by [patch 0018](https://github.com/denchiklut/oa/blob/main/chromium/patches/0018-oa-ask-the-page-to-undo-before-the-window-as-ArcCore.patch): the
+The engine does this, by [patch 0018](https://github.com/odybrowser/ody/blob/main/chromium/patches/0018-ody-ask-the-page-to-undo-before-the-window-as-ArcCor.patch): the
 page's view sends Undo or Redo to the focused frame with a reply, and when the
 frame did nothing, the first undo manager up the responder chain that can undo
 does, which is the window's. ArcCore's view does the same.

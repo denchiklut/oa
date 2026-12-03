@@ -1,11 +1,11 @@
-#ifndef OA_PUBLIC_PROFILES_H_
-#define OA_PUBLIC_PROFILES_H_
+#ifndef ODY_PUBLIC_PROFILES_H_
+#define ODY_PUBLIC_PROFILES_H_
 
 #include <functional>
 #include <string>
 #include <vector>
 
-namespace oa {
+namespace ody {
 
 // The app's profiles as Chromium keeps them, in the shape of ArcCore's browser
 // context calls. Chromium owns the names; the app stores none.
@@ -38,6 +38,6 @@ void SetProfileName(const std::string& profile_id, const std::string& name);
 // is scheduled, false for a profile Chromium doesn't know.
 bool DeleteProfile(const std::string& profile_id);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_PROFILES_H_
+#endif  // ODY_PUBLIC_PROFILES_H_

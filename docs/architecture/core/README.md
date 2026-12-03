@@ -1,6 +1,6 @@
 # Core
 
-Core will be Oa's native integration layer between [DevKit](../devkit/README.md)
+Core will be Ody's native integration layer between [DevKit](../devkit/README.md)
 and [Chromium](../chromium/README.md). It will turn engine objects, commands and
 events into native interfaces that DevKit can expose to Swift. Chromium C++
 types and engine-specific lifetime rules will stay behind that boundary; the app

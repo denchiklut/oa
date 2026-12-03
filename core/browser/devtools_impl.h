@@ -1,14 +1,14 @@
-#ifndef OA_BROWSER_DEVTOOLS_IMPL_H_
-#define OA_BROWSER_DEVTOOLS_IMPL_H_
+#ifndef ODY_BROWSER_DEVTOOLS_IMPL_H_
+#define ODY_BROWSER_DEVTOOLS_IMPL_H_
 
 #include <string>
 
 #include "base/memory/raw_ptr.h"
 #include "chrome/browser/devtools/devtools_window.h"
 #include "content/public/browser/web_contents_observer.h"
-#include "oa/public/devtools.h"
+#include "ody/public/devtools.h"
 
-namespace oa {
+namespace ody {
 
 class PageImpl;
 
@@ -55,6 +55,6 @@ class DevToolsImpl : public DevTools,
   bool picking_element_ = false;
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_DEVTOOLS_IMPL_H_
+#endif  // ODY_BROWSER_DEVTOOLS_IMPL_H_

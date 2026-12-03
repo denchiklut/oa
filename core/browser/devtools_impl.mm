@@ -1,4 +1,4 @@
-#include "oa/browser/devtools_impl.h"
+#include "ody/browser/devtools_impl.h"
 
 #import <AppKit/AppKit.h>
 
@@ -11,9 +11,9 @@
 #include "content/public/browser/devtools_agent_host.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "oa/browser/page_impl.h"
+#include "ody/browser/page_impl.h"
 
-namespace oa {
+namespace ody {
 
 DevToolsImpl::DevToolsImpl(PageImpl* page) : page_(page) {}
 
@@ -161,4 +161,4 @@ void DevToolsImpl::OpenPanel(const std::string& panel,
   }
 }
 
-}  // namespace oa
+}  // namespace ody

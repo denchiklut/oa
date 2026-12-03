@@ -18,7 +18,7 @@ Thin vertical slices across UI, DevKit, Core and Chromium, with seams in their
 final shape even when the slice is small. Concise code, no unit tests for now.
 Only the shortcuts the slice names; matching Arc's hotkeys is its own PR.
 Product behavior follows what research in `docs/.local/research/` confirmed
-about Arc; label a decision as Oa's own where Arc's behavior is unknown.
+about Arc; label a decision as Ody's own where Arc's behavior is unknown.
 
 ## Commits
 
@@ -32,4 +32,4 @@ Present the plan and wait for an explicit yes before writing code. Format with
 `swift format --in-place --recursive ui devkit` and clang-format from
 `.local/chromium/depot_tools` before committing. Verify on the stub and on the
 live engine with a renamed copy of the bundle, never by driving the author's
-own running Oa.
+own running Ody.

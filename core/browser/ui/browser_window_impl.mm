@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/browser_window_impl.h"
+#include "ody/browser/ui/browser_window_impl.h"
 
 #import <AppKit/AppKit.h>
 
@@ -28,8 +28,8 @@
 #include "content/public/browser/eye_dropper.h"
 #include "content/public/browser/keyboard_event_processing_result.h"
 #include "content/public/browser/web_contents.h"
-#include "oa/browser/ui/side_panel_ui_impl.h"
-#include "oa/browser/window_browser.h"
+#include "ody/browser/ui/side_panel_ui_impl.h"
+#include "ody/browser/window_browser.h"
 #include "ui/base/mojom/window_show_state.mojom.h"
 #include "ui/color/color_provider_key.h"
 #include "ui/color/color_provider_manager.h"
@@ -37,7 +37,7 @@
 #include "ui/gfx/range/range.h"
 #include "ui/native_theme/native_theme.h"
 
-namespace oa {
+namespace ody {
 
 // The location bar Chrome expects every window to have. The app draws its own
 // address field, so this one has no omnibox and shows nothing.
@@ -697,4 +697,4 @@ bool BrowserWindowImpl::CanUserExitFullscreen() const {
   return true;
 }
 
-}  // namespace oa
+}  // namespace ody

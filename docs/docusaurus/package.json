@@ -1,5 +1,5 @@
 {
-  "name": "oa-docusaurus",
+  "name": "ody-docusaurus",
   "private": true,
   "packageManager": "bun@1.4.4",
   "scripts": {

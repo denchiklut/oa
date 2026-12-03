@@ -1,6 +1,6 @@
 # Profiles
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 A profile is a Chromium profile: its own cookies, history, logins, extensions
@@ -21,7 +21,7 @@ An older `sidebar.json` carries profile names. At the first launch the engine
 takes them over once, and they leave the file; a new install's one profile is
 named "Personal" the same way. An older build can't read the file after that.
 
-A profile's ID is an app UUID and its Chromium directory is `Oa-<UUID>`. Arc
+A profile's ID is an app UUID. New Chromium directories use `Ody-<UUID>`; existing `Oa-<UUID>` profiles keep their directories. Arc
 names its directories `Profile N`; nothing in creating, renaming or deleting a
 profile depends on that. The profile every install starts with has a fixed ID
 and can't be deleted.
@@ -34,7 +34,7 @@ uses. Its two explanations ("The Default Profile cannot be deleted." and "Only
 Profiles not assigned to any Spaces can be deleted.") are set as help on the
 disabled button, where macOS never draws them; they reach accessibility only,
 as in Arc. Arc's fourth button, "Delete unused Profiles", sits behind a remote
-flag that is off, and Oa doesn't have it.
+flag that is off, and Ody doesn't have it.
 
 ## Creating a profile
 
@@ -57,18 +57,18 @@ with nothing ticked; from File ▸ New Profile with the window's Space ticked;
 and from a Space's menu ▸ Set Profile ▸ New Profile… and Spaces ▸ Change
 Profile ▸ New Profile, each with that Space ticked. With no browser window
 open, `+` does nothing. Arc also opens it from the command bar
-([#99](https://github.com/denchiklut/oa/issues/99)), and has a one-step form in
+([#99](https://github.com/odybrowser/ody/issues/99)), and has a one-step form in
 its Create a Space panel
-([#100](https://github.com/denchiklut/oa/issues/100)); Oa has neither yet.
+([#100](https://github.com/odybrowser/ody/issues/100)); Ody has neither yet.
 
 An open Settings window comes back in front when the create sheet ends with no
 third sheet after it: on Cancel, and on Create Profile for Spaces without tabs.
 That holds for every entry point, not only `+`. After the third sheet, Settings
 stays behind the browser window, and a closed Settings is never opened. This is
-what Arc does; nothing in Arc's code makes the call, so the call is Oa's own.
+what Arc does; nothing in Arc's code makes the call, so the call is Ody's own.
 
 The sheets use Arc's wording, sizes and colours as measured in light
-appearance. The dark colours are Oa's own, and so are the symbols in place of
+appearance. The dark colours are Ody's own, and so are the symbols in place of
 Arc's mascot art. Each Space card shows its Space's theme.
 
 ## Moving a Space to another profile
@@ -93,10 +93,10 @@ and loads it in the new profile. Every other tab loads when it is next
 selected, a pinned tab at its pinned address and an unpinned one at its last
 address, with no history. The Favorites row shows the new profile's Favorites;
 the old profile keeps its own. A command bar open over the Space closes, since
-it searches the old profile; that part is Oa's own.
+it searches the old profile; that part is Ody's own.
 
 Arc leaves the pages a second window holds alive in the old profile, where they
-show blank. In Oa a tab has one page, and it is dropped whichever window holds
+show blank. In Ody a tab has one page, and it is dropped whichever window holds
 it.
 
 ## A profile the engine no longer has
@@ -126,7 +126,7 @@ This is Arc's other name dialog, with other rules: the name isn't cut, and over
 256 characters Save goes off with "Almost there, name must be 256 characters or
 less." Another profile's name, or a reserved one, gets "A Profile with that
 name already exists."; the profile's own name in any case is fine. With a
-single profile Arc skips both checks, and so does Oa. Save writes Chromium's
+single profile Arc skips both checks, and so does Ody. Save writes Chromium's
 profile name; the Spaces keep theirs.
 
 ## Deleting
@@ -148,7 +148,7 @@ Space.
 
 Changing the interval always writes the profile's own entry first. When there
 are several profiles and their stored entries now differ, a sheet on Settings
-asks "Oa will now archive your tabs after ‹value›": "Only this Profile"
+asks "Ody will now archive your tabs after ‹value›": "Only this Profile"
 (Escape) writes nothing more, and "All Profiles" (Return) writes an entry for
 every profile and the value for all. With no question, the value for all is
 written as well, so every profile without an entry of its own follows the

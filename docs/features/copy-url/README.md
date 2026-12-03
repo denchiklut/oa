@@ -1,6 +1,6 @@
 # Copy URL
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 Edit ▸ Copy URL ⇧⌘C copies the address of the page in front, as Arc's does: a
@@ -25,6 +25,6 @@ none was a tracker, so `%2B` in a value is copied as `+`. And an Amazon path
 that loses its `ref=` end is escaped a second time, so `%20` in it is copied
 as `%2520`.
 
-Oa's own: with no tab the item is off; Arc's stays on and offers to share the
-Space. Arc's toast also has a Share button, which Oa's doesn't yet. Copy URL as
+Ody's own: with no tab the item is off; Arc's stays on and offers to share the
+Space. Arc's toast also has a Share button, which Ody's doesn't yet. Copy URL as
 Markdown and as Quote are not there.

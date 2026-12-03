@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_PUBLIC_EXTENSIONS_H_
-#define OA_PUBLIC_EXTENSIONS_H_
+#ifndef ODY_PUBLIC_EXTENSIONS_H_
+#define ODY_PUBLIC_EXTENSIONS_H_
 
 #include <memory>
 #include <string>
@@ -12,7 +12,7 @@
 // ArcCore's browser context extensions and its extension info. No Chromium
 // headers here.
 
-namespace oa {
+namespace ody {
 
 struct Extension {
   std::string id;
@@ -55,6 +55,6 @@ class Extensions {
 std::unique_ptr<Extensions> ObserveExtensions(const std::string& profile_id,
                                               Extensions::Observer* observer);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_EXTENSIONS_H_
+#endif  // ODY_PUBLIC_EXTENSIONS_H_

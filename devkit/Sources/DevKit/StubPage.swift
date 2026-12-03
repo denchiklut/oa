@@ -431,7 +431,7 @@ final class StubPage: Page, MediaSession {
             StubMenuItem("Open Link in Split View") { [weak self] in self?.open(.splitView, byPage: false) })
         if !context.isIncognito, let url {
             menu.addItem(
-                StubMenuItem("Open Link in Little Oa") { [weak self] in
+                StubMenuItem("Open Link in Little Ody") { [weak self] in
                     self?.continuation?.yield(.openLinkInLittleWindow(url.appending(path: "little")))
                 })
             menu.addItem(

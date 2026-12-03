@@ -1,12 +1,12 @@
 # Peek
 
 Settings → Links has two independent switches, both on by default. With
-Shift-click Peek off, Oa honors Chromium’s request for a new browser window.
-That fallback is Oa’s choice.
+Shift-click Peek off, Ody honors Chromium’s request for a new browser window.
+That fallback is Ody’s choice.
 Turning off automatic Peek for Favorites and Pinned tabs lets ordinary links
 navigate those tabs in place and lets links requesting a new tab open one.
 Both switches apply across windows and profiles. The pane's other controls are
-[Little Oa](../little-oa/README.md)'s.
+[Little Ody](../little-ody/README.md)'s.
 
 A Peek shows a page over the window as part of the tab it was opened from.
 By default, a pinned tab's cross-host link clicks, `target=_blank` links,
@@ -53,13 +53,13 @@ tab or Space hides the Peek and keeps its page alive; reselecting the opener
 shows it again. The page's history is its own. Back, Forward, Reload and Stop
 act on the Peek while it shows; ⌘W closes it and Tabs ▸ Expand Peek ⌘O expands
 it, Arc's two shortcuts for it; Esc does nothing, as in Arc. ⌘L, New Tab, Pin
-Tab and tab switching keep acting on the window beneath, Oa's own choice: Arc's
-⌘L opens its command bar prefilled with the Peek's URL, which Oa doesn't have.
+Tab and tab switching keep acting on the window beneath, Ody's own choice: Arc's
+⌘L opens its command bar prefilled with the Peek's URL, which Ody doesn't have.
 
 Inside a Peek, plain links navigate the Peek. `target=_blank` and `window.open`
 make a selected tab after the opener's earlier children, which hides the Peek
 until the opener is reselected; a ⌘-click makes a background tab there and
-leaves the Peek up. A Shift-click inside a Peek makes a tab too, Oa's own
+leaves the Peek up. A Shift-click inside a Peek makes a tab too, Ody's own
 choice. Expand follows Air Traffic Control, as Arc does. Within the opener's
 Space, the new tab follows the opener's earlier children. In another Space it
 goes to the top, and the live page moves with its history. A link to another
@@ -74,7 +74,7 @@ the last window and quitting; a page that closes itself leaves no entry. When
 another window takes the tab's page, on selection or because its window closed,
 the Peek goes with it, as Arc's does. A tab has
 one Peek: a new request while one is up closes the current one as ✕ would and
-archives it at once, Oa's own choice. ⇧⌘T in the window that closed a Peek
+archives it at once, Ody's own choice. ⇧⌘T in the window that closed a Peek
 selects its tab and brings the Peek back over it with its history, removing
 the entry, as Arc does; nothing shows when the tab already has a Peek, or when
 the tab is gone, which also keeps the entry. A Peek that closed itself, one
@@ -92,14 +92,14 @@ over its Library, with nothing dimmed behind it; the entry stays. Its Expand
 removes the entry and puts the tab, selected, at the top of the unpinned section
 of the Space the window shows, ignoring routes, as Arc does. When another window has already
 brought the entry back, Expand selects that tab instead of adding a second row,
-Oa's own choice after Arc's ⇧⌘T, which selects a tab that is already open.
+Ody's own choice after Arc's ⇧⌘T, which selects a tab that is already open.
 Closing it, or leaving the Archive view, closes the page and keeps the entry;
-leaving the view is Oa's own choice. A page such a Peek opens has no tab to
-join, so it goes to the top of the shown Space, Oa's own choice. The third
+leaving the view is Ody's own choice. A page such a Peek opens has no tab to
+join, so it goes to the top of the shown Space, Ody's own choice. The third
 control, Arc's Create Split View or Add to Split View, makes the Peek's page a
-pane on the right of the tab it was opened from; Oa's own for now, it shows
+pane on the right of the tab it was opened from; Ody's own for now, it shows
 only where that tab can take a pane, so not on a pinned tab or a Favorite.
-Arc's copy-link icon doesn't exist in Oa yet.
+Arc's copy-link icon doesn't exist in Ody yet.
 
 ## Air Traffic Control
 
@@ -107,7 +107,7 @@ In Settings → Links, choose **Air Traffic Control…**. As in Arc, **New Route
 adds a row at the bottom: **Contains** or **Is equal to**, a URL pattern, and
 the Space it opens in. The **Default** menu handles links no route matches.
 Both menus list every Space as "Space (Profile)", then **Most Recent Space**
-and **Little Oa**, which takes links from other apps. Edits apply when the dialog closes with ✕ or Escape, and
+and **Little Ody**, which takes links from other apps. Edits apply when the dialog closes with ✕ or Escape, and
 blank routes are dropped then. Routes are kept in `StorableLinkRouting.json`,
 in Arc's format.
 
@@ -121,7 +121,7 @@ Space.
 Links from other apps open in a new tab at the top of the routed Space, in the
 last active window, which switches to that Space; Most Recent Space is the
 Space it shows. Arc makes a new tab each time, even when one is already at that
-URL, and so does Oa. Archive Restore and Peek Expand use routes as described
+URL, and so does Ody. Archive Restore and Peek Expand use routes as described
 above.
 
 Related: [UI architecture](../../architecture/ui/README.md) · [Sidebar state](../sidebar/README.md) · [Favorites](../favorites/README.md) · [Saved state and recovery](../saved-state/README.md).

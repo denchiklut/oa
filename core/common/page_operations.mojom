@@ -1,4 +1,4 @@
-module oa.mojom;
+module ody.mojom;
 
 import "mojo/public/mojom/base/unguessable_token.mojom";
 

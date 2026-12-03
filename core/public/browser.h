@@ -1,22 +1,22 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_PUBLIC_BROWSER_H_
-#define OA_PUBLIC_BROWSER_H_
+#ifndef ODY_PUBLIC_BROWSER_H_
+#define ODY_PUBLIC_BROWSER_H_
 
 #include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "oa/public/page.h"
-#include "oa/public/profiles.h"
+#include "ody/public/page.h"
+#include "ody/public/profiles.h"
 
 // One app window's side in one profile: Chromium's Browser for the pair, in
 // the shape of ArcCore's ArcBrowser and its delegate. No Chromium headers
 // here.
 
-namespace oa {
+namespace ody {
 
 // As ArcCore's ArcExtensionToolbarAction, for the window's active page.
 struct ExtensionToolbarAction {
@@ -98,6 +98,6 @@ std::unique_ptr<Browser> ObserveBrowser(const std::string& window_id,
                                         BrowserType browser_type,
                                         Browser::Observer* observer);
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_PUBLIC_BROWSER_H_
+#endif  // ODY_PUBLIC_BROWSER_H_

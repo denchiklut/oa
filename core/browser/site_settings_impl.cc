@@ -1,4 +1,4 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
 #include <array>
@@ -18,12 +18,12 @@
 #include "components/permissions/permission_decision_auto_blocker.h"
 #include "components/permissions/permission_uma_util.h"
 #include "components/permissions/permission_util.h"
-#include "oa/browser/profile_services.h"
-#include "oa/public/site_settings.h"
+#include "ody/browser/profile_services.h"
+#include "ody/public/site_settings.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 // Page info's kPermissionType[] on macOS, in its order
@@ -274,4 +274,4 @@ void SetSiteSetting(const std::string& profile_id,
           context, url, content_type, ToContentSetting(content_type, value)));
 }
 
-}  // namespace oa
+}  // namespace ody

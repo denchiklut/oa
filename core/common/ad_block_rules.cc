@@ -1,4 +1,4 @@
-#include "oa/common/ad_block_rules.h"
+#include "ody/common/ad_block_rules.h"
 
 #include <algorithm>
 #include <sstream>
@@ -11,7 +11,7 @@
 #include "net/base/net_errors.h"
 #include "services/network/public/cpp/resource_request.h"
 
-namespace oa {
+namespace ody {
 namespace {
 namespace proto = url_pattern_index::proto;
 using subresource_filter::IndexedRulesetMatcher;
@@ -81,7 +81,7 @@ scoped_refptr<AdBlockRules> AdBlockRules::Map(
   auto mapping = region.Map();
   if (!mapping.IsValid() ||
       !IndexedRulesetMatcher::Verify(mapping.GetMemoryAsSpan<const uint8_t>(),
-                                     0, "Oa.AdBlock")) {
+                                     0, "Ody.AdBlock")) {
     return nullptr;
   }
   return base::MakeRefCounted<AdBlockRules>(std::move(mapping));
@@ -221,7 +221,7 @@ void AdBlockThrottle::WillStartRequest(network::ResourceRequest* request,
     }
   }
   if (snapshot.rules->Blocks(*request, browser_)) {
-    delegate_->CancelWithError(net::ERR_BLOCKED_BY_CLIENT, "Oa ad blocker");
+    delegate_->CancelWithError(net::ERR_BLOCKED_BY_CLIENT, "Ody ad blocker");
   }
 }
-}  // namespace oa
+}  // namespace ody

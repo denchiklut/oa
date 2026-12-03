@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/extension_dialogs_impl.h"
+#include "ody/browser/ui/extension_dialogs_impl.h"
 
 #import <AppKit/AppKit.h>
 
@@ -22,12 +22,12 @@
 #include "content/public/browser/web_contents.h"
 #include "extensions/browser/install_prompt_data.h"
 #include "extensions/common/extension.h"
-#include "oa/browser/image_handle.h"
-#include "oa/browser/page_impl.h"
-#include "oa/browser/window_browser.h"
+#include "ody/browser/image_handle.h"
+#include "ody/browser/page_impl.h"
+#include "ody/browser/window_browser.h"
 #include "ui/gfx/image/image.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 uint64_t NextRequestID() {
@@ -177,4 +177,4 @@ void InstallExtensionDialogs() {
       ExtensionInstallUI::disable_ui_for_tests(true));
 }
 
-}  // namespace oa
+}  // namespace ody

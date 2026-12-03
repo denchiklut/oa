@@ -1,6 +1,6 @@
 # Sidebar state
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 The current app uses an observable `SidebarStore` for shared data and a
@@ -54,7 +54,7 @@ holding window closes. Pages of Spaces not shown stay alive with their views
 detached, so the engine sees them as hidden. A closing window that isn't the
 last hands every page it holds, shown or hidden and with its Peek, to another
 window, preferring one that shows its tab, with no prompt, as Arc does. ⌘Q and
-Quit first show Arc's "Quit Oa?" with Quit, Cancel and "Quit, and don't ask
+Quit first show Arc's "Quit Ody?" with Quit, Cancel and "Quit, and don't ask
 again", which turns the warning off; Settings ▸ General ▸ "Warn before quitting"
 turns it back on. It is on by default, LIKELY as in Arc, and a quit from the
 Dock or at logout doesn't ask. Then the last window and quit ask each page's
@@ -73,7 +73,7 @@ as Arc selects it first. A tab without a live page is archived at once. The
 window returns to the previous tab if its page is live, else the tab above, else
 below; another window that had the tab selected is left with no selection. On a
 pinned tab the item reads "Close Tab", the entry stays and the page is dropped
-without unload handlers, Oa's own choice. A page the engine closes on its own is
+without unload handlers, Ody's own choice. A page the engine closes on its own is
 archived the same way. Pin Tab ⌘D toggles the section. Spaces have New, Rename
 and Delete without shortcuts; the last Space can't be deleted. Deleting one asks
 "Delete your Space?" when it has tabs, then closes all its live pages at once as
@@ -83,7 +83,7 @@ one is asked even after a Cancel. Any Cancel keeps the Space with every row,
 with the pages already closed staying closed. When every page is gone the tabs
 are archived, pinned too, and the window moves to the neighbor Space. Its
 Archive entries stay. Its Peeks go without asking and leave no entry, as in Arc,
-which runs their handlers and unloads them; Oa drops them.
+which runs their handlers and unloads them; Ody drops them.
 
 The Archive is a sidebar mode, as in Arc: Archive ▸ View Archive… replaces the
 sidebar with one list across Spaces, grouped by day and newest first, each row
@@ -102,7 +102,7 @@ The value is kept as Arc keeps it, in the app's defaults, as an entry per
 profile and one value for the profiles without one; see
 [Profiles](../profiles/README.md). A due tab with a live
 page is closed as the user would, so a `beforeunload` handler can keep it; a
-kept tab counts as viewed now and is not asked again for another interval, Oa's
+kept tab counts as viewed now and is not asked again for another interval, Ody's
 own rule, after Arc's idle unload, which never prompts.
 
 File ▸ Restore Last Closed Tab ⇧⌘T walks the window's own closed tabs, not the
@@ -110,7 +110,7 @@ Archive, as Arc's does. Each window keeps the last ten closes the user made
 from it, in memory: ⌘W, a row's ✕, Remove Favorite and a closed Peek, whichever
 window held the page. The list goes with the window and at quit. A page that
 closes itself and a deleted Space's tabs are not in it, as in Arc; neither are
-auto-archived tabs, Oa's own choice, Arc's being unknown. Each close is also
+auto-archived tabs, Ody's own choice, Arc's being unknown. Each close is also
 a step of [Undo](../undo/README.md). The item is enabled
 only while the window has something to bring back. A press takes the newest. A
 tab that is open again, restored from the Archive or expanded from a Peek, is
@@ -119,9 +119,9 @@ was, selected, even after its Archive entry was deleted, and leaves the
 Archive; when its Space is gone it lands at the top of the shown Space. It
 comes back with its back and forward history and the page from Chromium's
 cache while Chromium still keeps the closed tab. That holds whichever window
-held the page, Oa's own choice: Arc keeps the session ID in the window that
+held the page, Ody's own choice: Arc keeps the session ID in the window that
 held the page, so a tab closed from another window loads fresh there. Arc also
-selects a pinned tab again when its ⌘W left nothing selected; Oa doesn't yet.
+selects a pinned tab again when its ⌘W left nothing selected; Ody doesn't yet.
 
 A page a page opens, with a `target=_blank` link, `window.open` or a ⌘-click,
 keeps the page the engine made for it, so `window.opener`, session storage and a
@@ -150,7 +150,7 @@ the tab's Space when another is shown, and comes to the front, as Arc does: it
 switches Spaces for both calls and raises the window that already shows a
 reused named tab rather than showing the page twice. Arc does nothing for a
 `window.focus()` on a tab already shown; the engine reports both calls the
-same way, so Oa raises the window for that too. Chromium grants the request
+same way, so Ody raises the window for that too. Chromium grants the request
 only to a caller with a recent gesture or to the page's opener, so a page
 can't pull the selection to itself from the background.
 
@@ -179,13 +179,13 @@ restores the folder tree in order.
 
 ### Google Calendar previews
 
-Hover a pinned Google Calendar tab or Favorite and choose **Connect Calendar**. Sign in with Google in the new Oa tab. After you connect, Oa returns to your previous view. The card shows six hours of events from the primary calendars connected to this Oa profile. Click an event to open it in the pinned tab, **Join** to open its call in a new tab, or **+** to create an event. The preview refreshes automatically. Use the gear to sign out or add another account.
+Hover a pinned Google Calendar tab or Favorite and choose **Connect Calendar**. Sign in with Google in the new Ody tab. After you connect, Ody returns to your previous view. The card shows six hours of events from the primary calendars connected to this Ody profile. Click an event to open it in the pinned tab, **Join** to open its call in a new tab, or **+** to create an event. The preview refreshes automatically. Use the gear to sign out or add another account.
 
 Turn **Google Calendar** on or off in **Settings → General → Previews Settings…**. **Google Calendar Previews** in Site Controls toggles the site preview. Connecting an account requires a build configured with a Google desktop client.
 
 ### Notion Calendar previews
 
-Hover a pinned Notion Calendar tab or Favorite to see the same primary calendars connected to Google Calendar previews in this Oa profile. Use **Connect Calendar** or the gear to manage those accounts. Account changes apply to both previews. Click an event to open it in the source tab, **Join** to open its call in a new tab, or **+** to create an event in Notion Calendar.
+Hover a pinned Notion Calendar tab or Favorite to see the same primary calendars connected to Google Calendar previews in this Ody profile. Use **Connect Calendar** or the gear to manage those accounts. Account changes apply to both previews. Click an event to open it in the source tab, **Join** to open its call in a new tab, or **+** to create an event in Notion Calendar.
 
 Turn **Notion Calendar** on or off independently in **Settings → General → Previews Settings…**. Connecting requires the same Google desktop client as the Google Calendar preview.
 
@@ -193,19 +193,19 @@ Turn **Notion Calendar** on or off independently in **Settings → General → P
 
 Hover a pinned Gmail tab or Favorite to see unread messages for its account. The list excludes Social and Promotions. Select a message or **New Email** to open it in the same tab. A red dot on a Gmail Favorite means a message arrived after you last viewed that Favorite. Opening it clears the dot while the messages stay unread in Gmail.
 
-Turn **Google Mail** on or off in **Settings → General → Previews Settings…**, or use **Gmail Previews** in Site Controls. If Oa cannot load the feed, the card shows an unavailable message.
+Turn **Google Mail** on or off in **Settings → General → Previews Settings…**, or use **Gmail Previews** in Site Controls. If Ody cannot load the feed, the card shows an unavailable message.
 
 ### Outlook Calendar previews
 
-Hover a pinned Outlook Calendar tab or Favorite and choose **Connect Calendar**. Sign in with Microsoft in the new Oa tab. The card shows events from the connected account’s default calendar. Click an event to open it in the source tab, **Join** to open its call in a new tab, or **+** to create an event.
+Hover a pinned Outlook Calendar tab or Favorite and choose **Connect Calendar**. Sign in with Microsoft in the new Ody tab. The card shows events from the connected account’s default calendar. Click an event to open it in the source tab, **Join** to open its call in a new tab, or **+** to create an event.
 
-Personal and work calendars connect separately in each Oa profile. Use the gear to sign out of Calendar. You can also turn the preview off in **Settings → General → Previews Settings… → Outlook Calendar**.
+Personal and work calendars connect separately in each Ody profile. Use the gear to sign out of Calendar. You can also turn the preview off in **Settings → General → Previews Settings… → Outlook Calendar**.
 
 ### Outlook Mail previews
 
 Hover a pinned Outlook mailbox or Favorite and select **Sign In** in the preview. After you grant read access, the card shows up to 25 unread Inbox messages. Select a message or the **+** button to open it or compose in the source tab. Right-click the card and select **Disconnect Outlook** to remove its saved connection.
 
-Each Oa profile has separate personal and work Outlook connections. A shared-mailbox pin previews the inbox of the connected account. **Settings → General → Previews Settings… → Outlook Mail** controls the preview. Sign-in requires a build configured with Oa’s Microsoft application ID.
+Each Ody profile has separate personal and work Outlook connections. A shared-mailbox pin previews the inbox of the connected account. **Settings → General → Previews Settings… → Outlook Mail** controls the preview. Sign-in requires a build configured with Ody’s Microsoft application ID.
 
 ### Recent-page previews
 
@@ -216,13 +216,13 @@ the visit age. Issues also show their ID. Selecting a row opens it in the
 hovered tab. The **+** button opens Linear’s New Issue page there.
 
 Notion and Figma show recent documents and open the selected URL in a new
-tab in the current Space. Oa shows up to five results from the newest 100
+tab in the current Space. Ody shows up to five results from the newest 100
 matching history entries. The stub uses visits from the current run.
 Chromium uses the profile’s saved browsing history.
 
 **Settings → General → Previews Settings…** has a switch for folders and a
 shared switch for recent pages. **Site Controls** can turn an individual
-site’s previews off. Oa remembers that choice when the shared switch is
+site’s previews off. Ody remembers that choice when the shared switch is
 turned off and back on.
 
 ## Window frame
@@ -258,7 +258,7 @@ Controls, which the permission prompt hangs from. As in Arc, both stay drawn
 while the prompt or Site Controls is up. View ▸ Show Toolbar (⇧⌘D) moves all of
 that into a 32 pt bar along the top of the card. The setting is one for every
 window and kept across launches, under Arc's key `topBarURLEnabled`. A page's
-loading shows as Arc's pill, in the margin above the card; that place is Oa's
+loading shows as Arc's pill, in the margin above the card; that place is Ody's
 own.
 
 The toolbar takes its page's colour by Arc's rule. The colour is one pixel of a
@@ -270,7 +270,7 @@ read: not `theme-color`, not the favicon, not the page's background.
 - **When.** A page is sampled while its toolbar shows it: 250 ms after it
   starts being shown, unless its colour is under half an hour old; after a
   document loads; and a second after a navigation inside one. Scrolling and a
-  page that recolours itself don't sample. The two load moments are Oa's own,
+  page that recolours itself don't sample. The two load moments are Ody's own,
   set near the delays measured in Arc, whose triggers aren't decoded.
 - **Settling.** Every sample shows at once. One that differs from the sample
   before it, and from the host's cached colour, asks for another 400 ms later,
@@ -283,7 +283,7 @@ read: not `theme-color`, not the favicon, not the page's background.
   tab switch and showing the toolbar don't animate. Text and icons are white at
   0.75 or black at 0.6, whichever contrasts more with the colour by WCAG, white
   on a tie, whatever the app's appearance. With no page the empty card shows
-  through, which is Oa's own.
+  through, which is Ody's own.
 - **Toolbar hidden.** Nothing takes the colour and no page is sampled.
 
 | Layer | What it holds |
@@ -295,7 +295,7 @@ read: not `theme-color`, not the favicon, not the page's background.
 
 The prompt always hangs from wherever the address is. With the toolbar hidden
 and the Library open there is no address on screen, so, as in Arc, no prompt is
-drawn and the request waits. Oa shows it when the Library closes; Arc holds it
+drawn and the request waits. Ody shows it when the Library closes; Arc holds it
 until the sidebar is next shown or hidden. With the sidebar hidden, as in Arc,
 it slides in for the prompt and stays while the prompt is up.
 
@@ -308,7 +308,7 @@ texture and translucency style, the appearance of the chrome over it, and the
 palettes the chrome's colours come from. Each Space keeps its own, and a window
 shows its Space's. A Space without one shows Arc's default theme: a light and a
 dark gradient, chosen by the system's appearance. A theme is made in the
-[theme editor](../space-theme/README.md). The four textures are Oa's own,
+[theme editor](../space-theme/README.md). The four textures are Ody's own,
 generated to match Arc's.
 
 What is drawn over the surface takes few colours from the theme, as in Arc. A
@@ -321,7 +321,7 @@ name 45%, the field's prompt 30% with its magnifier at 40%, New Tab 30% or 45%,
 the header's icons 57% or 59%.
 
 The dock's "+" opens Arc's menu above it, inside the sidebar: New Space, New
-Folder, New Easel, New Boost, New Split and New Tab, with what Oa lacks greyed.
+Folder, New Easel, New Boost, New Split and New Tab, with what Ody lacks greyed.
 Like the command bar, it goes by the app's light or dark, not the theme's
 content, and takes that side of the window's palette: the card is
 `backgroundExtra`, the chosen row and the dividers `hover`, the shortcuts
@@ -340,7 +340,7 @@ last focused Space, a step on from the frame the last window closed at, as
 Arc's does; a link from another app opens its window the same way with the
 link's tab selected and no command bar. Only the window a launch opens with
 none to restore selects a tab, the first unpinned, else the first pinned,
-which is Oa's own. A restored window comes back on its saved Space with
+which is Ody's own. A restored window comes back on its saved Space with
 nothing selected and no page, as Arc does. A
 selected tab without a page shows the window background and its saved URL in
 the address field; Arc shows Chromium's blank view and `about:blank` there,
@@ -357,10 +357,10 @@ native crashed page with a Reload button in place of the engine's view, in the
 window and in a Peek, until a reload starts a new renderer. Arc replaces
 Chrome's sad tab in its engine, which reports only that the renderer is gone and
 later that a new one is ready; its app keeps the crashed state and draws its own
-page. Oa does the same: Core reports both events, DevKit keeps the state, and a
+page. Ody does the same: Core reports both events, DevKit keeps the state, and a
 Chromium seam like the one for permission prompts stands in for Chrome's sad
 tab, which wants a BrowserView and aborts without one. The words on the page
-are Oa's own.
+are Ody's own.
 
 A page's `alert`, `confirm`, `prompt` and "Leave site?" show as Arc shows them:
 one panel centred on the window over a scrim that covers sidebar, toolbar and
@@ -372,14 +372,14 @@ dialog managers keep their policy: an `alert` from a page that is hidden or in a
 window that is not key returns at once and its panel waits until the page is
 shown in a key window, a hidden `confirm` or `prompt` is cancelled at once, a
 navigation or a tab switch under a dialog dismisses it, and a page that is the
-Browser's active tab behind a tab with no page keeps its alert waiting, an Oa
+Browser's active tab behind a tab with no page keeps its alert waiting, an Ody
 quirk. From a page's seventh dialog on the panel offers "Don't show this again",
 which answers that page's later dialogs unasked for the rest of its life, as
 Arc's does. Arc replaces Chrome's two dialog views in its engine and draws the
-panel in its app; Oa does the same through `SetNativeDialogFactory` for the
+panel in its app; Ody does the same through `SetNativeDialogFactory` for the
 app-modal view and patch 0008 for the tab-modal one, both reaching the page's
 observer with a reply to call once and a dismissal when the engine closes the
-dialog. The panel's colours follow the system appearance, Oa's own; Arc's is dark.
+dialog. The panel's colours follow the system appearance, Ody's own; Arc's is dark.
 
 The engine is built without DCHECKs, as Arc ships. A Blink assertion that is
 wrong for a valid layout killed renderers on real pages, and Chromium has

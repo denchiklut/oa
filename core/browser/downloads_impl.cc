@@ -1,4 +1,4 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
 #include <optional>
@@ -22,12 +22,12 @@
 #include "content/public/browser/download_manager.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
-#include "oa/browser/page_impl.h"
-#include "oa/browser/profile_services.h"
-#include "oa/public/downloads.h"
+#include "ody/browser/page_impl.h"
+#include "ody/browser/profile_services.h"
+#include "ody/public/downloads.h"
 #include "url/gurl.h"
 
-namespace oa {
+namespace ody {
 namespace {
 
 DownloadState ToDownloadState(download::DownloadItem::DownloadState state) {
@@ -69,7 +69,7 @@ Download ToDownload(download::DownloadItem* item) {
   return download;
 }
 
-// Oa's own: what Chrome's downloads page leaves out too, the fetches Chromium
+// Ody's own: what Chrome's downloads page leaves out too, the fetches Chromium
 // makes for itself.
 bool IsListed(download::DownloadItem* item) {
   return !item->IsTransient() && !item->IsTemporary();
@@ -255,4 +255,4 @@ std::unique_ptr<Downloads> ObserveDownloads(const std::string& profile_id,
   return std::make_unique<DownloadsImpl>(profile_id, type, observer);
 }
 
-}  // namespace oa
+}  // namespace ody

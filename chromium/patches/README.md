@@ -1,23 +1,23 @@
 # Chromium patches
 
 The numbered series applied on top of the release in [`../VERSION`](../VERSION). A change goes here only when it
-can't live in `//oa` (`core/`). Every patch is rebased at each Chromium update, so keep the series small.
+can't live in `//ody` (`core/`). Every patch is rebased at each Chromium update, so keep the series small.
 
 | Patch | Why |
 | --- | --- |
-| 0001 | Links `//oa` into Chromium's framework and exports `OACoreMain`, the entry point the app calls instead of `ChromeMain` |
+| 0001 | Links `//ody` into Chromium's framework and exports `ODYCoreMain`, the entry point the app calls instead of `ChromeMain` |
 | 0002 | Lets the app replace Chrome's Mac `AppController` and main menu, so the app owns its delegate, menu and quit |
-| 0003 | Lets `//oa` supply every `Browser`'s window, so Chrome's views are never built |
-| 0004 | Lets `//oa` supply permission prompts; Chrome's Views prompts crash without a `BrowserView` |
+| 0003 | Lets `//ody` supply every `Browser`'s window, so Chrome's views are never built |
+| 0004 | Lets `//ody` supply permission prompts; Chrome's Views prompts crash without a `BrowserView` |
 | 0005 | Lets the embedder load the startup profile without a window, in place of `--no-startup-window` and its keep-alives |
 | 0006 | Keeps form submissions, client redirects and blank loads in the renderer when `browser_handles_all_top_level_requests` is on, as Arc's renderer does, so only links reach the browser's routing |
-| 0007 | Lets `//oa` supply the sad tab; Chrome's `SadTabController` asserts on the missing `BrowserView` the moment a renderer dies |
-| 0008 | Lets `//oa` supply the tab-modal JavaScript dialog view; Chrome's is a web-modal dialog anchored to the `BrowserView`. The app-modal view needs no patch: `AppModalDialogManager::SetNativeDialogFactory` is public |
-| 0009 | Lets Chrome's Cocoa page context menu show over a page that sits in the app's own window, where it found no `views::Widget` and returned, as ArcCore's patched menu does; and lets `//oa` edit the menu's model before it shows, to remove the items that need Chrome's views |
-| 0010 | Lets `//oa` supply the extension install and uninstall dialogs; Chrome's are views dialogs modal to a views window or anchored to its extensions toolbar. ArcCore replaces both too |
-| 0011 | Installs `//oa`'s renderer client in the macOS helpers, which enter `ChromeMainDelegate` and not `//oa`'s delegate |
+| 0007 | Lets `//ody` supply the sad tab; Chrome's `SadTabController` asserts on the missing `BrowserView` the moment a renderer dies |
+| 0008 | Lets `//ody` supply the tab-modal JavaScript dialog view; Chrome's is a web-modal dialog anchored to the `BrowserView`. The app-modal view needs no patch: `AppModalDialogManager::SetNativeDialogFactory` is public |
+| 0009 | Lets Chrome's Cocoa page context menu show over a page that sits in the app's own window, where it found no `views::Widget` and returned, as ArcCore's patched menu does; and lets `//ody` edit the menu's model before it shows, to remove the items that need Chrome's views |
+| 0010 | Lets `//ody` supply the extension install and uninstall dialogs; Chrome's are views dialogs modal to a views window or anchored to its extensions toolbar. ArcCore replaces both too |
+| 0011 | Installs `//ody`'s renderer client in the macOS helpers, which enter `ChromeMainDelegate` and not `//ody`'s delegate |
 | 0012 | Copies the top frame's origin from Blink's request onto `network::ResourceRequest`, where ArcCore appends the same field, so the ad blocker's renderer throttle knows a request's page on any thread |
-| 0013 | Lets `//oa` see each page's compositor frame metadata, for its root background colour: `RenderWidgetHostViewMac` hands the metadata of a RenderViewHost's widget to an embedder hook before the frame activates, as ArcCore's patched view hands it to its page |
+| 0013 | Lets `//ody` see each page's compositor frame metadata, for its root background colour: `RenderWidgetHostViewMac` hands the metadata of a RenderViewHost's widget to an embedder hook before the frame activates, as ArcCore's patched view hands it to its page |
 | 0014 | Brings back the spare-compositor pool upstream removed, as ArcCore does: a page's view that is shown takes the compositor the page just hidden gave up, so a tab switch never waits for a new compositor's first frame with nothing on screen; as in ArcCore, `AcceleratedWidgetMac` keeps its last CALayerParams across views, since viz won't resend unchanged ones, and a navigation's new widget builds a fresh compositor |
 | 0015 | Stops `settings_utils::MaybeNotifySettingsCustomEvent` after its feature check, as ArcCore's does: upstream it CHECKs for a `BrowserView` element to send the settings journey event to, which crashed `chrome://settings` on activating a search engine or making one the default |
 | 0016 | Makes a tab's thumbnail ready by ArcCore's rule: a navigation inside the document takes a new thumbnail when it finishes, where upstream ignores it, and a new document is ready only at its load event, so nothing is captured while it loads |
@@ -27,22 +27,22 @@ can't live in `//oa` (`core/`). Every patch is rebased at each Chromium update, 
 | 0020 | Sends a top-level link click whose policy is a download, as Blink makes an ⌥-click, to the browser at once when the browser handles top-level requests, as Arc's arrives in about 0.1 s; upstream waits out the double-click time first. A subframe's keeps upstream's wait and download |
 | 0021 | Lets an embedder's switch decide about the last session, as ArcCore's does: the profile's first browser of a launch restores it with the switch on, each saved window into the browser the embedder titled with the same ID and any other into a new browser that keeps the title, where upstream puts the first window into the existing browser. A hook reports each restored tab with the session ID it had, restored background tabs wait to be shown, the last session keeps only normal windows (none with the switch off), and the startup preference defaults to continuing it, so session storage is kept for the restore |
 | 0022 | Makes Edit ▸ Paste and Match Style work over a page, as ArcCore does: `RenderWidgetHostViewCocoa` answers and enables `pasteAsPlainText:`, the selector of AppKit's item, with the same `PasteAndMatchStyle` as its `pasteAndMatchStyle:`. Upstream has no such method, so the item was disabled over a page |
-| 0023 | Lets `//oa` define `ShowConstrainedWebDialog`, which shows Chrome's constrained WebUI dialogs, print preview among them, as ArcCore does in its own `constrained_web_dialog_ui.cc`: Chrome's Views definition is left out, since it needs a `BrowserView`; the embedder's dialog takes the dialog's WebContents and the app shows it as a sheet over the page |
-| 0024 | Lets `//oa` host a page's DevTools itself, docked beside the page or in a window of its own, as ArcCore does: Chrome's toggles and opens for a page, as the page menu's Inspect, go first to the embedder found on the inspected WebContents; a page's frontend can dock without a `DevtoolsUIController` and stays docked to Chrome, so no DevTools browser is made; the frontend's new `requestDockPosition` and `inspectModeChanged` messages and its focus requests reach the embedder, which can also call the frontend's `DevToolsAPI` |
+| 0023 | Lets `//ody` define `ShowConstrainedWebDialog`, which shows Chrome's constrained WebUI dialogs, print preview among them, as ArcCore does in its own `constrained_web_dialog_ui.cc`: Chrome's Views definition is left out, since it needs a `BrowserView`; the embedder's dialog takes the dialog's WebContents and the app shows it as a sheet over the page |
+| 0024 | Lets `//ody` host a page's DevTools itself, docked beside the page or in a window of its own, as ArcCore does: Chrome's toggles and opens for a page, as the page menu's Inspect, go first to the embedder found on the inspected WebContents; a page's frontend can dock without a `DevtoolsUIController` and stays docked to Chrome, so no DevTools browser is made; the frontend's new `requestDockPosition` and `inspectModeChanged` messages and its focus requests reach the embedder, which can also call the frontend's `DevToolsAPI` |
 | 0025 | Sends `Editor::CanCopy()` with a frame's text selection, as ArcCore does: `LocalFrameHost.TextSelectionChanged` gains `can_copy`, and `RenderFrameHostImpl` hands the selection as the renderer sent it to a new `WebContentsObserver::OnTextSelectionRangeChanged`. Upstream's `OnTextSelectionChanged` drops every password field's selection in the browser, so a revealed password's never reached an embedder |
 | 0031 | Sizes extension action icons at 32 pt (`EXTENSION_ICON_SMALL`) on macOS in `ExtensionAction::ActionIconSize()` and `icon_util.cc`, as ArcCore does, so icons fill their 32×32 canvas with no transparent margin and scale cleanly to 16 pt in the UI with the badge inset |
 | 0033 | Uses the account selection view supplied by Core on macOS so FedCM requests that need a chooser are dismissed, as in Arc |
 | 0034 | Upstream can mute a page's media from the browser and hear of it, and has nothing of the kind for volume. `MediaSession::SetVolume` asks every player of the session to set its element's volume as the page's script would, so the page sees `volumechange`, and `WebContentsObserver::MediaVolumeChanged` reports a player's volume, beside the calls for mute. ArcCore adds the same pair (`WebContentsImpl::MediaVolumeChanged`) for its mini player's volume |
 | 0035 | Asks the component updater for the Widevine CDM at once when its registration finds none installed, as ArcCore's first run does: `RegisterWidevineCdmComponent` gives the registration a callback that makes a foreground `OnDemandUpdate` of the component, and is made a friend of `OnDemandUpdater` for it. Upstream leaves a first install to the updater's first check, a minute after launch, and until it ends every request for the key system is refused |
-| 0036 | Tells `//oa` when a page's view has its first frame, where ArcCore's patched view sets its page's `isReadyToDisplay`: `RenderWidgetHostViewMac` calls an embedder hook when the first frame of its renderer activates. The app covers a page until then, as Arc's does, so a new page never shows what its recycled compositor last drew for another |
+| 0036 | Tells `//ody` when a page's view has its first frame, where ArcCore's patched view sets its page's `isReadyToDisplay`: `RenderWidgetHostViewMac` calls an embedder hook when the first frame of its renderer activates. The app covers a page until then, as Arc's does, so a new page never shows what its recycled compositor last drew for another |
 
 `devtools-frontend/` holds the series for the DevTools frontend, a repository of its own at
-`third_party/devtools-frontend/src`, applied the same way on its own `oa-patches` branch on the revision Chromium's DEPS
+`third_party/devtools-frontend/src`, applied the same way on its own `ody-patches` branch on the revision Chromium's DEPS
 pins:
 
 | Patch | Why |
 | --- | --- |
 | 0001 | As ArcCore's frontend: the dock side is asked of the embedder before it changes, and once as `undocked` when the frontend can't dock; DevTools fills its own view on every side, with no inspected-page placeholder, since the embedder lays out the page; inspect mode changes are reported, and `DevToolsAPI.currentPanel()` answers with the shown panel. The added lines are those of Arc's bundled frontend, its comments included |
 
-Don't edit these files by hand. Commit on the `oa-patches` branch in `.local/chromium/src`, then run
+Don't edit these files by hand. Commit on the `ody-patches` branch in `.local/chromium/src`, then run
 `scripts/patches.sh export`. `scripts/build.sh` applies the series before building.

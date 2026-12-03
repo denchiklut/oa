@@ -1,7 +1,7 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#include "oa/browser/ui/permission_prompt_impl.h"
+#include "ody/browser/ui/permission_prompt_impl.h"
 
 #include <variant>
 
@@ -15,9 +15,9 @@
 #include "components/permissions/permission_request.h"
 #include "components/permissions/request_type.h"
 #include "content/public/browser/web_contents.h"
-#include "oa/browser/page_impl.h"
+#include "ody/browser/page_impl.h"
 
-namespace oa {
+namespace ody {
 
 namespace {
 
@@ -208,4 +208,4 @@ PermissionPromptImpl::GetPromptPosition() const {
   return std::nullopt;
 }
 
-}  // namespace oa
+}  // namespace ody

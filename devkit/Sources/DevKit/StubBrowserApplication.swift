@@ -183,7 +183,7 @@ final class StubBrowserContext: BrowserContext {
             let entries = titles.enumerated().map { index, title in
                 """
                 <entry><id>\(title)</id><title>\(title)</title><summary>Mail for inbox \(account)</summary>
-                <issued>\(stamp)</issued><author><name>Oa Example</name></author>
+                <issued>\(stamp)</issued><author><name>Ody Example</name></author>
                 <link href="https://mail.google.com/mail/u/\(account)/#inbox/\(index)"/></entry>
                 """
             }.joined()

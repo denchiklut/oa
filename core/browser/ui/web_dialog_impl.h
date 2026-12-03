@@ -1,8 +1,8 @@
-// Copyright 2026 The Oa Authors
+// Copyright 2026 The Ody Authors
 // Use of this source code is governed by the license in the LICENSE file.
 
-#ifndef OA_BROWSER_UI_WEB_DIALOG_IMPL_H_
-#define OA_BROWSER_UI_WEB_DIALOG_IMPL_H_
+#ifndef ODY_BROWSER_UI_WEB_DIALOG_IMPL_H_
+#define ODY_BROWSER_UI_WEB_DIALOG_IMPL_H_
 
 #include <memory>
 
@@ -10,15 +10,15 @@
 #include "base/task/sequenced_task_runner_helpers.h"
 #include "chrome/browser/ui/webui/constrained_web_dialog_ui.h"
 #include "content/public/browser/web_contents_observer.h"
-#include "oa/public/page.h"
+#include "ody/public/page.h"
 #include "ui/web_dialogs/web_dialog_web_contents_delegate.h"
 
-namespace oa {
+namespace ody {
 
 class PageImpl;
 
 // A WebUI dialog Chrome shows over a page, such as print preview, as
-// ArcCore's constrained dialog delegate, made by //oa's
+// ArcCore's constrained dialog delegate, made by //ody's
 // ShowConstrainedWebDialog(): the page's observer shows the dialog's view. It
 // owns itself and the dialog's WebContents, unless Chrome takes that back,
 // until it closes. It observes the page it is over.
@@ -72,6 +72,6 @@ class WebDialogImpl : public ConstrainedWebDialogDelegate,
   bool closed_ = false;
 };
 
-}  // namespace oa
+}  // namespace ody
 
-#endif  // OA_BROWSER_UI_WEB_DIALOG_IMPL_H_
+#endif  // ODY_BROWSER_UI_WEB_DIALOG_IMPL_H_

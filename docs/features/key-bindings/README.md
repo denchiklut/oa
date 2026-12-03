@@ -1,6 +1,6 @@
 # Shortcuts
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 Every shortcut is a main menu item's, as in Arc, and each can be changed in
@@ -25,8 +25,8 @@ binding, a tenth of a second after a change as Arc's.
 | The file | `StorableKeyBindings.json` in the data directory: `{version, userOverrides}` in Arc's coding, the overrides only |
 
 The IDs are Arc's where the action is: `newTab`, `archiveTab`, `showSidebar`,
-`pinTab`, `cycleNextTab`, `item1` to `item9` and so on. An action Oa has under
-another name keeps Oa's menu title.
+`pinTab`, `cycleNextTab`, `item1` to `item9` and so on. An action Ody has under
+another name keeps Ody's menu title.
 
 A shortcut is a key as a character and the four modifiers. A key press is read
 as Arc reads one: under Command without Control or Option the key as typed,
@@ -40,8 +40,8 @@ key, a glyph for a special key, AppKit's code point for a function key.
 
 | Priority | In Settings | Who gets the key |
 | --- | --- | --- |
-| `overrideWebView` | Prefer Oa | The menu. The page never sees it. |
-| `promptAfterConsumedByWebView` | Use Both | The page. If it consumes the key, Oa asks, and a second press runs the action. |
+| `overrideWebView` | Prefer Ody | The menu. The page never sees it. |
+| `promptAfterConsumedByWebView` | Use Both | The page. If it consumes the key, Ody asks, and a second press runs the action. |
 | `low` | Prefer Websites | The page, and the menu what the page leaves. |
 
 The defaults are the items' in Arc's menu. Overriding: ⌘T, ⇧⌘T, ⌘N, ⌘L, ⌘W,
@@ -81,7 +81,7 @@ at that moment, with "Edit the shortcut" under it.
 The engine reports a consumed key from the page's main widget: the key's code
 and modifiers of a raw key down the page acked as consumed. Chromium's own
 input observer gives it; where ArcCore takes its report from isn't known, so
-the hook is Oa's choice and the behaviour Arc's. The shortcut is looked up by
+the hook is Ody's choice and the behaviour Arc's. The shortcut is looked up by
 the key's code through Arc's table, so by the key and not by what the layout
 types with it.
 
@@ -90,14 +90,14 @@ which is how Arc ships: the Space theme's colour, or the mean of its
 gradient's, at 0.8 over a light material, a sheen of white or black by the
 colour's lightness, black or white text to match. It sits 8 pt in from the
 page's top and right, a Peek's page too, and comes and goes on one spring.
-Arc's is a child window; Oa's is in the window's own view tree, where a page
+Arc's is a child window; Ody's is in the window's own view tree, where a page
 can be drawn over.
 
 ## Settings ▸ Shortcuts
 
-Arc's pane at its measures, for the actions Oa has.
+Arc's pane at its measures, for the actions Ody has.
 
-- “Learn the Essential Shortcuts” opens Oa’s guide to six common actions. It
+- “Learn the Essential Shortcuts” opens Ody’s guide to six common actions. It
   shows their current bindings, including conflicts and unassigned shortcuts.
 - The list is sorted by name under "Customized Shortcuts" and "Default
   Shortcuts". The search field matches names, and shortcuts written as words,
@@ -115,7 +115,7 @@ Arc's pane at its measures, for the actions Oa has.
 ## Not here
 
 - Arc's note on a shortcut the system also holds, a binding for each Space,
-  and the switches of features Oa lacks
+  and the switches of features Ody lacks
   (Capture, Little Arc, the ninth sidebar item).
 - Arc’s dark colours for the toast and the pane’s conflict and selection states.
   The dark reference shows the pane with no action selected.

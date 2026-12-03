@@ -1,4 +1,4 @@
-#include "oa/browser/ad_blocker_service.h"
+#include "ody/browser/ad_blocker_service.h"
 
 #include <map>
 #include <utility>
@@ -9,10 +9,10 @@
 #include "content/public/browser/render_process_host.h"
 #include "ipc/ipc_channel_proxy.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
-#include "oa/common/ad_blocker.mojom.h"
-#include "oa/public/ad_blocker.h"
+#include "ody/common/ad_blocker.mojom.h"
+#include "ody/public/ad_blocker.h"
 
-namespace oa {
+namespace ody {
 namespace {
 struct Service {
   scoped_refptr<AdBlockState> state = base::MakeRefCounted<AdBlockState>();
@@ -100,4 +100,4 @@ void ShutdownAdBlocker() {
   service.region = {};
   service.state->SetRules(nullptr);
 }
-}  // namespace oa
+}  // namespace ody

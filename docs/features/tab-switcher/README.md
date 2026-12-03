@@ -1,6 +1,6 @@
 # Recent-tab switcher
 
-Oa implementation notes. The [UI architecture](../../architecture/ui/README.md)
+Ody implementation notes. The [UI architecture](../../architecture/ui/README.md)
 describes the broader intended responsibilities.
 
 ⌃⇥ and ⌃⇧⇥ switch between a window's recent tabs, as Arc's switcher does. A
@@ -50,11 +50,11 @@ until Escape or a click, as Arc's monitor reads. Moving the pointer over a
 card highlights it and a click selects it.
 The app losing focus, or the window changing Space, closes the switcher with
 nothing selected. So does the window giving up the keyboard to another window,
-which is Oa's own: what Arc does then is unknown.
+which is Ody's own: what Arc does then is unknown.
 
 As in Arc, the cards follow the pointer's moves, so a card that comes up under
 a pointer at rest isn't highlighted, and after a close the highlight keeps its
-place in the row, which is the card that took the closed one's place. Oa's own:
+place in the row, which is the card that took the closed one's place. Ody's own:
 a tab closed from its card stays out of the row until the switcher goes, a
 pinned tab or a Favorite too.
 
@@ -88,7 +88,7 @@ The engine makes a thumbnail at these moments, and a card shows the newest:
 
 So a card shows its tab as it was left. Arc's shows it as it was when it last
 came back, loaded or changed its URL, since its copy of a leaving tab arrives
-late; Oa keeps the picture the same request gives it at once. Nothing else
+late; Ody keeps the picture the same request gives it at once. Nothing else
 makes one: not time on screen, a repaint, a title change or a subframe's load.
 
 A tab with a Peek on it has the Peek on its card, as in Arc: the tab's picture

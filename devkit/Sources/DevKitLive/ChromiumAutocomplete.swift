@@ -2,7 +2,7 @@ import DevKit
 import Foundation
 import Observation
 
-/// Chromium's omnibox through OaCore, with Chromium's matches mapped to ADK's kinds as ADK's `ChromiumBrowser` does.
+/// Chromium's omnibox through OdyCore, with Chromium's matches mapped to ADK's kinds as ADK's `ChromiumBrowser` does.
 @MainActor
 @Observable
 final class ChromiumAutocomplete: Autocomplete {

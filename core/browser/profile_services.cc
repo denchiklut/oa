@@ -1,8 +1,9 @@
-// Copyright 2026 The Oa Authors
-#include "oa/browser/profile_services.h"
+// Copyright 2026 The Ody Authors
+#include "ody/browser/profile_services.h"
 
 #include <map>
 #include <memory>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -24,9 +25,9 @@
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profile_metrics.h"
-#include "oa/public/profiles.h"
+#include "ody/public/profiles.h"
 
-namespace oa {
+namespace ody {
 namespace {
 struct ProfileEntry {
   raw_ptr<Profile> profile = nullptr;
@@ -34,7 +35,17 @@ struct ProfileEntry {
   std::vector<base::OnceCallback<void(Profile*)>> callbacks;
   bool ready = false;
 };
-constexpr char kDirectoryPrefix[] = "Oa-";
+constexpr char kDirectoryPrefix[] = "Ody-";
+constexpr char kLegacyDirectoryPrefix[] = "Oa-";
+
+std::string ProfileIdentifier(std::string_view directory) {
+  for (const auto* prefix : {kDirectoryPrefix, kLegacyDirectoryPrefix}) {
+    if (auto id = base::RemovePrefix(directory, prefix)) {
+      return std::string(*id);
+    }
+  }
+  return {};
+}
 
 auto& Entries() {
   static base::NoDestructor<std::map<std::string, ProfileEntry>> entries;
@@ -48,8 +59,17 @@ bool IsValidIdentifier(const std::string& identifier) {
 }
 
 base::FilePath ProfilePath(const std::string& identifier) {
-  return g_browser_process->profile_manager()->user_data_dir().AppendASCII(
-      kDirectoryPrefix + identifier);
+  auto* manager = g_browser_process->profile_manager();
+  const auto current =
+      manager->user_data_dir().AppendASCII(kDirectoryPrefix + identifier);
+  const auto legacy =
+      manager->user_data_dir().AppendASCII(kLegacyDirectoryPrefix + identifier);
+  auto& storage = manager->GetProfileAttributesStorage();
+  if (!storage.GetProfileAttributesWithPath(current) &&
+      storage.GetProfileAttributesWithPath(legacy)) {
+    return legacy;
+  }
+  return current;
 }
 
 Profile* ContextOf(Profile* profile, BrowserContextType type, bool create) {
@@ -149,9 +169,11 @@ std::vector<ProfileAttributes> GetAvailableProfileAttributes() {
                                            .GetAllProfilesAttributes()) {
     const std::string directory = entry->GetPath().BaseName().AsUTF8Unsafe();
     // Chrome's initial profile is there too; the app never uses it.
-    if (auto identifier = base::RemovePrefix(directory, kDirectoryPrefix)) {
-      profiles.push_back({.id = std::string(*identifier),
-                          .name = base::UTF16ToUTF8(entry->GetName())});
+    const auto identifier = ProfileIdentifier(directory);
+    if (IsValidIdentifier(identifier) &&
+        entry->GetPath() == ProfilePath(identifier)) {
+      profiles.push_back(
+          {.id = identifier, .name = base::UTF16ToUTF8(entry->GetName())});
     }
   }
   return profiles;
@@ -182,9 +204,7 @@ void CreateProfile(const std::string& name,
 std::string GetBrowserProfileIdentifier(Profile* context) {
   const std::string name =
       context->GetOriginalProfile()->GetBaseName().AsUTF8Unsafe();
-  return base::StartsWith(name, kDirectoryPrefix)
-             ? name.substr(std::size(kDirectoryPrefix) - 1)
-             : std::string();
+  return ProfileIdentifier(name);
 }
 
 void SetProfileName(const std::string& profile_id, const std::string& name) {
@@ -239,4 +259,4 @@ void UnloadBrowserProfiles() {
     }
   }
 }
-}  // namespace oa
+}  // namespace ody

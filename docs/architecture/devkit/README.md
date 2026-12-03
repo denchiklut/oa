@@ -1,6 +1,6 @@
 # DevKit
 
-DevKit will be Oa's Swift engine layer between
+DevKit will be Ody's Swift engine layer between
 [UI](../ui/README.md) and [Core](../core/README.md). It will present
 browser objects, commands, state and requests in the form the app uses. Core
 will connect those interfaces to the native engine; the app will choose product
