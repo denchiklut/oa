@@ -531,7 +531,9 @@ final class WindowModel {
     func title(for tab: SidebarTab) -> String {
         guard let url = leftAddress(tab), let page = pages[tab.id] else { return tab.displayTitle }
         let settled = settledLiveTitles[tab.id] ?? settledTitle(of: page)
-        let live = tab.customTitle ?? settled ?? url.host() ?? url.absoluteString
+        let live =
+            tab.customTitle ?? settled.map { TidyTitleConfiguration.tidyTitle($0, at: url) ?? $0 } ?? url.host()
+            ?? url.absoluteString
         // As seen in Arc: a split's pane shows no "/".
         return state.isFavorite(tab.id) || state.splitViewID(containing: tab.id) != nil ? live : "/ " + live
     }

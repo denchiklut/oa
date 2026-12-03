@@ -13,7 +13,10 @@ let package = Package(
                 .product(name: "DevKit", package: "devkit"),
                 .product(name: "DevKitLive", package: "devkit"),
             ],
-            resources: [.copy("Resources/ThemeTextures"), .copy("Resources/mark-github.svg")]
+            resources: [
+                .copy("Resources/ThemeTextures"), .copy("Resources/mark-github.svg"),
+                .copy("Resources/web_content_behavior.json"),
+            ]
         )
     ]
 )
