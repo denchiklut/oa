@@ -1,0 +1,97 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: denchiklut <ollylut@gmail.com>
+Date: Wed, 2 Dec 2026 20:01:05 -0700
+Subject: [PATCH] oa: tell an embedder when a page's view has its first frame,
+ as ArcCore does
+
+RenderWidgetHostView::SetFirstFrameObserverForEmbedder(). On macOS the view of a RenderViewHost's widget calls it when the first frame of its renderer activates, where ArcCore's patched view sets its page's isReadyToDisplay, for the placeholder Arc keeps over a page until it can show itself. content has no public way to a view's frame tokens.
+---
+ .../render_widget_host_view_mac.h             |  4 ++++
+ .../render_widget_host_view_mac.mm            | 21 +++++++++++++++++++
+ .../public/browser/render_widget_host_view.h  |  8 +++++++
+ 3 files changed, 33 insertions(+)
+
+diff --git a/content/browser/renderer_host/render_widget_host_view_mac.h b/content/browser/renderer_host/render_widget_host_view_mac.h
+index 2bf8cd9323cff35cb728734fd6f5731e1b58818b..3429fd2e343914b51695c5ec97e95c689dfb9c57 100644
+--- a/content/browser/renderer_host/render_widget_host_view_mac.h
++++ b/content/browser/renderer_host/render_widget_host_view_mac.h
+@@ -692,6 +692,10 @@ class CONTENT_EXPORT RenderWidgetHostViewMac
+   // AcceleratedWidgetCALayerParamsUpdated).
+   SkColor last_frame_root_background_color_ = SK_ColorTRANSPARENT;
+ 
++  // As ArcCore's: set by the first frame of the renderer that activates and
++  // never cleared.
++  bool has_produced_frame_ = false;
++
+   std::unique_ptr<input::CursorManager> cursor_manager_;
+ 
+   // Observes macOS's accessibility pointer size user preference changes.
+diff --git a/content/browser/renderer_host/render_widget_host_view_mac.mm b/content/browser/renderer_host/render_widget_host_view_mac.mm
+index d779c03bf07d2672d310be2d5d72ab5fc69b05ae..653c084a72abeabe5e5f5418174a7df80e9b741b 100644
+--- a/content/browser/renderer_host/render_widget_host_view_mac.mm
++++ b/content/browser/renderer_host/render_widget_host_view_mac.mm
+@@ -120,6 +120,9 @@
+ BASE_FEATURE(kRWHVMacHasFocusReturnsFalseForNonKeyWindow,
+              base::FEATURE_ENABLED_BY_DEFAULT);
+ 
++// Set by RenderWidgetHostView::SetFirstFrameObserverForEmbedder().
++RenderWidgetHostView::FirstFrameObserver g_first_frame_observer = nullptr;
++
+ // Extract any events in `visible_time_request` that should go to the
+ // DelegatedFrameHost and sends them to `delegated_frame_host`. Modifies
+ // `visible_time_request` in place.
+@@ -161,10 +164,28 @@ void SendVisibleTimeRequestToDelegatedFrameHost(
+   return last_frame_root_background_color_;
+ }
+ 
++// static
++void RenderWidgetHostView::SetFirstFrameObserverForEmbedder(
++    FirstFrameObserver observer) {
++  g_first_frame_observer = observer;
++}
++
+ void RenderWidgetHostViewMac::OnFrameTokenChanged(
+     uint32_t frame_token,
+     base::TimeTicks activation_time) {
+   OnFrameTokenChangedForView(frame_token, activation_time);
++  if (has_produced_frame_) {
++    return;
++  }
++  has_produced_frame_ = true;
++  RenderViewHost* render_view_host = RenderViewHost::From(host());
++  if (!g_first_frame_observer || !render_view_host) {
++    return;
++  }
++  if (WebContents* web_contents =
++          WebContents::FromRenderViewHost(render_view_host)) {
++    g_first_frame_observer(web_contents);
++  }
+ }
+ 
+ void RenderWidgetHostViewMac::DestroyCompositorForShutdown() {
+diff --git a/content/public/browser/render_widget_host_view.h b/content/public/browser/render_widget_host_view.h
+index 3647b788db993b821ff46814559173d3ebab03a3..56068da41551737f7e6d7cac1b19618e274d6274 100644
+--- a/content/public/browser/render_widget_host_view.h
++++ b/content/public/browser/render_widget_host_view.h
+@@ -66,6 +66,7 @@ using CopyFromSurfaceResult =
+ 
+ class RenderWidgetHost;
+ class TouchSelectionControllerClientManager;
++class WebContents;
+ 
+ // RenderWidgetHostView is an interface implemented by an object that acts as
+ // the "View" portion of a RenderWidgetHost. The RenderWidgetHost and its
+@@ -317,6 +318,13 @@ class CONTENT_EXPORT RenderWidgetHostView {
+       blink::mojom::ShareService::ShareCallback callback) = 0;
+ 
+   virtual uint64_t GetNSViewId() const = 0;
++
++  // For an embedder that covers a page until it has a frame to show, as Arc's
++  // app does by its engine's report: the view of a RenderViewHost's widget
++  // calls it when the first frame of its renderer activates. Set it before the
++  // browser starts.
++  using FirstFrameObserver = void (*)(WebContents* web_contents);
++  static void SetFirstFrameObserverForEmbedder(FirstFrameObserver observer);
+ #endif  // BUILDFLAG(IS_MAC)
+ 
+   // Indicates that this view should show the contents of |view| if it doesn't
