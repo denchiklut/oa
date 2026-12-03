@@ -219,7 +219,7 @@ Little Arc is a separate small browser window, not an overlay or summary card.
 | Reuse an identical external-link Little Arc window † | ✅ | ✅ |
 | Remember domain-specific profile selection † | ✅ | Host preference checked on the stub |
 | Filter Archive to Little Arc † | ✅ | Little Arc source filter in the Library |
-| Show/hide all Little Arc windows from the Dock † | ✅ | ☐ |
+| Show/hide all Little Arc windows from the Dock † | ✅ | Show and Close rows in the Dock menu |
 | Use extensions in Little Arc † | ✅ | ☐ |
 | Optional menu-bar launcher † | ✅ | ☐ |
 
@@ -258,6 +258,7 @@ Sources: Arc native Settings → Links and [2023 release notes][arc23].
 | Clear Cookies and Refresh | ✅ | ☐ |
 | Clear Cache and Refresh | ✅ | ☐ |
 | Live page titles, URLs, favicons and loading indicators | ✅ | ✅ |
+| Tidy titles for known sites (bundled rules) | ✅ | ✅ |
 | Show a link's destination on hover | ✅ | ✅ |
 | Say where a link opens while a modifier is held | ✅ | ✅ |
 | Find in page | ✅ | ✅ |

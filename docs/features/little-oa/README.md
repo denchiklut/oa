@@ -55,6 +55,13 @@ The profile is the one of the last key window that is neither incognito nor
 Little. A link from another app opens in the profile its host was last
 switched to in a Little window.
 
+The Dock menu has Arc's rows above the ones macOS adds: New Window, New
+Incognito Window unless incognito is disabled, Show Little Oa Windows and Close
+Little Oa Windows. The last two are enabled while a Little window is open. Show
+brings each one forward the way an open one is shown, on the main screen. A
+Little window's own title is its page's; only its Window menu item, which the
+Dock lists too, reads "Little Oa — title", as Arc's does.
+
 ## The window
 
 A 47 pt bar over the page, in the default theme whatever the profile, as Arc's:
@@ -188,6 +195,10 @@ opens its own window. Blink's ⌘⌥-click reaches the app as a background page.
   seen in Arc, at a size and offset read off a capture.
 - The pages the sweep archives from a window that didn't come back are filed
   under Little Arc; Arc's source for them is unknown.
+- Close Little Oa Windows closes each one as its close button does; what Arc's
+  row does to a window is unknown.
+- A window made from the Dock menu brings Oa forward, which the Dock doesn't do
+  for a menu row; where Arc does it is unknown.
 - AppKit's saved state says only that the window is a Little one; Arc's also
   says minimised and full screen, for every window.
 - Escape keeps a page window; what Arc's does wasn't seen.
@@ -210,5 +221,5 @@ opens its own window. Blink's ⌘⌥-click reaches the app as a background page.
 
 ## Not here
 
-Extensions in the bar, the Dock menu's rows, a menu-bar launcher, and back with no history closing a
+Extensions in the bar, a menu-bar launcher, and back with no history closing a
 page to its opener, which is Arc's rule in every window.
