@@ -122,7 +122,10 @@ struct SidebarTab: Identifiable, Hashable {
     var muteStatus: MuteStatus?
     var liveURL: URL?
 
-    var displayTitle: String { customTitle ?? (title.isEmpty ? url?.host() ?? "Untitled" : title) }
+    var displayTitle: String {
+        customTitle ?? url.flatMap { TidyTitleConfiguration.tidyTitle(title.isEmpty ? nil : title, at: $0) }
+            ?? (title.isEmpty ? url?.host() ?? "Untitled" : title)
+    }
 
     /// Whether `other` is this tab's saved address, ignoring a trailing slash on a bare host.
     func isAt(_ other: URL?) -> Bool {
