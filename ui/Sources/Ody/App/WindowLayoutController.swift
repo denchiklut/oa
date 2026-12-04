@@ -10,7 +10,7 @@ import SwiftUI
 final class WindowLayoutController: NSViewController {
     /// What keeps a floating sidebar out with the pointer elsewhere, as Arc's does for its menus, drags and popovers.
     /// Ody's own: an inline rename does too.
-    enum Hold { case menu, drag, popover, rename, sidebarPreview }
+    enum Hold { case menu, drag, windowDrag, popover, rename, sidebarPreview }
 
     /// As measured in Arc: a floating sidebar is this far in from the window's left, top and bottom.
     static let floatingInset: CGFloat = 5
@@ -691,6 +691,19 @@ final class WindowLayoutController: NSViewController {
             holds.remove(hold)
         }
         updatePresentation()
+    }
+
+    func holdFloatingSidebarForWindowDrag() {
+        guard sidebarPresentation == .floating, holds.insert(.windowDrag).inserted else { return }
+        // AppKit hands the drag to the window server and may never deliver the mouse-up.
+        Task { [weak self] in
+            while NSEvent.pressedMouseButtons & 1 != 0 {
+                try? await Task.sleep(for: .milliseconds(32))
+            }
+            guard let self else { return }
+            holds.remove(.windowDrag)
+            trackPointer()
+        }
     }
 
     /// As seen in Arc: a hidden sidebar comes out and goes again 3 s later, unless the pointer is over it then.

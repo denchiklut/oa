@@ -4,12 +4,15 @@ import SwiftUI
 /// Where the window's title bar would be. As on a title bar, a click makes the window key, a drag moves it, and a
 /// double-click does what System Settings asks of a title bar's, zooming by default.
 struct WindowDragRegion: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView { DragView() }
-    func updateNSView(_ view: NSView, context: Context) {}
+    var onDragStart: (() -> Void)?
+
+    func makeNSView(context: Context) -> DragView { DragView() }
+    func updateNSView(_ view: DragView, context: Context) { view.onDragStart = onDragStart }
 
     /// Handles the mouse itself: left to the window server (`mouseDownCanMoveWindow`), the click never reaches the
     /// app, so a background window doesn't become key and its page doesn't move to it.
-    private final class DragView: NSView {
+    final class DragView: NSView {
+        var onDragStart: (() -> Void)?
         override var mouseDownCanMoveWindow: Bool { false }
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -17,8 +20,12 @@ struct WindowDragRegion: NSViewRepresentable {
         override func mouseDown(with event: NSEvent) {
             guard let window else { return super.mouseDown(with: event) }
             if !window.isKeyWindow { window.makeKeyAndOrderFront(nil) }
-            guard event.clickCount == 2 else { return window.performDrag(with: event) }
-            window.performTitleBarDoubleClickAction()
+            if event.clickCount == 2 {
+                window.performTitleBarDoubleClickAction()
+            } else {
+                onDragStart?()
+                window.performDrag(with: event)
+            }
         }
     }
 }

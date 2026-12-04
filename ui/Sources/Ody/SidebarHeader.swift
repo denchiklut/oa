@@ -34,7 +34,7 @@ struct SidebarHeader: View {
             .padding(.top, 7.5)
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .frame(height: showsToolbar ? 36 : 46, alignment: .top)
-            .background(WindowDragRegion())
+            .background(WindowDragRegion(onDragStart: layout.holdFloatingSidebarForWindowDrag))
             // As Arc: the Create a Space panel takes the URL field's place. While the panel comes or goes the field
             // goes with the Space's page, taking no room, so neither the page nor the panel moves.
             let shift = layout.addressFieldShift
